@@ -14,9 +14,10 @@
             -webkit-tap-highlight-color: transparent;
             -webkit-font-smoothing: antialiased;
             background: linear-gradient(180deg, #07050a 0%, #130d1f 50%, #000000 100%);
-            background-attachment: fixed;
+            
             min-height: 100vh;
             min-height: 100dvh;
+            min-height: var(--app-h, 100dvh);
             transition: background 0.3s ease, color 0.3s ease;
         }
         .hide-scrollbar::-webkit-scrollbar { display: none; }
@@ -54,7 +55,7 @@
         }
 
         /* ========== light mode ========== */
-        body.light-mode { background: #f8fafc !important; color: #1e293b !important; background-attachment: fixed; }
+        body.light-mode { background: #f8fafc !important; color: #1e293b !important;  }
         body.light-mode .glass-card,
         body.light-mode .info-card,
         body.light-mode .bg-\[\#181127\],
@@ -1332,7 +1333,7 @@
                 radial-gradient(ellipse at 12% 0%, rgba(139,92,246,.13), transparent 34%),
                 radial-gradient(ellipse at 100% 24%, rgba(167,139,250,.08), transparent 32%),
                 linear-gradient(160deg, #0f0a18 0%, #110c1c 48%, #050408 100%) !important;
-            background-attachment: fixed;
+            
         }
 
         /* Frosted app bars */
@@ -1532,7 +1533,7 @@ body.light-mode {
     radial-gradient(ellipse at 8% 5%, rgba(193,169,232,.20), transparent 34%),
     radial-gradient(ellipse at 94% 28%, rgba(189,166,223,.28), transparent 36%),
     linear-gradient(145deg,#f5f3ff 0%,#ede9fe 48%,#f5f3ff 100%) !important;
-  background-attachment:fixed !important;
+  
 }
 body.light-mode #appContent { background:transparent !important; }
 
@@ -4403,3 +4404,60 @@ body.light-mode .ae-news-modal-body .ae-news-text { color: #1e293b; }
     display: inline-block; padding: 1px 7px; margin-right: 4px; border-radius: 999px; font-size: 9px; font-weight: 800;
     letter-spacing: .02em; color: #1a1030; background: linear-gradient(90deg, #fbbf24, #f97316); vertical-align: middle;
 }
+
+
+/* =====================================================================
+   FLUTTER APP PERFORMANCE MODE
+   শুধু অ্যাপের ভেতরে চলবে (Flutter html ট্যাগে .in-app ক্লাস বসায়)।
+   ব্রাউজারে ওয়েবসাইট আগের মতোই থাকবে।
+   ===================================================================== */
+
+/* ১) সবচেয়ে ভারী জিনিস: ব্লার বন্ধ */
+html.in-app *,
+html.in-app *::before,
+html.in-app *::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* ২) ব্লার বন্ধ হলে বার/প্যানেল যেন পড়া যায় — তাই প্রায় অপাক রাখা */
+html.in-app .top-app-bar,
+html.in-app .bottom-nav,
+html.in-app #sidebarDrawer,
+html.in-app #notifPanel,
+html.in-app .modal-sheet {
+  background: rgba(15, 9, 28, .97) !important;
+}
+html.in-app body.light-mode .top-app-bar,
+html.in-app body.light-mode .bottom-nav,
+html.in-app body.light-mode #sidebarDrawer,
+html.in-app body.light-mode #notifPanel,
+html.in-app body.light-mode .modal-sheet {
+  background: rgba(252, 250, 255, .98) !important;
+}
+
+/* ৩) বিশাল ব্লার করা blob বন্ধ (body-তে আগেই গ্রেডিয়েন্ট আছে) */
+html.in-app .aurora-blob { display: none !important; }
+
+/* ৪) smooth-scroll WebView-তে কিবোর্ড ফোকাসের সময় ঝাঁকুনি দেয় */
+html.in-app { scroll-behavior: auto !important; }
+
+/* ৫) কিবোর্ড বন্ধ হওয়ার পর নিচে ফাঁকা জায়গা না থাকার জন্য */
+html.in-app,
+html.in-app body {
+  min-height: var(--app-h, 100dvh);
+}
+
+/* ৬) অপ্রয়োজনীয় GPU লেয়ার কমানো */
+html.in-app * { will-change: auto !important; }
+html.in-app .admin-fab { animation: none !important; }
+
+/* ৭) tailwind.css-এর 100dvh ক্লাসগুলো WebView-তে কিবোর্ডের পর আটকে যায় (নিচে সাদা ফাঁকা) —
+      তাই অ্যাপে JS-এর দেওয়া আসল উচ্চতা (--app-h) ব্যবহার হবে */
+html.in-app .min-h-\[100dvh\] { min-height: var(--app-h, 100dvh) !important; }
+html.in-app .h-\[92dvh\] { height: calc(var(--app-h, 100dvh) * .92) !important; }
+html.in-app .h-\[calc\(100dvh-11rem\)\] { height: calc(var(--app-h, 100dvh) - 11rem) !important; }
+
+/* ৮) tailwind-এর blur ফিল্টারও অ্যাপে বন্ধ */
+html.in-app .blur,
+html.in-app .blur-2xl { filter: none !important; }

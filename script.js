@@ -360,7 +360,7 @@
 
 /* ---------- মূল অ্যাপ লজিক (Firebase Auth, Firestore, UI) ---------- */
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, GithubAuthProvider, GoogleAuthProvider, signInWithPopup, updatePassword, EmailAuthProvider, reauthenticateWithCredential, linkWithCredential, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, GithubAuthProvider, GoogleAuthProvider, signInWithPopup, signInWithCredential, updatePassword, EmailAuthProvider, reauthenticateWithCredential, linkWithCredential, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, collection, addDoc, doc, setDoc, getDoc, getDocFromServer, updateDoc, deleteDoc, onSnapshot, query, orderBy, serverTimestamp, writeBatch, where, getDocs, limit, startAfter, startAt, increment, initializeFirestore, persistentLocalCache, persistentMultipleTabManager } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
         import { getMessaging, getToken, onMessage } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-messaging.js";
 
@@ -3222,6 +3222,15 @@
         window.handleGoogleLogin = async () => {
             if (!firebaseReady) return showToast('Firebase কনফিগার হয়নি', 'triangle-alert', 'text-rose-400');
             const btns = document.querySelectorAll('[onclick="handleGoogleLogin()"]');
+            // ===== Flutter অ্যাপের ভেতরে: নেটিভ গুগল অ্যাকাউন্ট পিকার (popup WebView-তে চলে না) =====
+            if (window.FlutterBridge) {
+                try { sessionStorage.setItem('amar-welcome-pending', 'login'); } catch (e) {}
+                btns.forEach(b => { b.disabled = true; });
+                window.FlutterBridge.postMessage('google_sign_in');
+                // নিরাপত্তা: ৯০ সেকেন্ডে সাড়া না এলে বাটন আবার চালু
+                setTimeout(() => { btns.forEach(b => { b.disabled = false; }); }, 90000);
+                return;
+            }
             btns.forEach(b => { b.disabled = true; });
             try {
                 try { sessionStorage.setItem('amar-welcome-pending', 'login'); } catch (e) {}
@@ -3239,6 +3248,28 @@
             } finally {
                 btns.forEach(b => { b.disabled = false; });
             }
+        };
+        // Flutter থেকে গুগল ID টোকেন এলে Firebase-এ লগইন সম্পন্ন করা
+        window.receiveNativeGoogleToken = async (idToken) => {
+            const btns = document.querySelectorAll('[onclick="handleGoogleLogin()"]');
+            try {
+                const credential = GoogleAuthProvider.credential(idToken);
+                const result = await signInWithCredential(auth, credential);
+                await checkAndCreateUser(result.user);
+                showToast('গুগল লগইন সফল!', 'check-circle', 'text-violet-400');
+            } catch (err) {
+                console.warn('Native Google login:', err?.code || err?.message);
+                if (err.code === 'auth/account-exists-with-different-credential') showToast('এই ইমেইলে অন্য অ্যাকাউন্ট আছে!', 'alert-circle', 'text-rose-400');
+                else showToast('গুগল লগইন ব্যর্থ', 'x-circle', 'text-rose-400');
+            } finally {
+                btns.forEach(b => { b.disabled = false; });
+            }
+        };
+        window.receiveNativeGoogleError = (code) => {
+            const btns = document.querySelectorAll('[onclick="handleGoogleLogin()"]');
+            btns.forEach(b => { b.disabled = false; });
+            if (code === 'canceled') showToast('লগইন বাতিল', 'x-circle', 'text-amber-400');
+            else showToast('গুগল লগইন ব্যর্থ', 'x-circle', 'text-rose-400');
         };
         window.handleGithubLogin = async () => {
             if (!firebaseReady) return showToast('Firebase কনফিগার হয়নি', 'triangle-alert', 'text-rose-400');

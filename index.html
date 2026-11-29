@@ -352,7 +352,7 @@
                 <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5 px-3">আমার অ্যাকাউন্ট</p>
                 <div class="space-y-0.5">
                     <button type="button" onclick="sidebarNav('profile')" data-nav="profile" class="sidebar-item"><i data-lucide="user"></i><span>প্রোফাইল</span></button>
-                    <button type="button" onclick="sidebarNav('favorites')" data-nav="favorites" class="sidebar-item"><i data-lucide="heart"></i><span>আমার পছন্দ</span></button>
+                    <button type="button" onclick="sidebarNav('favorites')" data-nav="favorites" class="sidebar-item"><i data-lucide="bookmark"></i><span>আমার পছন্দ</span></button>
                     <button type="button" id="sidebarPremiumBtn" onclick="sidebarNav('subscription')" data-nav="subscription" class="sidebar-item premium-feature"><i data-lucide="crown"></i><span>প্রিমিয়াম</span></button>
                 </div>
             </div>
@@ -475,7 +475,7 @@
                     <i data-lucide="layout-grid" class="w-4 h-4"></i> নাগরিক সেবা
                 </button>
                 <button id="tab-favorites" onclick="switchTab('favorites')" class="tab-btn px-4 py-2 rounded-xl text-xs font-medium text-slate-300 hover:bg-violet-950/60 transition flex items-center gap-2 border border-transparent">
-                    <i data-lucide="heart" class="w-4 h-4 text-rose-400"></i> আমার পছন্দ
+                    <i data-lucide="bookmark" class="w-4 h-4 text-rose-400"></i> আমার পছন্দ
                 </button>
                 <button id="tab-emergency" onclick="switchTab('emergency')" class="tab-btn px-4 py-2 rounded-xl text-xs font-medium text-slate-300 hover:bg-violet-950/60 transition flex items-center gap-2 border border-transparent">
                     <i data-lucide="phone-call" class="w-4 h-4 text-rose-400"></i> জরুরি হেল্পলাইন
@@ -555,7 +555,7 @@
             <div id="view-favorites" class="tab-view hidden space-y-4">
                 <div class="flex items-center gap-3 mb-2 px-1 border-b border-violet-900/40 pb-3">
                     <div class="w-10 h-10 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center border border-rose-500/30">
-                        <i data-lucide="heart" class="w-5 h-5"></i>
+                        <i data-lucide="bookmark" class="w-5 h-5"></i>
                     </div>
                     <div>
                         <h2 class="text-lg font-bold text-slate-100">আমার পছন্দ</h2>
@@ -1522,7 +1522,13 @@
                     <p id="svcModalDescription" class="text-sm text-slate-300 leading-relaxed whitespace-pre-wrap"></p>
                 </div>
             </div>
-            <div class="p-4 border-t border-violet-900/50 bg-[#181127] shrink-0 flex items-center gap-2">
+            <div class="p-4 border-t border-violet-900/50 bg-[#181127] shrink-0 ae-detail-footer">
+                <div class="ae-detail-row">
+                <div class="ae-react-group">
+                    <button id="svcModalLike" type="button" class="ae-react-btn ae-react-like ae-react-lg" data-react-sid="" data-react-type="like" aria-pressed="false" aria-label="Like" title="Like" onclick="reactToCurrentService('like')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg><span class="ae-react-count">0</span></button>
+                    <button id="svcModalUnlike" type="button" class="ae-react-btn ae-react-unlike ae-react-lg" data-react-sid="" data-react-type="unlike" aria-pressed="false" aria-label="Unlike" title="Unlike" onclick="reactToCurrentService('unlike')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/></svg><span class="ae-react-count">0</span></button>
+                </div>
+                <div class="ae-detail-links">
                 <a id="svcModalWebsite" href="#" target="_blank" class="hidden w-11 h-11 shrink-0 bg-violet-950/60 border border-violet-500/40 text-violet-300 rounded-xl items-center justify-center transition hover:bg-violet-900/60" title="ওয়েবসাইট"><i data-lucide="globe" class="w-5 h-5"></i></a>
                 <a id="svcModalWhatsapp" href="#" target="_blank" class="hidden w-11 h-11 shrink-0 bg-[#25D366]/10 border border-[#25D366]/30 text-[#25D366] rounded-xl items-center justify-center transition hover:bg-[#25D366]/20" title="WhatsApp">
                     <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
@@ -1531,12 +1537,16 @@
                     <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.469h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.469h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
                 </a>
                 <button id="svcModalShare" type="button" onclick="shareCurrentService()" class="w-11 h-11 shrink-0 bg-violet-600/15 border border-violet-500/40 text-violet-200 rounded-xl flex items-center justify-center" title="সেবাটি শেয়ার করুন" aria-label="সেবাটি শেয়ার করুন"><i data-lucide="share-2" class="w-5 h-5"></i></button>
+                </div>
+                </div>
+                <div class="ae-detail-row">
                 <a id="svcModalCall" href="#" data-service-name="" class="call-action flex-1 h-11 bg-violet-600 hover:bg-violet-700 text-white font-bold rounded-xl flex items-center justify-center gap-2 shadow-lg shadow-violet-600/30 text-sm transition">
                     <i data-lucide="phone-call" class="w-4 h-4"></i> কল করুন
                 </a>
                 <button id="svcModalFavBottom" data-fav-id="" onclick="handleModalFavClick(event)" class="modal-fav-btn w-11 h-11 shrink-0 bg-[#0b0714] border border-violet-900/60 text-violet-400 rounded-xl flex items-center justify-center transition-all">
-                    <i data-lucide="heart" class="w-5 h-5"></i>
+                    <i data-lucide="bookmark" class="w-5 h-5"></i>
                 </button>
+                </div>
             </div>
         </div>
     </div>
@@ -2620,5 +2630,16 @@
 
     <script type="module" src="script.js"></script>
 
+
+    <!-- SPAM BAN NOTICE (display only; real blocking is enforced by Firestore rules) -->
+    <div id="aeBanOverlay" role="alertdialog" aria-modal="true" aria-labelledby="aeBanTitle">
+        <div class="ae-ban-card">
+            <div class="ae-ban-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg></div>
+            <h2 id="aeBanTitle">আপনার অ্যাকাউন্ট সাময়িকভাবে বন্ধ</h2>
+            <p id="aeBanMsg"></p>
+            <div class="ae-ban-timer" id="aeBanTimer">--:--:--</div>
+            <p class="ae-ban-note" id="aeBanNote"></p>
+        </div>
+    </div>
 </body>
 </html>

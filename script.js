@@ -853,6 +853,7 @@
         let currentVisibleNotices = [];
 
         let userFavorites = new Set();
+        const aeReact = { mine: new Map(), loaded: false, busy: false, strikeBusy: false, lastAt: 0, guard: null, guardLoaded: false, unsubGuard: null, banTimer: null, inertEls: [] };
         let favoritesCache = [];
         let favoritesLoaded = false;
         let activeServiceId = null;
@@ -1661,7 +1662,7 @@
             'মানুষের প্রয়োজনকে গুরুত্ব দেওয়া, তথ্যের যথার্থতা ও গোপনীয়তার প্রতি যত্নশীল থাকা, অন্যের অধিকারকে সম্মান করা এবং প্রযুক্তিকে জনকল্যাণে কাজে লাগানোর প্রচেষ্টা অব্যাহত রাখাই “Amar Elaka”-এর অঙ্গীকার। এই পথচলায় মানুষের মতামত, সহযোগিতা এবং সম্মিলিত অংশগ্রহণ আমাদের এগিয়ে যাওয়ার অনুপ্রেরণা।': 'Our commitment is to prioritize people’s needs, protect information accuracy and privacy, respect the rights of others, and continue using technology for public welfare. Feedback, support, and community participation inspire us to keep moving forward.',
             "যদি আপনি কোনো ভুল তথ্য, অনুপযুক্ত পোস্ট বা গোপনীয়তা লঙ্ঘনের বিষয় লক্ষ্য করেন, তবে অনুগ্রহ করে আমাদের 'অভিযোগ ও পরামর্শ' সেকশনের মাধ্যমে জানান। আপনার একটি ছোট রিপোর্ট প্ল্যাটফর্মটিকে নিরাপদ রাখতে সাহায্য করবে।": "If you notice incorrect information, an inappropriate post, or a privacy violation, please let us know through our 'Complaints and Suggestions' section. Even a small report can help keep the platform safe.",
             'সেবাদাতা:': 'Provider:', 'কল': 'Call', 'এডমিন': 'Admin', 'কোনো সংরক্ষিত সেবা নেই': 'No saved services yet',
-            'আপনি এখনো কোনো সেবা "আমার পছন্দ" তালিকায় যুক্ত করেননি। সেবার উপরে থাকা হার্ট আইকনে ক্লিক করে সেভ করুন।': 'You have not added any services to My Favorites yet. Tap the heart icon on a service card to save it.',
+            'আপনি এখনো কোনো সেবা "আমার পছন্দ" তালিকায় যুক্ত করেননি। সেবার উপরে থাকা সেভ আইকনে ক্লিক করে সেভ করুন।': 'You have not added any services to My Favorites yet. Tap the save icon on a service card to save it.',
             'কোনো রক্তদাতা নিবন্ধিত নেই।': 'No blood donors are registered yet.', 'এখনো কোনো মেসেজ নেই।': 'There are no messages yet.',
             'কোনো নোটিফিকেশন নেই': 'No notifications', 'নতুন আপডেট বা ঘোষণা এলে এখানে দেখা যাবে।': 'New updates and announcements will appear here.',
             'সব পড়া হয়েছে': 'All caught up', 'সকল': 'All'
@@ -4130,9 +4131,9 @@
             if (countEl) countEl.textContent = `${filtered.length} টি সংরক্ষিত সেবা`;
             if (filtered.length === 0) {
                 grid.innerHTML = `<div class="col-span-full text-center py-10 bg-[#181127] rounded-2xl border border-dashed border-rose-900/50 p-6 space-y-2">
-                    <div class="w-16 h-16 bg-rose-950/60 text-rose-400 rounded-full flex items-center justify-center mx-auto border border-rose-800/60"><i data-lucide="heart-off" class="w-7 h-7"></i></div>
+                    <div class="w-16 h-16 bg-rose-950/60 text-rose-400 rounded-full flex items-center justify-center mx-auto border border-rose-800/60"><i data-lucide="bookmark-x" class="w-7 h-7"></i></div>
                     <h3 class="text-sm font-bold text-slate-200">কোনো সংরক্ষিত সেবা নেই</h3>
-                    <p class="text-xs text-slate-400 max-w-sm mx-auto">আপনি এখনো কোনো সেবা "আমার পছন্দ" তালিকায় যুক্ত করেননি। সেবার উপরে থাকা হার্ট আইকনে ক্লিক করে সেভ করুন।</p>
+                    <p class="text-xs text-slate-400 max-w-sm mx-auto">আপনি এখনো কোনো সেবা "আমার পছন্দ" তালিকায় যুক্ত করেননি। সেবার উপরে থাকা সেভ আইকনে ক্লিক করে সেভ করুন।</p>
                 </div>`;
                 refreshIcons(); 
                 return;
@@ -4156,13 +4157,13 @@
                     await deleteDoc(doc(db, 'users', currentUser.uid, 'favorites', serviceId));
                     userFavorites.delete(serviceId);
                     favoritesCache = favoritesCache.filter(s => s.id !== serviceId);
-                    showToast('ফেভারিট থেকে সরানো হয়েছে', 'heart-off', 'text-slate-400');
+                    showToast('ফেভারিট থেকে সরানো হয়েছে', 'bookmark-x', 'text-slate-400');
                 } else {
                     await setDoc(doc(db, 'users', currentUser.uid, 'favorites', serviceId), { serviceId, addedAt: serverTimestamp() });
                     userFavorites.add(serviceId);
                     const srv = servicesCache.find(s => s.id === serviceId) || (allServicesFullCache || []).find(s => s.id === serviceId);
                     if (srv) favoritesCache.unshift(srv);
-                    showToast('ফেভারিটে যোগ হয়েছে', 'heart', 'text-rose-400');
+                    showToast('ফেভারিটে যোগ হয়েছে', 'bookmark-check', 'text-rose-400');
                 }
                 updateFavoriteUI(serviceId, !isFav);
                 if (currentTab === 'favorites') renderFavorites();
@@ -5013,13 +5014,14 @@
                         <p data-user-content="true" class="text-xs text-slate-300 line-clamp-2">${desc}</p>
                     </div>
                 </div>
-                <div class="p-3 pt-0 flex items-center gap-1.5">
-                    ${website ? `<button type="button" data-url="${esc(website)}" onclick="event.stopPropagation(); openExternalUrl(this)" class="action-btn w-9 h-9 shrink-0 bg-violet-950/60 hover:bg-violet-900/60 border border-violet-500/40 text-violet-300 rounded-xl flex items-center justify-center" title="ওয়েবসাইট"><i data-lucide="globe" class="w-4 h-4"></i></button>` : ''}
-                    ${whatsapp ? `<button type="button" data-url="https://wa.me/${whatsapp}" onclick="event.stopPropagation(); openExternalUrl(this)" class="action-btn w-9 h-9 shrink-0 bg-[#25D366]/10 hover:bg-[#25D366]/20 border border-[#25D366]/30 text-[#25D366] rounded-xl flex items-center justify-center" title="WhatsApp"><svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></button>` : ''}
-                    ${facebook ? `<button type="button" data-url="${esc(facebook)}" onclick="event.stopPropagation(); openExternalUrl(this)" class="action-btn w-9 h-9 shrink-0 bg-[#1877F2]/10 hover:bg-[#1877F2]/20 border border-[#1877F2]/30 text-[#1877F2] rounded-xl flex items-center justify-center" title="Facebook"><svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.469h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.469h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg></button>` : ''}
-                    <button type="button" onclick="event.stopPropagation(); shareService('${id}')" class="action-btn w-9 h-9 shrink-0 bg-violet-600/15 hover:bg-violet-600/25 border border-violet-400/40 text-violet-200 rounded-xl flex items-center justify-center" title="সেবা শেয়ার করুন" aria-label="সেবা শেয়ার করুন"><i data-lucide="share-2" class="w-4 h-4"></i></button>
-                    <a href="${currentUser ? `tel:${esc(phoneRaw)}` : '#guest-login'}" data-service-name="Service: ${title}" onclick="event.stopPropagation(); if (!currentUser) { showAuthScreen(); switchAuthTab('login'); return false; }" class="call-action flex-1 h-9 bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 shadow-lg shadow-violet-600/30">
-                        <i data-lucide="phone" class="w-3.5 h-3.5"></i> কল করুন
+                <div class="p-3 pt-0 ae-card-actions">
+                    ${aeReactionGroupHTML(item)}
+                    ${website ? `<button type="button" data-url="${esc(website)}" onclick="event.stopPropagation(); openExternalUrl(this)" class="action-btn ae-mini-btn shrink-0 bg-violet-950/60 hover:bg-violet-900/60 border border-violet-500/40 text-violet-300 rounded-xl flex items-center justify-center" title="ওয়েবসাইট"><i data-lucide="globe" class="w-4 h-4"></i></button>` : ''}
+                    ${whatsapp ? `<button type="button" data-url="https://wa.me/${whatsapp}" onclick="event.stopPropagation(); openExternalUrl(this)" class="action-btn ae-mini-btn shrink-0 bg-[#25D366]/10 hover:bg-[#25D366]/20 border border-[#25D366]/30 text-[#25D366] rounded-xl flex items-center justify-center" title="WhatsApp"><svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></button>` : ''}
+                    ${facebook ? `<button type="button" data-url="${esc(facebook)}" onclick="event.stopPropagation(); openExternalUrl(this)" class="action-btn ae-mini-btn shrink-0 bg-[#1877F2]/10 hover:bg-[#1877F2]/20 border border-[#1877F2]/30 text-[#1877F2] rounded-xl flex items-center justify-center" title="Facebook"><svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.469h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.469h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg></button>` : ''}
+                    <button type="button" onclick="event.stopPropagation(); shareService('${id}')" class="action-btn ae-mini-btn shrink-0 bg-violet-600/15 hover:bg-violet-600/25 border border-violet-400/40 text-violet-200 rounded-xl flex items-center justify-center" title="সেবা শেয়ার করুন" aria-label="সেবা শেয়ার করুন"><i data-lucide="share-2" class="w-4 h-4"></i></button>
+                    <a href="${currentUser ? `tel:${esc(phoneRaw)}` : '#guest-login'}" data-service-name="Service: ${title}" onclick="event.stopPropagation(); if (!currentUser) { showAuthScreen(); switchAuthTab('login'); return false; }" class="call-action ae-call-mini text-white text-xs font-bold rounded-xl flex items-center justify-center" aria-label="কল করুন" title="কল করুন">
+                        <i data-lucide="phone" class="w-4 h-4"></i>
                     </a>
                 </div>
             </div>`;
@@ -5183,6 +5185,8 @@
             const m = document.getElementById('serviceDetailModal');
             m.classList.remove('hidden'); m.classList.add('flex');
             document.body.classList.add('overflow-hidden');
+            ['svcModalLike', 'svcModalUnlike'].forEach(bid => { const b = document.getElementById(bid); if (b) b.setAttribute('data-react-sid', serviceId); });
+            aeRefreshReactionUI(serviceId);
             refreshIcons();
         };
         window.closeServiceDetailModal = () => {
@@ -5192,6 +5196,264 @@
             activeServiceId = null;
         };
         document.getElementById('serviceDetailModal')?.addEventListener('click', (e) => { if (e.target.id === 'serviceDetailModal') closeServiceDetailModal(); });
+
+        // ========== SERVICE LIKE / UNLIKE (real enforcement is in firestore.rules) ==========
+        // The browser only talks to Firebase; the one-vote rule, the 2-second gap, strike counting
+        // and the 24h/48h ban are all checked by Firestore Security Rules.
+        const AE_REACT_GAP_MS = 2000;
+        const AE_THUMB_UP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>';
+        const AE_THUMB_DOWN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/></svg>';
+
+        function aeT(bn, en) { return (typeof currentLang !== 'undefined' && currentLang === 'en') ? en : bn; }
+
+        function aeFmtCount(n) {
+            n = Math.max(0, Math.floor(Number(n) || 0));
+            if (n < 1000) return String(n);
+            if (n < 1000000) return (n / 1000).toFixed(1).replace(/\.0$/, '') + 'K';
+            return (n / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
+        }
+
+        function aeServiceObjects(id) {
+            const out = [];
+            const push = (o) => { if (o && !out.includes(o)) out.push(o); };
+            push((servicesCache || []).find(s => s.id === id));
+            push((favoritesCache || []).find(s => s.id === id));
+            push((allServicesFullCache || []).find(s => s.id === id));
+            try { if (serviceDataCache && serviceDataCache.get) push(serviceDataCache.get(id)); } catch (e) {}
+            return out;
+        }
+        function aeGetCounts(id) {
+            const o = aeServiceObjects(id)[0];
+            return { l: Math.max(0, Number(o && o.likeCount) || 0), u: Math.max(0, Number(o && o.unlikeCount) || 0) };
+        }
+        function aeSetCounts(id, l, u) {
+            aeServiceObjects(id).forEach(o => { o.likeCount = l; o.unlikeCount = u; });
+        }
+
+        function aeReactBtnHTML(id, type, large) {
+            const isLike = type === 'like';
+            const counts = aeGetCounts(id);
+            const mine = aeReact.mine.get(id) || 'none';
+            const active = mine === type;
+            const label = isLike ? aeT('লাইক', 'Like') : aeT('আনলাইক', 'Unlike');
+            const n = isLike ? counts.l : counts.u;
+            return `<button type="button" class="ae-react-btn ae-react-${type}${large ? ' ae-react-lg' : ''}${active ? ' is-active' : ''}" data-react-sid="${id}" data-react-type="${type}" aria-pressed="${active ? 'true' : 'false'}" aria-label="${label}" title="${label}" onclick="event.stopPropagation(); reactToService('${id}','${type}')">${isLike ? AE_THUMB_UP : AE_THUMB_DOWN}<span class="ae-react-count">${aeFmtCount(n)}</span></button>`;
+        }
+        function aeReactionGroupHTML(item) {
+            const id = String(item.id);
+            return `<div class="ae-react-group">${aeReactBtnHTML(id, 'like', false)}${aeReactBtnHTML(id, 'unlike', false)}</div>`;
+        }
+
+        function aeRefreshReactionUI(id) {
+            const counts = aeGetCounts(id);
+            const mine = aeReact.mine.get(id) || 'none';
+            document.querySelectorAll('[data-react-sid]').forEach(btn => {
+                if (btn.getAttribute('data-react-sid') !== id) return;
+                const type = btn.getAttribute('data-react-type');
+                const active = mine === type;
+                btn.classList.toggle('is-active', active);
+                btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+                const span = btn.querySelector('.ae-react-count');
+                if (span) span.textContent = aeFmtCount(type === 'like' ? counts.l : counts.u);
+            });
+        }
+        function aeRefreshAllReactionUI() {
+            const ids = new Set();
+            document.querySelectorAll('[data-react-sid]').forEach(b => { const s = b.getAttribute('data-react-sid'); if (s) ids.add(s); });
+            ids.forEach(aeRefreshReactionUI);
+        }
+
+        async function aeLoadMyReactions() {
+            if (!currentUser || !firebaseReady) return;
+            try {
+                const s = await getDoc(doc(db, 'serviceReactions', currentUser.uid));
+                const m = new Map();
+                if (s.exists()) {
+                    const r = (s.data() || {}).reactions || {};
+                    Object.keys(r).forEach(k => { if (r[k] === 'like' || r[k] === 'unlike') m.set(k, r[k]); });
+                }
+                aeReact.mine = m;
+                aeReact.loaded = true;
+                aeRefreshAllReactionUI();
+            } catch (e) { console.warn('Load reactions failed', e); }
+        }
+
+        async function aeRefetchService(id) {
+            try {
+                const s = await getDoc(doc(db, 'services', id));
+                if (s.exists()) { const d = s.data() || {}; aeSetCounts(id, Math.max(0, Number(d.likeCount) || 0), Math.max(0, Number(d.unlikeCount) || 0)); }
+            } catch (e) {}
+            aeRefreshReactionUI(id);
+        }
+
+        // ----- Ban notice (display only; the block itself is enforced by Firestore rules) -----
+        function aeBanInfo() {
+            const g = aeReact.guard;
+            if (!g) return null;
+            const hours = Number(g.banHours) || 0;
+            const started = g.banStartedAt && typeof g.banStartedAt.toMillis === 'function' ? g.banStartedAt.toMillis() : 0;
+            if (hours <= 0 || !started) return null;
+            const end = started + hours * 3600000;
+            if (end <= Date.now()) return null;
+            return { hours, end };
+        }
+        function aeBanTick() {
+            const info = aeBanInfo();
+            if (!info) { aeHideBanOverlay(); return; }
+            let left = Math.max(0, Math.floor((info.end - Date.now()) / 1000));
+            const h = String(Math.floor(left / 3600)).padStart(2, '0');
+            const m = String(Math.floor((left % 3600) / 60)).padStart(2, '0');
+            const s = String(left % 60).padStart(2, '0');
+            const t = document.getElementById('aeBanTimer');
+            if (t) t.textContent = `${h}:${m}:${s}`;
+        }
+        function aeShowBanOverlay(info) {
+            const ov = document.getElementById('aeBanOverlay');
+            if (!ov) return;
+            const title = document.getElementById('aeBanTitle');
+            const msg = document.getElementById('aeBanMsg');
+            const note = document.getElementById('aeBanNote');
+            if (title) title.textContent = aeT('আপনার অ্যাকাউন্ট সাময়িকভাবে বন্ধ', 'Your account is temporarily suspended');
+            if (msg) msg.textContent = aeT(`বারবার দ্রুত লাইক/আনলাইক (স্প্যাম) করার কারণে ${info.hours} ঘণ্টার জন্য ওয়েবসাইটের সব কাজ বন্ধ রাখা হয়েছে।`, `Because of repeated rapid like/unlike clicks (spam), all actions on the website are blocked for ${info.hours} hours.`);
+            if (note) note.textContent = aeT('সময় শেষ হলে আবার স্বাভাবিকভাবে ব্যবহার করতে পারবেন।', 'You can use the website normally again when the timer ends.');
+            if (!ov.classList.contains('is-open')) {
+                ov.classList.add('is-open');
+                document.body.classList.add('overflow-hidden');
+                aeReact.inertEls = [];
+                Array.from(document.body.children).forEach(el => {
+                    if (el === ov || el.tagName === 'SCRIPT' || el.tagName === 'STYLE') return;
+                    if (!el.inert) { el.inert = true; aeReact.inertEls.push(el); }
+                });
+                try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (e) {}
+            }
+            if (!aeReact.banTimer) aeReact.banTimer = setInterval(aeBanTick, 1000);
+            aeBanTick();
+        }
+        function aeHideBanOverlay() {
+            const ov = document.getElementById('aeBanOverlay');
+            if (aeReact.banTimer) { clearInterval(aeReact.banTimer); aeReact.banTimer = null; }
+            if (!ov || !ov.classList.contains('is-open')) return;
+            ov.classList.remove('is-open');
+            (aeReact.inertEls || []).forEach(el => { try { el.inert = false; } catch (e) {} });
+            aeReact.inertEls = [];
+            if (!document.querySelector('.modal-open-lock')) document.body.classList.remove('overflow-hidden');
+        }
+        function aeCheckBan() {
+            const info = aeBanInfo();
+            if (info) aeShowBanOverlay(info); else aeHideBanOverlay();
+        }
+
+        function aeStopReactionSession() {
+            if (aeReact.unsubGuard) { try { aeReact.unsubGuard(); } catch (e) {} aeReact.unsubGuard = null; }
+            aeHideBanOverlay();
+            aeReact.mine = new Map(); aeReact.loaded = false;
+            aeReact.guard = null; aeReact.guardLoaded = false;
+            aeReact.busy = false; aeReact.strikeBusy = false; aeReact.lastAt = 0;
+            aeRefreshAllReactionUI();
+        }
+        function aeStartReactionSession(uid) {
+            aeStopReactionSession();
+            if (!uid || !firebaseReady) return;
+            aeLoadMyReactions();
+            try {
+                aeReact.unsubGuard = onSnapshot(doc(db, 'reactionGuard', uid), (snap) => {
+                    aeReact.guard = snap.exists() ? snap.data({ serverTimestamps: 'estimate' }) : null;
+                    aeReact.guardLoaded = true;
+                    aeCheckBan();
+                }, (e) => { console.warn('Reaction guard listener', e); aeReact.guardLoaded = true; });
+            } catch (e) { console.warn(e); }
+        }
+
+        async function aeRecordSpamStrike() {
+            if (aeReact.strikeBusy || !aeReact.guard || !currentUser) return;
+            aeReact.strikeBusy = true;
+            try {
+                const g = aeReact.guard;
+                const strikes = (Number(g.strikes) || 0) + 1;
+                const banCount = Number(g.banCount) || 0;
+                const data = strikes >= 3
+                    ? { strikes: 0, banCount: banCount + 1, banStartedAt: serverTimestamp(), banHours: banCount >= 1 ? 48 : 24 }
+                    : { strikes };
+                await updateDoc(doc(db, 'reactionGuard', currentUser.uid), data);
+                if (strikes < 3) {
+                    showToast(aeT(`সতর্কতা ${strikes}/৩: খুব দ্রুত লাইক/আনলাইক করবেন না`, `Warning ${strikes}/3: please do not click like/unlike so fast`), 'triangle-alert', 'text-amber-400');
+                }
+            } catch (e) {
+                console.warn('Spam strike not recorded', e && e.code);
+            } finally {
+                aeReact.strikeBusy = false;
+            }
+        }
+
+        window.reactToService = async (serviceId, type) => {
+            if (!currentUser) { showAuthScreen(); switchAuthTab('login'); return; }
+            if (typeof isForcedProfileMode !== 'undefined' && isForcedProfileMode) return;
+            if (!firebaseReady) return;
+            if (type !== 'like' && type !== 'unlike') return;
+            if (aeBanInfo()) { aeCheckBan(); return; }
+
+            const now = Date.now();
+            if (aeReact.lastAt && now - aeReact.lastAt < AE_REACT_GAP_MS) { aeRecordSpamStrike(); return; }
+            if (aeReact.busy) { showToast(aeT('একটু অপেক্ষা করুন...', 'Please wait...'), 'clock', 'text-amber-400'); return; }
+
+            const sid = String(serviceId);
+            const uid = currentUser.uid;
+            aeReact.busy = true;
+            let ready = false;
+            try {
+                if (!aeReact.guardLoaded) {
+                    try { const gs = await getDoc(doc(db, 'reactionGuard', uid)); aeReact.guard = gs.exists() ? gs.data() : null; aeReact.guardLoaded = true; } catch (e) {}
+                }
+                if (!aeReact.loaded) await aeLoadMyReactions();
+                if (!aeReact.loaded) {
+                    showToast(aeT('এখন সম্ভব হয়নি, আবার চেষ্টা করুন', 'Could not do that now, please try again'), 'circle-x', 'text-rose-400');
+                } else if (aeBanInfo()) {
+                    aeCheckBan();
+                } else {
+                    ready = true;
+                }
+            } catch (e) { console.warn(e); }
+            if (!ready) { aeReact.busy = false; return; }
+
+            aeReact.lastAt = Date.now();
+            const prev = aeReact.mine.get(sid) || 'none';
+            const next = prev === type ? 'none' : type;
+            const before = aeGetCounts(sid);
+            const dl = (next === 'like' ? 1 : 0) - (prev === 'like' ? 1 : 0);
+            const du = (next === 'unlike' ? 1 : 0) - (prev === 'unlike' ? 1 : 0);
+
+            // Instant feedback; reverted below if Firestore refuses.
+            aeSetCounts(sid, Math.max(0, before.l + dl), Math.max(0, before.u + du));
+            if (next === 'none') aeReact.mine.delete(sid); else aeReact.mine.set(sid, next);
+            aeRefreshReactionUI(sid);
+
+            try {
+                const gref = doc(db, 'reactionGuard', uid);
+                const batch = writeBatch(db);
+                const svcUpdate = {};
+                if (dl) svcUpdate.likeCount = increment(dl);
+                if (du) svcUpdate.unlikeCount = increment(du);
+                batch.set(doc(db, 'serviceReactions', uid), {
+                    uid, reactions: { [sid]: next }, lastServiceId: sid, lastType: next, updatedAt: serverTimestamp()
+                }, { merge: true });
+                batch.update(doc(db, 'services', sid), svcUpdate);
+                if (aeReact.guard) batch.update(gref, { lastActionAt: serverTimestamp() });
+                else batch.set(gref, { uid, lastActionAt: serverTimestamp(), strikes: 0, banCount: 0, banStartedAt: null, banHours: 0 });
+                await batch.commit();
+            } catch (e) {
+                console.warn('Reaction failed', e && e.code, e);
+                aeReact.lastAt = 0;
+                aeSetCounts(sid, before.l, before.u);
+                if (prev === 'none') aeReact.mine.delete(sid); else aeReact.mine.set(sid, prev);
+                aeRefreshReactionUI(sid);
+                showToast(aeT('এখন সম্ভব হয়নি, একটু পরে আবার চেষ্টা করুন', 'Could not do that now, please try again shortly'), 'circle-x', 'text-rose-400');
+                aeLoadMyReactions();
+                aeRefetchService(sid);
+            } finally {
+                aeReact.busy = false;
+            }
+        };
+        window.reactToCurrentService = (type) => { if (activeServiceId) window.reactToService(activeServiceId, type); };
 
         window.openPromotionDetail = (promoId) => {
             if (isForcedProfileMode) return;
@@ -9247,6 +9509,7 @@
                     sessionStorage.removeItem('ae_guest_preview_expired');
                     sessionStorage.removeItem('ae_guest_started_at');
                     hideAuthScreen();
+                    aeStartReactionSession(user.uid);
                     if (!sessionStorage.getItem('ae_user_visit_logged')) { sessionStorage.setItem('ae_user_visit_logged', '1'); writeSiteAnalyticsEvent('user_visit'); }
 
                     try {
@@ -9390,6 +9653,7 @@
                     try { if (typeof window.aeSetCommunityNews === 'function') window.aeSetCommunityNews([]); } catch(e){}
                     // Stop account/payment configuration listener for guests.
                     if (unsubAppSettings) { try { unsubAppSettings(); } catch (e) {} unsubAppSettings = null; }
+                    aeStopReactionSession();
                     promotionsCache = []; closePromotionFormModal();
 
                     if (heartbeatInterval) { clearInterval(heartbeatInterval); heartbeatInterval = null; }

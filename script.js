@@ -3223,7 +3223,7 @@
             if (!firebaseReady) return showToast('Firebase কনফিগার হয়নি', 'triangle-alert', 'text-rose-400');
             const btns = document.querySelectorAll('[onclick="handleGoogleLogin()"]');
             // ===== Flutter অ্যাপের ভেতরে: নেটিভ গুগল অ্যাকাউন্ট পিকার (popup WebView-তে চলে না) =====
-            if (window.FlutterBridge) {
+            if (window.FlutterBridge && window.__nativeBridgeV2) {
                 try { sessionStorage.setItem('amar-welcome-pending', 'login'); } catch (e) {}
                 btns.forEach(b => { b.disabled = true; });
                 window.FlutterBridge.postMessage('google_sign_in');
@@ -3273,7 +3273,7 @@
         };
         // অ্যাপের ভেতরে "আমাদের ওয়েবসাইট" চাপলে লিংক আলাদা ব্রাউজারে খুলবে
         document.addEventListener('click', (e) => {
-            if (!window.FlutterBridge) return;
+            if (!window.FlutterBridge || !window.__nativeBridgeV2) return;
             const t = e.target;
             if (!t || !t.closest) return;
             const isWebsiteText = (el) => {

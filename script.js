@@ -3271,6 +3271,29 @@
             if (code === 'canceled') showToast('লগইন বাতিল', 'x-circle', 'text-amber-400');
             else showToast('গুগল লগইন ব্যর্থ', 'x-circle', 'text-rose-400');
         };
+        // অ্যাপের ভেতরে "আমাদের ওয়েবসাইট" চাপলে লিংক আলাদা ব্রাউজারে খুলবে
+        document.addEventListener('click', (e) => {
+            if (!window.FlutterBridge) return;
+            const t = e.target;
+            if (!t || !t.closest) return;
+            const isWebsiteText = (el) => {
+                const txt = (el.textContent || '').trim();
+                return txt === 'আমাদের ওয়েবসাইট' || txt === 'Visit our website';
+            };
+            let hit = t.closest('[data-i18n="settings.website"]');
+            if (!hit) {
+                const holder = t.closest('a,button,[onclick]');
+                if (holder && isWebsiteText(holder)) hit = holder;
+            }
+            if (!hit) return;
+            const a = hit.closest('a[href]') || (hit.querySelector ? hit.querySelector('a[href]') : null);
+            let url = 'https://www.amarelaka.shop';
+            if (a) { try { url = new URL(a.getAttribute('href'), location.href).href; } catch (_) {} }
+            e.preventDefault();
+            e.stopPropagation();
+            e.stopImmediatePropagation();
+            window.FlutterBridge.postMessage('open_external:' + url);
+        }, true);
         window.handleGithubLogin = async () => {
             if (!firebaseReady) return showToast('Firebase কনফিগার হয়নি', 'triangle-alert', 'text-rose-400');
             const btns = document.querySelectorAll('[onclick="handleGithubLogin()"]');

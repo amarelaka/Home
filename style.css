@@ -1844,6 +1844,13 @@ select:focus-visible, textarea:focus-visible {
   box-shadow: 0 12px 38px rgba(0,0,0,.22),
               inset 0 1px 0 rgba(255,255,255,.22) !important;
   transform-origin: center bottom;
+  transition: transform .22s ease, opacity .18s ease;
+}
+/* কিবোর্ড ওপেন হলে (চ্যাট স্ক্রিন বাদে) bottom nav Instagram/Messenger স্টাইলে লুকিয়ে যাবে */
+body.nav-kb-hidden #bottomNav.bottom-nav {
+  transform: translateY(150%) !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
 }
 #bottomNav.bottom-nav > div {
   min-height: 62px;

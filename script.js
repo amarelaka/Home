@@ -7187,6 +7187,42 @@
             });
         })();
 
+        // ========== BOTTOM NAV AUTO-HIDE ON KEYBOARD (চ্যাট স্ক্রিন বাদে বাকি সব জায়গায়) ==========
+        // চ্যাট স্ক্রিনের উপরের visualViewport লজিকে হাত না দিয়ে, সাইটের অন্য সব স্ক্রিনে
+        // কিবোর্ড খুললে #bottomNav-কে Instagram/Messenger স্টাইলে লুকিয়ে ফেলা হয়।
+        (() => {
+            let navHidden = false;
+            function isChatScreen() {
+                return document.body.classList.contains('chat-active') && document.body.classList.contains('chat-thread');
+            }
+            function updateNavKeyboardState() {
+                // চ্যাট স্ক্রিনে এই লজিক কিছু করবে না — ওটা আগের মতোই চলবে
+                if (isChatScreen()) {
+                    if (navHidden) {
+                        document.body.classList.remove('nav-kb-hidden');
+                        navHidden = false;
+                    }
+                    return;
+                }
+                const vv = window.visualViewport;
+                if (!vv) return;
+                const fullH = window.innerHeight || document.documentElement.clientHeight;
+                const kb = Math.max(0, Math.round(fullH - vv.height - (vv.offsetTop || 0)));
+                // ছোট পার্থক্য (ঠিকানা বার লুকানো/দেখানো) উপেক্ষা করা হচ্ছে
+                const open = kb > 80;
+                if (open !== navHidden) {
+                    navHidden = open;
+                    document.body.classList.toggle('nav-kb-hidden', open);
+                }
+            }
+            if (window.visualViewport) {
+                window.visualViewport.addEventListener('resize', updateNavKeyboardState);
+                window.visualViewport.addEventListener('scroll', updateNavKeyboardState);
+            }
+            window.addEventListener('resize', updateNavKeyboardState);
+            document.addEventListener('focusout', () => { setTimeout(updateNavKeyboardState, 80); });
+        })();
+
         // ========== CHAT SEND WITH OFFLINE OPTIMISTIC UI ==========
         window.handleSendChatMessage = async (e) => {
             e.preventDefault();

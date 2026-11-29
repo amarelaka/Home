@@ -4468,3 +4468,52 @@ html.in-app .h-\[calc\(100dvh-11rem\)\] { height: calc(var(--app-h, 100dvh) - 11
 /* ৮) tailwind-এর blur ফিল্টারও অ্যাপে বন্ধ */
 html.in-app .blur,
 html.in-app .blur-2xl { filter: none !important; }
+
+/* ===== অ্যাপ ডাউনলোড পেজ: গ্লাস ইফেক্ট + অ্যানিমেশন (শুধু #downloadAppModal এর ভেতরে) ===== */
+#downloadAppModal .ap-bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+#downloadAppModal .ap-bg i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;will-change:transform}
+#downloadAppModal .ap-bg i:nth-child(1){width:280px;height:280px;top:-60px;left:-70px;background:#7c3aed;animation:apFloatA 14s ease-in-out infinite}
+#downloadAppModal .ap-bg i:nth-child(2){width:240px;height:240px;top:38%;right:-90px;background:#c026d3;opacity:.38;animation:apFloatB 17s ease-in-out infinite}
+#downloadAppModal .ap-bg i:nth-child(3){width:260px;height:260px;bottom:-80px;left:12%;background:#4f46e5;opacity:.42;animation:apFloatA 19s ease-in-out infinite reverse}
+body.light-mode #downloadAppModal .ap-bg i{opacity:.22}
+@keyframes apFloatA{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(34px,46px) scale(1.12)}}
+@keyframes apFloatB{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-40px,-36px) scale(1.1)}}
+
+#downloadAppModal .ap-wrap{position:relative;z-index:1}
+#downloadAppModal:not(.hidden){animation:apModalIn .38s cubic-bezier(.2,.8,.2,1)}
+@keyframes apModalIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+
+#downloadAppModal .ap-top{background:color-mix(in srgb,var(--ap-bg) 55%,transparent);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);border-bottom:1px solid var(--ap-line)}
+#downloadAppModal .ap-ib{background:color-mix(in srgb,var(--ap-card) 60%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);transition:transform .15s ease,background .2s}
+#downloadAppModal .ap-ib:active{transform:scale(.9)}
+
+#downloadAppModal .ap-stats,
+#downloadAppModal .ap-card{background:color-mix(in srgb,var(--ap-card) 58%,transparent);-webkit-backdrop-filter:blur(22px) saturate(165%);backdrop-filter:blur(22px) saturate(165%);border:1px solid var(--ap-line);box-shadow:0 10px 30px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.07)}
+body.light-mode #downloadAppModal .ap-stats,
+body.light-mode #downloadAppModal .ap-card{background:rgba(255,255,255,.66);box-shadow:0 8px 24px rgba(15,23,42,.08),inset 0 1px 0 rgba(255,255,255,.9)}
+#downloadAppModal .ap-cell{background:color-mix(in srgb,var(--ap-bg) 55%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+
+#downloadAppModal .ap-hero{box-shadow:0 18px 44px rgba(124,58,237,.38),inset 0 1px 0 rgba(255,255,255,.35);border:1px solid rgba(255,255,255,.22)}
+#downloadAppModal .ap-hero::before{content:"";position:absolute;top:0;bottom:0;left:-60%;width:45%;z-index:0;pointer-events:none;background:linear-gradient(105deg,transparent,rgba(255,255,255,.22),transparent);transform:skewX(-18deg);animation:apSheen 5.5s ease-in-out infinite}
+@keyframes apSheen{0%,55%{left:-60%}100%{left:130%}}
+#downloadAppModal .ap-icon{animation:apIconFloat 4.5s ease-in-out infinite}
+@keyframes apIconFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+#downloadAppModal .ap-get:not([disabled]){animation:apPulse 2.6s ease-in-out infinite}
+@keyframes apPulse{0%,100%{box-shadow:0 8px 20px rgba(0,0,0,.22),0 0 0 0 rgba(255,255,255,.45)}50%{box-shadow:0 8px 20px rgba(0,0,0,.22),0 0 0 10px rgba(255,255,255,0)}}
+
+/* ধাপে ধাপে ভেসে ওঠা (ডাউনলোড স্ট্যাটাস কার্ড .ap-live এর নিজস্ব অ্যানিমেশন অপরিবর্তিত) */
+#downloadAppModal .ap-hero,
+#downloadAppModal .ap-stats,
+#downloadAppModal .ap-card:not(.ap-live){opacity:0;animation:apRise .6s cubic-bezier(.2,.8,.2,1) forwards}
+#downloadAppModal .ap-hero{animation-delay:.05s}
+#downloadAppModal .ap-stats{animation-delay:.15s}
+#downloadAppModal .ap-card:not(.ap-live){animation-delay:.28s}
+#downloadAppModal .ap-wrap>.ap-card:last-child{animation-delay:.4s}
+@keyframes apRise{from{opacity:0;transform:translateY(26px) scale(.98)}to{opacity:1;transform:none}}
+#downloadAppModal .ap-li{transition:transform .2s ease}
+#downloadAppModal .ap-li:active{transform:translateX(3px)}
+
+@media (prefers-reduced-motion:reduce){
+  #downloadAppModal:not(.hidden),#downloadAppModal .ap-bg i,#downloadAppModal .ap-hero::before,#downloadAppModal .ap-icon,#downloadAppModal .ap-get{animation:none!important}
+  #downloadAppModal .ap-hero,#downloadAppModal .ap-stats,#downloadAppModal .ap-card:not(.ap-live){animation:none!important;opacity:1}
+}

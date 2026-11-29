@@ -7908,7 +7908,8 @@
         const AE_APK_PATH = '/downloads/amar-elaka.apk';   // একই ডোমেইনে APK
         const AE_APK_NAME = 'Amar-Elaka.apk';
         const AE_APK_FALLBACK_BYTES = 50 * 1024 * 1024;     // Content-Length না পেলে
-        const AE_APP_VERSION = '1.0';
+        const AE_APP_VERSION = '2.0.0';
+        const AE_APK_SIZE_LABEL = '~50 MB';                 // ডাউনলোড পেজে সবসময় এই আনুমানিক সাইজ দেখাবে
         let aeApkBusy = false, aeApkTotal = 0, aeApkSizeKnown = false;
         const aeL = (bn, en) => (typeof currentLang !== 'undefined' && currentLang === 'en') ? en : bn;
         const aeMB = b => (b / 1048576).toFixed(1) + ' MB';
@@ -7930,7 +7931,7 @@
                 if (r.ok && n > 0) { aeApkTotal = n; aeApkSizeKnown = true; }
             } catch (e) {}
             const el = document.getElementById('apSize');
-            if (el) el.textContent = aeApkSizeKnown ? aeMB(aeApkTotal) : '~' + Math.round(AE_APK_FALLBACK_BYTES / 1048576) + ' MB';
+            if (el) el.textContent = AE_APK_SIZE_LABEL;
         }
         window.openDownloadAppModal = () => {
             const m = document.getElementById('downloadAppModal'); if (!m) return;
@@ -7954,6 +7955,8 @@
                 if (!m || m.classList.contains('hidden')) return;
                 const dy = e.touches[0].clientY - y0;
                 if (dy > 0 && m.scrollTop <= 0 && e.cancelable) e.preventDefault();
+                const ind = document.getElementById('amarElakaPullRefresh');
+                if (ind && !ind.classList.contains('ptr-refreshing')) { ind.classList.remove('ptr-visible', 'ptr-armed'); ind.style.opacity = '0'; }
             }, { passive: false });
         })();
         window.closeOtherDownloadSources = () => {};
@@ -8009,7 +8012,7 @@
                 if (!res.body || !res.body.getReader) throw new Error('NO_STREAM');
                 let total = parseInt(res.headers.get('Content-Length'), 10);
                 if (!total || isNaN(total)) total = guess;
-                aeApkTotal = total; aeApkSizeKnown = true; $('apSize').textContent = aeMB(total);
+                aeApkTotal = total; aeApkSizeKnown = true; $('apSize').textContent = AE_APK_SIZE_LABEL;
                 $('apState').textContent = aeL('ডাউনলোড হচ্ছে…', 'Downloading…');
                 const rd = res.body.getReader(), chunks = []; let loaded = 0, lastT = performance.now(), lastB = 0, speed = 0;
                 for (;;) {
@@ -9612,6 +9615,8 @@
             document.addEventListener('touchstart', (event) => {
                 if (ptrRefreshing || event.touches.length !== 1) return;
                 if (document.body.classList.contains('overflow-hidden')) return;
+                const aeDlPage = document.getElementById('downloadAppModal');
+                if (aeDlPage && !aeDlPage.classList.contains('hidden')) return; // ডাউনলোড পেজ খোলা থাকলে পুল-টু-রিফ্রেশ বন্ধ
                 const target = event.target;
                 if (target.closest('#view-map')) return; // ম্যাপ টানলে পুল-টু-রিফ্রেশ চালু হবে না
                 if (target.closest('input, textarea, select, button, a, [contenteditable="true"]')) return;
@@ -9626,6 +9631,8 @@
 
             document.addEventListener('touchmove', (event) => {
                 if (!ptrTracking || ptrRefreshing || event.touches.length !== 1) return;
+                const aeDlPage2 = document.getElementById('downloadAppModal');
+                if (aeDlPage2 && !aeDlPage2.classList.contains('hidden')) { ptrTracking = false; hidePtr(); return; }
                 const dy = event.touches[0].clientY - ptrStartY;
                 const dx = event.touches[0].clientX - ptrStartX;
                 if (Math.abs(dx) > Math.abs(dy) * 1.15) {

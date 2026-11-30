@@ -3409,7 +3409,7 @@
                 // লগআউটের পর লগইন পেজ নয় — গেস্ট মোডে হোম পেজ, নতুন করে ৩ মিনিট
                 try { sessionStorage.removeItem('ae_guest_started_at'); sessionStorage.removeItem('ae_guest_preview_expired'); } catch (e) {}
                 try { stopGuestPreviewTimer(); } catch (e) {}
-                ['contactModal','aboutModal','termsModal','feedbackModal','ratingModal','editProfileModal','changePasswordModal','premiumActionModal','userEmergencyRequestModal','userBloodRequestModal','userTrainRequestModal','userLaunchRequestModal','userNewsRequestModal','userNoticeRequestModal','promotionFormModal','providerModal','chatInfoModal','noticeModal','categoryModal','downloadAppModal'].forEach(id => {
+                ['contactModal','aboutModal','termsModal','feedbackModal','ratingModal','editProfileModal','changePasswordModal','premiumActionModal','aeCreateInfoModal','userEmergencyRequestModal','userBloodRequestModal','userTrainRequestModal','userLaunchRequestModal','userNewsRequestModal','userNoticeRequestModal','promotionFormModal','providerModal','chatInfoModal','noticeModal','categoryModal','downloadAppModal'].forEach(id => {
                     const fn = window['close' + id.charAt(0).toUpperCase() + id.slice(1)];
                     const el = document.getElementById(id);
                     if (el && !el.classList.contains('hidden') && typeof fn === 'function') { try { fn(); } catch (e) {} }
@@ -3727,7 +3727,7 @@
             currentTab = tabName;
             // জরুরি সেকশন ছেড়ে অন্য পেজে গেলে লাল কল বাটন আগের রঙে ফিরবে
             if (typeof aeEmgClearRed === 'function') { try { if (tabName !== 'emergency') aeEmgClearRed('emergency'); if (tabName !== 'blood') aeEmgClearRed('blood'); } catch (e) {} }
-            if (tabName !== 'map') { try { localStorage.setItem('amar-elaka-tab', tabName); } catch (e) {} }
+            if (tabName !== 'map') { try { sessionStorage.setItem('amar-elaka-tab', tabName); } catch (e) {} }
             if (tabName !== 'chat' && typeof mesesuStopPeerWatchers === 'function') { try { mesesuStopPeerWatchers(); } catch (e) {} }
             // রক্তদাতা সেকশন ছেড়ে গেলে জেলা-ফিল্টার টগল অটো অফ
             if (tabName !== 'blood' && typeof resetBloodDistrictFilter === 'function') {
@@ -8252,6 +8252,133 @@
             document.body.classList.remove('overflow-hidden');
         };
 
+        // ========== ক্রিয়েট পেজের "i" তথ্য-মোডাল (প্রতিটি অপশনের বাংলা/ইংরেজি বর্ণনা) ==========
+        const AE_CREATE_INFO = {
+            service: { icon: 'briefcase', theme: 'violet', badge: 'free',
+                bn: { title: 'সেবা যুক্ত করুন', body: [
+                    'আপনার নিজের কোনো সেবা, ব্যবসা বা পেশাগত কার্যক্রম অথবা আপনার পরিচিত এলাকার যেকোনো সেবাদাতার তথ্য এখানে যুক্ত করতে পারবেন। এর মাধ্যমে এলাকার বিভিন্ন সেবা ও সেবাদাতার তথ্য এক জায়গায় সংরক্ষিত হবে, যা স্থানীয় মানুষের প্রয়োজনীয় সেবা খুঁজে পেতে সাহায্য করবে।'] },
+                en: { title: 'Add a Service', body: [
+                    'Add your own services, businesses, or professional activities, as well as information about other service providers in your area. Help build a useful local service directory where people can easily discover the services they need.'] } },
+            blood: { icon: 'droplet', theme: 'rose', badge: 'free',
+                bn: { title: 'রক্তদাতা হিসেবে যোগ দিন', body: [
+                    'আপনি স্বেচ্ছায় রক্তদান করতে আগ্রহী হলে এখানে রক্তদাতা হিসেবে নিবন্ধন করতে পারবেন। এছাড়া আপনার পরিচিত কোনো স্বেচ্ছাসেবী রক্তদাতার তথ্যও তার সম্মতিতে জমা দিতে পারবেন। যাচাই শেষে তথ্য রক্তদাতা তালিকায় যুক্ত হবে, যাতে জরুরি প্রয়োজনে মানুষ সহজে রক্তদাতা খুঁজে পেতে পারে।'] },
+                en: { title: 'Join as a Blood Donor', body: [
+                    'Register yourself as a voluntary blood donor or submit information about another willing donor with their consent. After verification, the information will be added to the blood donor directory to help people find donors during emergencies.'] } },
+            emergency: { icon: 'phone-call', theme: 'violet', badge: 'free',
+                bn: { title: 'জরুরি তথ্য যুক্ত করুন', body: [
+                    'আপনার এলাকার হাসপাতাল, অ্যাম্বুলেন্স, ফায়ার সার্ভিস, পুলিশ, জরুরি হেল্পলাইনসহ যেকোনো প্রয়োজনীয় জরুরি যোগাযোগের তথ্য এখানে জমা দিতে পারবেন। আপনার দেওয়া তথ্য যাচাই করে জরুরি তথ্য বিভাগে যুক্ত করা হবে, যাতে বিপদের সময় মানুষ দ্রুত প্রয়োজনীয় যোগাযোগ নম্বর খুঁজে পায়।'] },
+                en: { title: 'Add Emergency Information', body: [
+                    'Submit important emergency contact information for your area, including hospitals, ambulance services, fire services, police, and emergency helplines. Verified information will be added to the emergency directory to help people quickly find the contacts they need.'] } },
+            train: { icon: 'train-front', theme: 'sky', badge: 'free',
+                bn: { title: 'ট্রেনের সময়সূচি জমা দিন', body: [
+                    'আপনার জানা ট্রেনের সময়সূচি, রুট, স্টেশন, যাত্রার সময় বা নতুন কোনো তথ্য এখানে জমা দিতে পারবেন। এর মাধ্যমে ওয়েবসাইটের ট্রেন সংক্রান্ত তথ্য নিয়মিত সমৃদ্ধ করতে এবং যাত্রীদের প্রয়োজনীয় তথ্য পেতে সাহায্য করতে পারবেন।'] },
+                en: { title: 'Submit Train Schedule', body: [
+                    "Contribute train schedules, routes, station details, departure times, or updated railway information. Help improve the website's railway information directory and make it easier for passengers to access useful travel information."] } },
+            launch: { icon: 'ship', theme: 'teal', badge: 'free',
+                bn: { title: 'লঞ্চের সময়সূচি জমা দিন', body: [
+                    'আপনার জানা লঞ্চের সময়সূচি, যাত্রার রুট, ঘাটের নাম, ছাড়ার সময় এবং অন্যান্য প্রয়োজনীয় তথ্য এখানে জমা দিতে পারবেন। আপনার সহযোগিতায় এলাকার নৌযান চলাচলের তথ্য আরও সমৃদ্ধ হবে এবং যাত্রীরা প্রয়োজনীয় তথ্য সহজে জানতে পারবেন।'] },
+                en: { title: 'Submit Launch Schedule', body: [
+                    'Contribute launch schedules, travel routes, terminal names, departure times, and other relevant information. Help improve local water transport information and make travel details easier for everyone to access.'] } },
+            news: { icon: 'newspaper', theme: 'amber', badge: 'free',
+                bn: { title: 'সংবাদ পাঠান', body: [
+                    'আপনার এলাকার গুরুত্বপূর্ণ ঘটনা, স্থানীয় সংবাদ, সামাজিক কার্যক্রম, উন্নয়নমূলক কাজ বা জনসাধারণের জন্য প্রয়োজনীয় যেকোনো তথ্য আমাদের জানাতে পারবেন। আপনার পাঠানো সংবাদ যাচাই করে ওয়েবসাইটে প্রকাশ করা হতে পারে। এর মাধ্যমে এলাকার খবর ও গুরুত্বপূর্ণ ঘটনাগুলো সবার কাছে পৌঁছে দিতে পারবেন।'] },
+                en: { title: 'Send News', body: [
+                    "Share important local events, community news, social activities, development initiatives, or other useful information. Your submitted news may be published after verification, helping keep everyone informed about what's happening in their area."] } },
+            notice: { icon: 'bell', theme: 'rose', badge: 'free',
+                bn: { title: 'বিজ্ঞপ্তি পাঠান', body: [
+                    'আপনার এলাকার গুরুত্বপূর্ণ ঘোষণা, জরুরি সতর্কবার্তা, আবহাওয়া সংক্রান্ত সতর্কতা, জনসচেতনতামূলক বার্তা বা প্রয়োজনীয় বিজ্ঞপ্তি এখানে জমা দিতে পারবেন। যাচাই শেষে অ্যাডমিন বিজ্ঞপ্তিটি প্রকাশ করবেন, যাতে এলাকার মানুষ সময়মতো গুরুত্বপূর্ণ তথ্য জানতে পারে।'] },
+                en: { title: 'Send Notice', body: [
+                    'Submit important local announcements, emergency alerts, weather warnings, public awareness messages, or other essential notices. After verification, the admin may publish the notice to keep local residents informed about important updates.'] } },
+            ad: { icon: 'megaphone', theme: 'premium', badge: 'premium',
+                bn: { title: 'বিজ্ঞাপন প্রচার করুন', body: [
+                    'আপনার ব্যবসা, পণ্য, প্রতিষ্ঠান, সেবা বা যেকোনো প্রচারণামূলক বিজ্ঞাপন আমার এলাকা ওয়েবসাইটের মাধ্যমে স্থানীয় মানুষের কাছে পৌঁছে দিন। বিজ্ঞাপন প্রচারের মাধ্যমে আপনার ব্যবসা বা সেবার পরিচিতি বাড়াতে এবং সম্ভাব্য গ্রাহকদের কাছে পৌঁছাতে পারবেন।'],
+                    sections: [
+                        { icon: 'circle-help', title: 'কেন এই সুবিধাটি প্রিমিয়াম রাখা হয়েছে?', paras: [
+                            'আমার এলাকা একটি সম্পূর্ণ ব্যক্তিগত উদ্যোগে তৈরি ও পরিচালিত ওয়েবসাইট। একজন শিক্ষার্থী হিসেবে নিজের প্রচেষ্টায় এবং কোনো সংশ্লিষ্ট প্রতিষ্ঠান বা সংস্থার আর্থিক সহযোগিতা ছাড়াই আমি এই প্ল্যাটফর্মটি তৈরি করেছি।',
+                            'ওয়েবসাইটটি সবার জন্য উন্মুক্ত রাখতে ডোমেইন, হোস্টিং এবং অন্যান্য প্রযুক্তিগত সুবিধা যতটা সম্ভব বিনামূল্যে ব্যবহার করার চেষ্টা করছি। তবে ওয়েবসাইট পরিচালনার পাশাপাশি Firebase-এর মতো সার্ভিসে ডেটাবেজ সংরক্ষণ, তথ্য পড়া-লেখা (Database Reads & Writes), ডেটা ট্রান্সফার এবং অন্যান্য প্রযুক্তিগত কার্যক্রমের জন্য ভবিষ্যতে খরচ হতে পারে।',
+                            'এই খরচগুলো সামাল দেওয়া, ওয়েবসাইটের রক্ষণাবেক্ষণ, উন্নয়ন এবং নতুন নতুন সুবিধা যুক্ত করার উদ্দেশ্যেই বিজ্ঞাপন প্রচারের জন্য Premium ব্যবস্থা রাখা হয়েছে।'] },
+                        { icon: 'sparkles', tone: 'good', title: 'আপনার জন্য সুখবর!', paras: [
+                            'প্রিমিয়াম বিজ্ঞাপন সুবিধা রাখা হলেও ওয়েবসাইটের সাধারণ ব্যবহারকারীদের জন্য কোনো বাধ্যতামূলক Premium Subscription নেই। আপনি কোনো প্রিমিয়াম সাবস্ক্রিপশন না কিনেই ওয়েবসাইটের সকল সাধারণ সেবা বিনামূল্যে উপভোগ করতে পারবেন।',
+                            'আপনার সহযোগিতা ও অংশগ্রহণই আমার এলাকা ওয়েবসাইটকে আরও উন্নত করতে সাহায্য করবে।'] }
+                    ] },
+                en: { title: 'Promote Your Ad', body: [
+                    'Promote your business, products, organization, services, or promotional campaigns through the Amar Elaka platform. Reach local audiences, increase your visibility, and connect with potential customers.'],
+                    sections: [
+                        { icon: 'circle-help', title: 'Why Is This Feature Premium?', paras: [
+                            'Amar Elaka is an independently developed and managed platform, created through my own initiative as a student, without financial support from any related institution or organization.',
+                            'My goal is to keep the platform accessible to everyone by using free domain, hosting, and other available technology services wherever possible. However, maintaining a website involves ongoing technical expenses, including Firebase database storage, database reads and writes, data transfer, maintenance, and other operational costs.',
+                            'The Premium advertising feature has been introduced to help cover these expenses, support continuous website maintenance, and fund future improvements and new features.'] },
+                        { icon: 'sparkles', tone: 'good', title: 'Good News for Everyone!', paras: [
+                            'Although advertising is a Premium feature, there is no mandatory Premium Subscription for regular users. You can continue enjoying all the regular services of the Amar Elaka website completely free of charge without purchasing any Premium Subscription.',
+                            'Your support and participation will help us make Amar Elaka better for everyone.'] }
+                    ] }
+            }
+        };
+
+        function aeCiEl(tag, cls, text) {
+            const el = document.createElement(tag);
+            if (cls) el.className = cls;
+            if (text != null) el.textContent = text;
+            return el;
+        }
+        function aeCiIcon(name) { const i = document.createElement('i'); i.setAttribute('data-lucide', name); return i; }
+
+        window.openAeCreateInfo = (key) => {
+            const data = AE_CREATE_INFO[key];
+            const modal = document.getElementById('aeCreateInfoModal');
+            if (!data || !modal) return;
+            const en = currentLang === 'en';
+            const t = en ? data.en : data.bn;
+
+            document.getElementById('aeCiSheet').setAttribute('data-theme', data.theme);
+            const ico = document.getElementById('aeCiIco');
+            ico.textContent = '';
+            ico.appendChild(aeCiIcon(data.icon));
+            document.getElementById('aeCiEyebrow').textContent = en ? 'About this option' : 'এই অপশন সম্পর্কে';
+            document.getElementById('aeCiTitle').textContent = t.title;
+            const badge = document.getElementById('aeCiBadge');
+            const isPremium = data.badge === 'premium';
+            badge.className = 'ae-badge ' + (isPremium ? 'ae-badge-premium' : 'ae-badge-free');
+            badge.textContent = isPremium ? (en ? 'Premium' : 'প্রিমিয়াম') : (en ? 'Free' : 'ফ্রি');
+            document.getElementById('aeCiOk').textContent = en ? 'Got it' : 'বুঝেছি';
+
+            const body = document.getElementById('aeCiBody');
+            body.textContent = '';
+            t.body.forEach(p => body.appendChild(aeCiEl('p', 'ae-ci-p', p)));
+            (t.sections || []).forEach(sec => {
+                const box = aeCiEl('div', 'ae-ci-sec' + (sec.tone === 'good' ? ' ae-ci-sec-good' : ''));
+                const head = aeCiEl('div', 'ae-ci-sec-head');
+                const hi = aeCiEl('span', 'ae-ci-sec-ico');
+                hi.appendChild(aeCiIcon(sec.icon));
+                head.appendChild(hi);
+                head.appendChild(aeCiEl('h4', null, sec.title));
+                box.appendChild(head);
+                sec.paras.forEach(p => box.appendChild(aeCiEl('p', 'ae-ci-p', p)));
+                body.appendChild(box);
+            });
+            body.scrollTop = 0;
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.classList.add('overflow-hidden');
+            if (typeof refreshIcons === 'function') refreshIcons();
+        };
+        window.closeAeCreateInfoModal = () => {
+            const modal = document.getElementById('aeCreateInfoModal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.classList.remove('overflow-hidden');
+        };
+        document.getElementById('aeCreateInfoModal')?.addEventListener('click', (e) => {
+            if (e.target && e.target.id === 'aeCreateInfoModal') window.closeAeCreateInfoModal();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key !== 'Escape') return;
+            const modal = document.getElementById('aeCreateInfoModal');
+            if (modal && !modal.classList.contains('hidden')) window.closeAeCreateInfoModal();
+        });
+
         ['feedbackModal', 'aboutModal', 'termsModal', 'providerModal', 'categoryModal', 'userEmergencyRequestModal', 'userBloodRequestModal', 'premiumActionModal', 'contactModal', 'ratingModal'].forEach(id => {
             document.getElementById(id)?.addEventListener('click', (e) => {
                 if (e.target.id === id) {
@@ -9700,7 +9827,7 @@
         updateThemeButtonsUI(); // Added to set initial UI state for theme buttons
         // Restore last tab on refresh (page persistence)
         try {
-            const savedTab = localStorage.getItem('amar-elaka-tab');
+            const savedTab = sessionStorage.getItem('amar-elaka-tab');
             if (savedTab && document.getElementById('view-' + savedTab)) {
                 // delay slightly so DOM & auth are ready; guests can only use public tabs
                 setTimeout(() => {
@@ -9881,7 +10008,7 @@
                         await Promise.all([servicesLoadPromise, favoritesLoadPromise]);
                         // Restore last tab after login
                         try {
-                            const savedTab = localStorage.getItem('amar-elaka-tab');
+                            const savedTab = sessionStorage.getItem('amar-elaka-tab');
                             if (savedTab && document.getElementById('view-' + savedTab) && savedTab !== 'services') {
                                 switchTab(savedTab);
                             }
@@ -10253,7 +10380,7 @@
         (function aeBackNavigation() {
             const TAB_HOME = 'services';
             const EXIT_WINDOW_MS = 2000;
-            const MODAL_IDS = ['aeVideoModal','providerModal','serviceDetailModal','promotionDetailModal','categoryModal','noticeModal','feedbackModal','ratingModal','aboutModal','termsModal','resultModal','contactModal','editProfileModal','changePasswordModal','chatInfoModal','userEmergencyRequestModal','userBloodRequestModal','userTrainRequestModal','userLaunchRequestModal','userNewsRequestModal','userNoticeRequestModal','promotionFormModal','premiumActionModal','downloadAppModal','otherDownloadSourcesModal','newsArticleModal'];
+            const MODAL_IDS = ['aeVideoModal','providerModal','serviceDetailModal','promotionDetailModal','categoryModal','noticeModal','feedbackModal','ratingModal','aboutModal','termsModal','resultModal','contactModal','editProfileModal','changePasswordModal','chatInfoModal','userEmergencyRequestModal','userBloodRequestModal','userTrainRequestModal','userLaunchRequestModal','userNewsRequestModal','userNoticeRequestModal','promotionFormModal','premiumActionModal','aeCreateInfoModal','downloadAppModal','otherDownloadSourcesModal','newsArticleModal'];
             let tabStack = [{ tab: TAB_HOME, scroll: 0 }];
             let internalNav = false;
             let armed = false;

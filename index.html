@@ -1106,102 +1106,118 @@
 
             <!-- CREATE / PREMIUM ACTION VIEW (আগে মোডাল ছিল, এখন পেজ) -->
             <div id="view-create" class="tab-view hidden space-y-4">
-                <button onclick="openProviderModal();" class="w-full flex items-center justify-between p-4 bg-[#0b0714] border border-violet-900/50 hover:border-violet-500/60 rounded-2xl transition group">
+                <div class="ae-create-item">
+                    <button onclick="openProviderModal();" class="w-full flex items-center justify-between p-4 bg-[#0b0714] border border-violet-900/50 hover:border-violet-500/60 rounded-2xl transition group ae-has-info">
                     <div class="flex items-center gap-3">
                         <div class="w-10 h-10 rounded-xl bg-violet-500/20 text-violet-400 flex items-center justify-center group-hover:scale-110 transition-transform">
                             <i data-lucide="briefcase" class="w-5 h-5"></i>
                         </div>
                         <div class="text-left">
-                            <h4 class="text-sm font-bold text-white">সেবা যোগ করুন</h4>
+                            <h4 class="text-sm font-bold text-white ae-title-row"><span>সেবা যোগ করুন</span> <span class="ae-badge ae-badge-free">ফ্রি</span></h4>
                             <p class="text-[10px] text-slate-400">সেবাদাতা হিসেবে আবেদন করুন</p>
                         </div>
                     </div>
-                    <span class="bg-violet-500/20 text-violet-400 border border-violet-500/30 px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider">ফ্রি</span>
-                </button>
-                <button onclick="openUserBloodRequestModal();" class="w-full flex items-center justify-between p-4 bg-[#0b0714] border border-violet-900/50 hover:border-violet-500/60 rounded-2xl transition group">
+                    </button>
+                    <button type="button" class="ae-info-btn" onclick="openAeCreateInfo('service')" aria-label="তথ্য / Info" title="তথ্য / Info"><i data-lucide="info"></i></button>
+                </div>
+                <div class="ae-create-item">
+                    <button onclick="openUserBloodRequestModal();" class="w-full flex items-center justify-between p-4 bg-[#0b0714] border border-violet-900/50 hover:border-violet-500/60 rounded-2xl transition group ae-has-info">
                     <div class="flex items-center gap-3">
                         <div class="w-10 h-10 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center group-hover:scale-110 transition-transform">
                             <i data-lucide="droplet" class="w-5 h-5"></i>
                         </div>
                         <div class="text-left">
-                            <h4 class="text-sm font-bold text-white">রক্তদাতা হিসেবে যোগ দিন</h4>
+                            <h4 class="text-sm font-bold text-white ae-title-row"><span>রক্তদাতা হিসেবে যোগ দিন</span> <span class="ae-badge ae-badge-free">ফ্রি</span></h4>
                             <p class="text-[10px] text-slate-400">অ্যাডমিন যাচাই করে রক্তদাতা তালিকায় যোগ করবেন</p>
                         </div>
                     </div>
-                    <span class="bg-violet-500/20 text-violet-400 border border-violet-500/30 px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider">ফ্রি</span>
-                </button>
-                <button onclick="openUserEmergencyRequestModal();" class="w-full flex items-center justify-between p-4 bg-[#0b0714] border border-violet-900/50 hover:border-violet-500/60 rounded-2xl transition group">
+                    </button>
+                    <button type="button" class="ae-info-btn" onclick="openAeCreateInfo('blood')" aria-label="তথ্য / Info" title="তথ্য / Info"><i data-lucide="info"></i></button>
+                </div>
+                <div class="ae-create-item">
+                    <button onclick="openUserEmergencyRequestModal();" class="w-full flex items-center justify-between p-4 bg-[#0b0714] border border-violet-900/50 hover:border-violet-500/60 rounded-2xl transition group ae-has-info">
                     <div class="flex items-center gap-3">
                         <div class="w-10 h-10 rounded-xl bg-violet-500/20 text-violet-400 flex items-center justify-center group-hover:scale-110 transition-transform">
                             <i data-lucide="phone-call" class="w-5 h-5"></i>
                         </div>
                         <div class="text-left">
-                            <h4 class="text-sm font-bold text-white">জরুরি তথ্য যোগ করুন</h4>
+                            <h4 class="text-sm font-bold text-white ae-title-row"><span>জরুরি তথ্য যোগ করুন</span> <span class="ae-badge ae-badge-free">ফ্রি</span></h4>
                             <p class="text-[10px] text-slate-400">অ্যাডমিন যাচাই করে হেল্পলাইনে যোগ করবেন</p>
                         </div>
                     </div>
-                    <span class="bg-violet-500/20 text-violet-400 border border-violet-500/30 px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider">ফ্রি</span>
-                </button>
-                                <button type="button" onclick="openCommunityModal('train')" class="w-full flex items-center justify-between p-4 bg-[#0b0714] border border-violet-900/50 hover:border-violet-500/60 rounded-2xl transition group">
+                    </button>
+                    <button type="button" class="ae-info-btn" onclick="openAeCreateInfo('emergency')" aria-label="তথ্য / Info" title="তথ্য / Info"><i data-lucide="info"></i></button>
+                </div>
+                                <div class="ae-create-item">
+                                    <button type="button" onclick="openCommunityModal('train')" class="w-full flex items-center justify-between p-4 bg-[#0b0714] border border-violet-900/50 hover:border-violet-500/60 rounded-2xl transition group ae-has-info">
                     <div class="flex items-center gap-3">
                         <div class="ae-create-ico ae-ico-sky w-10 h-10 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform">
                             <i data-lucide="train-front" class="w-5 h-5"></i>
                         </div>
                         <div class="text-left">
-                            <h4 class="text-sm font-bold text-white">ট্রেনের সময়সূচী জমা দিন</h4>
+                            <h4 class="text-sm font-bold text-white ae-title-row"><span>ট্রেনের সময়সূচী জমা দিন</span> <span class="ae-badge ae-badge-free">ফ্রি</span></h4>
                             <p class="text-[10px] text-slate-400">সঠিক সময়সূচীর তথ্য অ্যাডমিনকে পাঠান</p>
                         </div>
                     </div>
-                    <span class="bg-violet-500/20 text-violet-400 border border-violet-500/30 px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider">ফ্রি</span>
-                </button>
-                <button type="button" onclick="openCommunityModal('launch')" class="w-full flex items-center justify-between p-4 bg-[#0b0714] border border-violet-900/50 hover:border-violet-500/60 rounded-2xl transition group">
+                                    </button>
+                                    <button type="button" class="ae-info-btn" onclick="openAeCreateInfo('train')" aria-label="তথ্য / Info" title="তথ্য / Info"><i data-lucide="info"></i></button>
+                                </div>
+                <div class="ae-create-item">
+                    <button type="button" onclick="openCommunityModal('launch')" class="w-full flex items-center justify-between p-4 bg-[#0b0714] border border-violet-900/50 hover:border-violet-500/60 rounded-2xl transition group ae-has-info">
                     <div class="flex items-center gap-3">
                         <div class="ae-create-ico ae-ico-teal w-10 h-10 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform">
                             <i data-lucide="ship" class="w-5 h-5"></i>
                         </div>
                         <div class="text-left">
-                            <h4 class="text-sm font-bold text-white">লঞ্চের সময়সূচী জমা দিন</h4>
+                            <h4 class="text-sm font-bold text-white ae-title-row"><span>লঞ্চের সময়সূচী জমা দিন</span> <span class="ae-badge ae-badge-free">ফ্রি</span></h4>
                             <p class="text-[10px] text-slate-400">সঠিক সময়সূচীর তথ্য অ্যাডমিনকে পাঠান</p>
                         </div>
                     </div>
-                    <span class="bg-violet-500/20 text-violet-400 border border-violet-500/30 px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider">ফ্রি</span>
-                </button>
-                <button type="button" onclick="openCommunityModal('news')" class="w-full flex items-center justify-between p-4 bg-[#0b0714] border border-violet-900/50 hover:border-violet-500/60 rounded-2xl transition group">
+                    </button>
+                    <button type="button" class="ae-info-btn" onclick="openAeCreateInfo('launch')" aria-label="তথ্য / Info" title="তথ্য / Info"><i data-lucide="info"></i></button>
+                </div>
+                <div class="ae-create-item">
+                    <button type="button" onclick="openCommunityModal('news')" class="w-full flex items-center justify-between p-4 bg-[#0b0714] border border-violet-900/50 hover:border-violet-500/60 rounded-2xl transition group ae-has-info">
                     <div class="flex items-center gap-3">
                         <div class="ae-create-ico ae-ico-amber w-10 h-10 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform">
                             <i data-lucide="newspaper" class="w-5 h-5"></i>
                         </div>
                         <div class="text-left">
-                            <h4 class="text-sm font-bold text-white">নতুন খবর পাঠান</h4>
+                            <h4 class="text-sm font-bold text-white ae-title-row"><span>নতুন খবর পাঠান</span> <span class="ae-badge ae-badge-free">ফ্রি</span></h4>
                             <p class="text-[10px] text-slate-400">আপনার এলাকার খবর অ্যাডমিনের কাছে পাঠান</p>
                         </div>
                     </div>
-                    <span class="bg-violet-500/20 text-violet-400 border border-violet-500/30 px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider">ফ্রি</span>
-                </button>
-                <button type="button" onclick="openCommunityModal('notice')" class="w-full flex items-center justify-between p-4 bg-[#0b0714] border border-violet-900/50 hover:border-violet-500/60 rounded-2xl transition group">
+                    </button>
+                    <button type="button" class="ae-info-btn" onclick="openAeCreateInfo('news')" aria-label="তথ্য / Info" title="তথ্য / Info"><i data-lucide="info"></i></button>
+                </div>
+                <div class="ae-create-item">
+                    <button type="button" onclick="openCommunityModal('notice')" class="w-full flex items-center justify-between p-4 bg-[#0b0714] border border-violet-900/50 hover:border-violet-500/60 rounded-2xl transition group ae-has-info">
                     <div class="flex items-center gap-3">
                         <div class="ae-create-ico ae-ico-rose w-10 h-10 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform">
                             <i data-lucide="bell" class="w-5 h-5"></i>
                         </div>
                         <div class="text-left">
-                            <h4 class="text-sm font-bold text-white">নোটিশ পাঠান</h4>
+                            <h4 class="text-sm font-bold text-white ae-title-row"><span>নোটিশ পাঠান</span> <span class="ae-badge ae-badge-free">ফ্রি</span></h4>
                             <p class="text-[10px] text-slate-400">অ্যাডমিন যাচাই করে নোটিশ প্রকাশ করবেন</p>
                         </div>
                     </div>
-                    <span class="bg-violet-500/20 text-violet-400 border border-violet-500/30 px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider">ফ্রি</span>
-                </button>
-                <button onclick="handleRunAdClick()" class="ae-premium-ad w-full flex items-center justify-between p-4 rounded-2xl transition group">
+                    </button>
+                    <button type="button" class="ae-info-btn" onclick="openAeCreateInfo('notice')" aria-label="তথ্য / Info" title="তথ্য / Info"><i data-lucide="info"></i></button>
+                </div>
+                <div class="ae-create-item">
+                    <button onclick="handleRunAdClick()" class="ae-premium-ad w-full flex items-center justify-between p-4 rounded-2xl transition group ae-has-info">
                     <div class="flex items-center gap-3 relative">
                         <div class="ae-premium-ico w-11 h-11 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform">
                             <i data-lucide="megaphone" class="w-5 h-5"></i>
                         </div>
                         <div class="text-left">
-                            <h4 class="text-sm font-bold text-white">বিজ্ঞাপন চালান</h4>
+                            <h4 class="text-sm font-bold text-white ae-title-row"><span>বিজ্ঞাপন চালান</span> <span class="ae-badge ae-badge-premium">প্রিমিয়াম</span></h4>
                             <p class="text-[10px] text-slate-400">আপনার পোস্ট প্রমোট করুন</p>
                         </div>
                     </div>
-                    <span class="bg-gradient-to-r from-amber-400 to-orange-500 text-black border border-amber-500/30 px-2.5 py-1 rounded-lg text-[10px] font-extrabold uppercase tracking-wider relative">প্রিমিয়াম</span>
-                </button>
+                    </button>
+                    <button type="button" class="ae-info-btn ae-info-btn-premium" onclick="openAeCreateInfo('ad')" aria-label="তথ্য / Info" title="তথ্য / Info"><i data-lucide="info"></i></button>
+                </div>
             </div>
 
             <!-- PROFILE VIEW -->
@@ -2227,6 +2243,26 @@
                     <i data-lucide="send" class="w-4 h-4"></i> অনুরোধ পাঠান
                 </button>
             </form>
+        </div>
+    </div>
+
+    <!-- CREATE OPTION INFO MODAL (ক্রিয়েট পেজের "i" বাটন) -->
+    <div id="aeCreateInfoModal" class="hidden fixed inset-0 z-[180] bg-black/85 backdrop-blur-sm items-center justify-center p-3 modal-sheet-parent" role="dialog" aria-modal="true" aria-labelledby="aeCiTitle">
+        <div id="aeCiSheet" class="ae-ci-sheet modal-sheet" data-theme="violet">
+            <div class="ae-ci-bar"></div>
+            <div class="ae-ci-head">
+                <div class="ae-ci-ico" id="aeCiIco"></div>
+                <div class="ae-ci-headtxt">
+                    <span class="ae-ci-eyebrow" id="aeCiEyebrow"></span>
+                    <h3 id="aeCiTitle" class="ae-ci-title"></h3>
+                    <span class="ae-badge" id="aeCiBadge"></span>
+                </div>
+                <button type="button" class="ae-ci-close" onclick="closeAeCreateInfoModal()" aria-label="Close"><i data-lucide="x"></i></button>
+            </div>
+            <div class="ae-ci-body" id="aeCiBody"></div>
+            <div class="ae-ci-foot">
+                <button type="button" class="ae-ci-ok" id="aeCiOk" onclick="closeAeCreateInfoModal()">বুঝেছি</button>
+            </div>
         </div>
     </div>
 

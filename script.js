@@ -1457,7 +1457,7 @@
             'নতুন পাসওয়ার্ড *': 'New Password *', 'কনফার্ম নতুন পাসওয়ার্ড *': 'Confirm New Password *',
             'সংরক্ষণ করুন': 'Save Changes', 'ছবি দিন': 'Add Photo', 'ছবি পরিবর্তন করতে ক্লিক করুন': 'Click to change photo',
             'ইমেইল পরিবর্তন করতে পারবেন না।': 'Email address cannot be changed.', 'সাপোর্টে যোগাযোগ করুন': 'Contact Support',
-            'অপশন': 'Options', 'রিপোর্ট': 'Report', 'সমস্যা রিপোর্ট করুন': 'Report a Problem',
+            'অপশন': 'Options', 'পিন': 'Pin', 'আনপিন': 'Unpin', 'পিন করা নম্বর': 'Pinned numbers', 'রিপোর্ট': 'Report', 'সমস্যা রিপোর্ট করুন': 'Report a Problem',
             'ওয়েবসাইট ফিডব্যাক': 'Website Feedback', 'মতামত ও পরামর্শ দিন': 'Send Feedback and Suggestions',
             'জরুরি তথ্য যোগ করুন': 'Add Emergency Information', 'অ্যাডমিন যাচাই করে হেল্পলাইনে যোগ করবেন': 'The admin will verify and add it to the helpline directory',
             'শিরোনাম *': 'Title *', 'জরুরি ফোন নাম্বার *': 'Emergency Phone Number *', 'ক্যাটাগরি *': 'Category *',
@@ -3725,6 +3725,8 @@
                 showAuthScreen(); switchAuthTab('login'); return;
             }
             currentTab = tabName;
+            // জরুরি সেকশন ছেড়ে অন্য পেজে গেলে লাল কল বাটন আগের রঙে ফিরবে
+            if (typeof aeEmgClearRed === 'function') { try { if (tabName !== 'emergency') aeEmgClearRed('emergency'); if (tabName !== 'blood') aeEmgClearRed('blood'); } catch (e) {} }
             if (tabName !== 'map') { try { localStorage.setItem('amar-elaka-tab', tabName); } catch (e) {} }
             if (tabName !== 'chat' && typeof mesesuStopPeerWatchers === 'function') { try { mesesuStopPeerWatchers(); } catch (e) {} }
             // রক্তদাতা সেকশন ছেড়ে গেলে জেলা-ফিল্টার টগল অটো অফ
@@ -5701,24 +5703,169 @@
 
 
         // ========== EMERGENCY ==========
+        // ---- Emergency pin (max 10, saved in this browser) + red call icon ----
+        var AE_PIN_MAX = 10;
+        var aeEmgRedUntil = {};
+        function aePinKey() { return 'ae_pinned_emergency_' + (currentUser ? currentUser.uid : 'guest'); }
+        function aeGetPinned() {
+            try {
+                const a = JSON.parse(localStorage.getItem(aePinKey()) || '[]');
+                return Array.isArray(a) ? a.filter(x => typeof x === 'string') : [];
+            } catch (e) { return []; }
+        }
+        function aeSetPinned(arr) {
+            try { localStorage.setItem(aePinKey(), JSON.stringify(arr)); } catch (e) {}
+        }
+        window.aeTogglePin = function (btn) {
+            const card = btn && btn.closest ? btn.closest('.ae-flip-card') : null;
+            if (!card) return;
+            if (!currentUser) {
+                showToast('পিন করতে লগইন করুন', 'circle-x', 'text-rose-400');
+                showAuthScreen(); switchAuthTab('login');
+                return;
+            }
+            const id = card.getAttribute('data-id') || '';
+            if (!id) return;
+            let pins = aeGetPinned();
+            // drop pins whose number was deleted (only when the list is loaded)
+            if (emergencyList.length) pins = pins.filter(p => emergencyList.some(i => i.id === p));
+            if (pins.includes(id)) {
+                pins = pins.filter(p => p !== id);
+                aeSetPinned(pins);
+                showToast('আনপিন করা হয়েছে', 'pin-off', 'text-violet-400');
+            } else {
+                if (pins.length >= AE_PIN_MAX) {
+                    showToast('সর্বোচ্চ ' + AE_PIN_MAX + 'টি নম্বর পিন করা যাবে', 'alert-circle', 'text-amber-400');
+                    return;
+                }
+                pins.push(id);
+                aeSetPinned(pins);
+                showToast('পিন করা হয়েছে', 'pin', 'text-violet-400');
+            }
+            card.classList.remove('is-flipped');
+            renderEmergency();
+        };
+        // Called numbers stay red until the page is closed/refreshed (kept in memory only).
+        function aeEmgPaint(a, on) {
+            a.classList.toggle('ae-call-red', on);
+            if (on) {
+                a.style.setProperty('background', '#e11d48', 'important');
+                a.style.setProperty('border-color', 'rgba(254,205,211,0.7)', 'important');
+                a.style.setProperty('box-shadow', '0 6px 18px rgba(225,29,72,0.45)', 'important');
+            } else {
+                ['background', 'border-color', 'box-shadow'].forEach(p => a.style.removeProperty(p));
+            }
+        }
+        function aeEmgApplyRed() {
+            document.querySelectorAll('a.ae-emg-call').forEach(a => {
+                aeEmgPaint(a, !!aeEmgRedUntil[a.getAttribute('data-eid')]);
+            });
+        }
+        window.aeEmgCallRed = function (a, ev) {
+            // guest: ask to log in, do not call
+            if (!currentUser) {
+                if (ev && ev.preventDefault) ev.preventDefault();
+                showAuthScreen(); switchAuthTab('login');
+                return false;
+            }
+            const id = a && a.getAttribute ? a.getAttribute('data-eid') : '';
+            if (id) {
+                aeEmgRedUntil[id] = true;
+                aeEmgApplyRed();
+            }
+            return true;
+        };
+
+        // kind: 'emergency' (keys without prefix) or 'blood' (keys start with "b:")
+        function aeEmgClearRed(kind) {
+            Object.keys(aeEmgRedUntil).forEach(k => {
+                const isBlood = k.indexOf('b:') === 0;
+                if (kind === 'blood' ? isBlood : !isBlood) delete aeEmgRedUntil[k];
+            });
+            aeEmgApplyRed();
+        }
+        // Safety net: whenever the emergency view gets hidden (any navigation path), reset red buttons.
+        [['view-emergency', 'emergency'], ['view-blood', 'blood']].forEach(([viewId, kind]) => {
+            const v = document.getElementById(viewId);
+            if (!v || typeof MutationObserver === 'undefined') return;
+            let wasHidden = v.classList.contains('hidden');
+            new MutationObserver(() => {
+                const h = v.classList.contains('hidden');
+                if (h && !wasHidden) aeEmgClearRed(kind);
+                wasHidden = h;
+            }).observe(v, { attributes: true, attributeFilter: ['class'] });
+        });
+
+        function aeEmgCardHTML(item, pinned) {
+            const c = /^bg-[a-z]+-\d{2,3}$/.test(String(item.color || '')) ? item.color : 'bg-rose-600';
+            const numClean = String(item.number || '').replace(/[^0-9+]/g, '');
+            const itemId = item.id || numClean || Math.random().toString(36).slice(2);
+            const isRed = !!aeEmgRedUntil[itemId];
+            const pinBadge = pinned ? `<i data-lucide="pin" class="w-3 h-3 text-amber-400 shrink-0"></i>` : '';
+            const pinBtn = pinned
+                ? `<button type="button" class="ae-pin-btn is-pinned" onclick="aeTogglePin(this)"><i data-lucide="pin-off" class="w-4 h-4"></i> আনপিন</button>`
+                : `<button type="button" class="ae-pin-btn" onclick="aeTogglePin(this)"><i data-lucide="pin" class="w-4 h-4"></i> পিন</button>`;
+            return `<div class="ae-flip-card" data-section="emergency" data-id="${esc(itemId)}" data-name="${esc(item.title || '')}" data-number="${esc(numClean)}">
+                      <div class="ae-flip-inner">
+                        <div class="ae-flip-front">
+                          <div class="bg-[#181127] p-3.5 rounded-2xl border border-violet-900/40 emergency-card-hover hover:border-violet-600/50 flex items-center justify-between gap-2.5">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                              <div class="w-11 h-11 ${c} text-white rounded-2xl flex items-center justify-center shrink-0 shadow-lg shadow-black/30"><i data-lucide="siren" class="w-5 h-5"></i></div>
+                              <div class="min-w-0">
+                                <div class="flex items-center gap-1 min-w-0"><h4 class="font-bold text-slate-200 text-xs sm:text-sm truncate">${esc(item.title || '')}</h4>${pinBadge}</div>
+                                <p class="text-[10px] text-slate-400 line-clamp-2">${esc(item.desc || '')}</p>
+                              </div>
+                            </div>
+                            <a href="${currentUser ? `tel:${esc(numClean)}` : '#guest-login'}" data-eid="${esc(itemId)}" data-service-name="Emergency: ${esc(item.title || '')}" onclick="return aeEmgCallRed(this, event);" class="call-action ae-emg-call${isRed ? ' ae-call-red' : ''} w-11 h-11 bg-violet-600 hover:bg-violet-700 text-white rounded-full flex items-center justify-center shrink-0 border-2 border-violet-300/40 touch-target shadow-lg shadow-violet-600/30"><i data-lucide="phone" class="w-4 h-4"></i></a>
+                          </div>
+                        </div>
+                        <div class="ae-flip-back ae-flip-back-two">
+                          ${pinBtn}
+                          <button type="button" class="ae-report-btn" onclick="aeSubmitReport(this)"><i data-lucide="flag" class="w-4 h-4"></i> রিপোর্ট</button>
+                        </div>
+                      </div>
+                    </div>`;
+        }
+
         function renderEmergency() {
             if (isForcedProfileMode) return;
             const list = document.getElementById('emergencyList');
             if (!list) return;
             const search = getSearchValue();
-            const filtered = search ? emergencyList.filter(i =>
+            const matches = (i) => (
                 (i.title || '').toLowerCase().includes(search) ||
                 (i.number || '').toLowerCase().includes(search) ||
                 (i.desc || '').toLowerCase().includes(search) ||
                 (i.category || '').toLowerCase().includes(search)
-            ) : emergencyList;
+            );
+            const filtered = search ? emergencyList.filter(matches) : emergencyList;
+
+            // ----- Pinned numbers (shown under the "For help in an emergency" notice) -----
+            const pinIds = aeGetPinned();
+            const pinnedItems = pinIds.map(id => emergencyList.find(i => i.id === id)).filter(Boolean).slice(0, AE_PIN_MAX);
+            const pinnedSet = new Set(pinnedItems.map(i => i.id));
+            const pinnedShown = search ? pinnedItems.filter(matches) : pinnedItems;
+            const pinWrap = document.getElementById('emergencyPinnedWrap');
+            const pinList = document.getElementById('emergencyPinnedList');
+            const pinCount = document.getElementById('emergencyPinnedCount');
+            if (pinWrap && pinList) {
+                if (pinnedShown.length) {
+                    pinList.innerHTML = pinnedShown.map(i => aeEmgCardHTML(i, true)).join('');
+                    if (pinCount) pinCount.textContent = '(' + pinnedItems.length + '/' + AE_PIN_MAX + ')';
+                    pinWrap.classList.remove('hidden');
+                } else {
+                    pinList.innerHTML = '';
+                    pinWrap.classList.add('hidden');
+                }
+            }
+
             if (filtered.length === 0) {
                 list.innerHTML = `<div class="col-span-full text-center py-10 bg-[#181127] rounded-2xl border border-dashed border-violet-900/50 p-6 space-y-2">
                     <div class="w-16 h-16 bg-rose-950/60 text-rose-400 rounded-full flex items-center justify-center mx-auto border border-rose-800/60"><i data-lucide="phone-off" class="w-7 h-7"></i></div>
                     <h3 class="text-sm font-bold text-slate-200">কোনো হটলাইন নেই</h3>
                     <p class="text-xs text-slate-400">অ্যাডমিন নম্বর যোগ করলে এখানে দেখা যাবে।</p>
                 </div>`;
-                refreshIcons(); return;
+                aeEmgApplyRed(); refreshIcons(); return;
             }
             const grouped = {};
             filtered.forEach(i => { const c = i.category || 'অন্যান্য'; if (!grouped[c]) grouped[c] = []; grouped[c].push(i); });
@@ -5731,33 +5878,11 @@
                         <span class="text-[10px] text-slate-500">(${items.length}টি)</span>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">`;
-                items.forEach(item => {
-                    const c = /^bg-[a-z]+-\d{2,3}$/.test(String(item.color || '')) ? item.color : 'bg-rose-600';
-                    const numClean = String(item.number || '').replace(/[^0-9+]/g, '');
-                    const itemId = item.id || numClean || Math.random().toString(36).slice(2);
-                    html += `<div class="ae-flip-card" data-section="emergency" data-id="${esc(itemId)}" data-name="${esc(item.title || '')}" data-number="${esc(numClean)}">
-                      <div class="ae-flip-inner">
-                        <div class="ae-flip-front">
-                          <div class="bg-[#181127] p-3.5 rounded-2xl border border-violet-900/40 emergency-card-hover hover:border-violet-600/50 flex items-center justify-between gap-2.5">
-                            <div class="flex items-center gap-2.5 min-w-0">
-                              <div class="w-11 h-11 ${c} text-white rounded-2xl flex items-center justify-center shrink-0 shadow-lg shadow-black/30"><i data-lucide="phone" class="w-5 h-5"></i></div>
-                              <div class="min-w-0">
-                                <h4 class="font-bold text-slate-200 text-xs sm:text-sm truncate">${esc(item.title || '')}</h4>
-                                <p class="text-[10px] text-slate-400 line-clamp-2">${esc(item.desc || '')}</p>
-                              </div>
-                            </div>
-                            <a href="${currentUser ? `tel:${esc(numClean)}` : '#guest-login'}" data-service-name="Emergency: ${esc(item.title || '')}" onclick="if (!currentUser) { showAuthScreen(); switchAuthTab('login'); return false; }" class="call-action w-11 h-11 bg-violet-600 hover:bg-violet-700 text-white rounded-full flex items-center justify-center shrink-0 border-2 border-violet-300/40 touch-target shadow-lg shadow-violet-600/30"><i data-lucide="phone" class="w-4 h-4"></i></a>
-                          </div>
-                        </div>
-                        <div class="ae-flip-back">
-                          <button type="button" class="ae-report-btn" onclick="aeSubmitReport(this)"><i data-lucide="flag" class="w-4 h-4"></i> রিপোর্ট</button>
-                        </div>
-                      </div>
-                    </div>`;
-                });
+                items.forEach(item => { html += aeEmgCardHTML(item, pinnedSet.has(item.id)); });
                 html += `</div></div>`;
             }
             list.innerHTML = html;
+            aeEmgApplyRed();
             refreshIcons();
         }
 
@@ -6245,7 +6370,7 @@
                           <div class="w-10 h-10 bg-gradient-to-br from-rose-600 to-red-600 text-white font-black text-sm rounded-xl flex items-center justify-center shrink-0 shadow-md shadow-rose-600/30">${esc(d.group || '?')}</div>
                           <div class="min-w-0"><h4 data-user-content="true" class="font-bold text-slate-200 text-xs truncate">${esc(d.name || '')}</h4><p data-user-content="true" class="text-[10px] text-slate-400 truncate">${esc(locLine + extra)}</p></div>
                         </div>
-                        <a href="${currentUser ? `tel:${esc(numClean)}` : '#guest-login'}" data-service-name="Blood Donor: ${esc(d.name || '')} (${esc(d.group || '')})" onclick="if (!currentUser) { showAuthScreen(); switchAuthTab('login'); return false; }" class="call-action bg-violet-600 hover:bg-violet-700 text-white text-[11px] font-bold px-3 py-2 rounded-xl touch-target flex items-center gap-1 shadow-lg shadow-violet-600/30"><i data-lucide="phone" class="w-3 h-3"></i> কল</a>
+                        <a href="${currentUser ? `tel:${esc(numClean)}` : '#guest-login'}" data-eid="b:${esc(itemId)}" data-service-name="Blood Donor: ${esc(d.name || '')} (${esc(d.group || '')})" onclick="return aeEmgCallRed(this, event);" class="call-action ae-emg-call${aeEmgRedUntil['b:' + itemId] ? ' ae-call-red' : ''} bg-violet-600 hover:bg-violet-700 text-white text-[11px] font-bold px-3 py-2 rounded-xl touch-target flex items-center gap-1 shadow-lg shadow-violet-600/30"><i data-lucide="phone" class="w-3 h-3"></i> কল</a>
                       </div>
                     </div>
                     <div class="ae-flip-back">
@@ -6254,6 +6379,7 @@
                   </div>
                 </div>`;
             }).join('');
+            if (typeof aeEmgApplyRed === 'function') aeEmgApplyRed();
             refreshIcons();
         };
 
@@ -12067,7 +12193,7 @@ function mapOnClose() { lmStopWatch(); }
         if (suggestionEl) suggestionEl.value = '';
         if (metaEl) {
             const sectionLabel = section === 'blood' ? 'রক্ত' : (section === 'emergency' ? 'জরুরী' : section);
-            metaEl.textContent = (name ? name + ' · ' : '') + number + (sectionLabel ? ' · ' + sectionLabel : '');
+            metaEl.textContent = [name, sectionLabel].filter(Boolean).join(' · ');
         }
 
         modal.classList.remove('hidden');
@@ -12372,4 +12498,122 @@ function mapOnClose() { lmStopWatch(); }
     }, { passive: true });
 
     document.addEventListener('touchcancel', () => { tracking = false; }, { passive: true });
+})();
+
+// ========== BLOOD GROUP CUSTOM DROPDOWN (light + dark) ==========
+// The real <select id="bloodGroupFilter"> stays in the page (hidden) and remains the source of truth,
+// so filterBloodDonors() keeps working unchanged.
+(function aeBloodGroupDropdown() {
+    const sel = document.getElementById('bloodGroupFilter');
+    const btn = document.getElementById('bloodGroupDDBtn');
+    const label = document.getElementById('bloodGroupDDLabel');
+    if (!sel || !btn || !label) return;
+    let panel = null, overlay = null;
+
+    const DROP_SVG = '<svg class="ae-dd-ico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></svg>';
+    const CHECK_SVG = '<svg class="ae-dd-check" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+
+    function currentText() {
+        const o = sel.options[sel.selectedIndex];
+        return o ? o.text.trim() : '';
+    }
+    function syncLabel() {
+        const t = currentText();
+        if (t && label.textContent !== t) label.textContent = t;
+    }
+    function onKey(e) { if (e.key === 'Escape') close(); }
+    function onScroll(e) {
+        if (panel && e.target && e.target.nodeType === 1 && panel.contains(e.target)) return;
+        close();
+    }
+    function close() {
+        if (panel) { panel.remove(); panel = null; }
+        if (overlay) { overlay.remove(); overlay = null; }
+        btn.setAttribute('aria-expanded', 'false');
+        document.removeEventListener('keydown', onKey, true);
+        window.removeEventListener('resize', close);
+        window.removeEventListener('scroll', onScroll, true);
+    }
+    function choose(val) {
+        sel.value = val;
+        sel.dispatchEvent(new Event('change', { bubbles: true }));
+        syncLabel();
+        close();
+    }
+    function open() {
+        syncLabel();
+        overlay = document.createElement('div');
+        overlay.className = 'ae-dd-overlay';
+        overlay.addEventListener('click', close);
+        overlay.addEventListener('touchstart', close, { passive: true });
+
+        panel = document.createElement('div');
+        panel.className = 'ae-dd-panel';
+        panel.setAttribute('role', 'listbox');
+        Array.from(sel.options).forEach(o => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            const on = o.value === sel.value;
+            b.className = 'ae-dd-item' + (on ? ' is-selected' : '');
+            b.setAttribute('role', 'option');
+            b.setAttribute('aria-selected', on ? 'true' : 'false');
+            b.innerHTML = DROP_SVG + '<span class="ae-dd-text"></span>' + CHECK_SVG;
+            b.querySelector('.ae-dd-text').textContent = o.text.trim();
+            b.addEventListener('click', (e) => { e.stopPropagation(); choose(o.value); });
+            panel.appendChild(b);
+        });
+
+        const r = btn.getBoundingClientRect();
+        const vw = window.innerWidth, vh = window.innerHeight;
+        const w = Math.max(r.width, 180);
+        let left = r.left;
+        if (left + w > vw - 8) left = Math.max(8, vw - 8 - w);
+        panel.style.width = w + 'px';
+        panel.style.left = left + 'px';
+        panel.style.visibility = 'hidden';
+        document.body.appendChild(overlay);
+        document.body.appendChild(panel);
+
+        const natural = panel.scrollHeight + 2;
+        const below = vh - r.bottom - 96; // keep clear of the bottom navigation
+        const above = r.top - 70;
+        let top, maxH;
+        if (natural <= below || below >= above) {
+            maxH = Math.max(160, Math.min(380, below));
+            top = r.bottom + 6;
+        } else {
+            maxH = Math.max(160, Math.min(380, above));
+            top = Math.max(8, r.top - 6 - Math.min(natural, maxH));
+        }
+        panel.style.maxHeight = maxH + 'px';
+        panel.style.top = top + 'px';
+        panel.style.visibility = '';
+
+        btn.setAttribute('aria-expanded', 'true');
+        document.addEventListener('keydown', onKey, true);
+        window.addEventListener('resize', close);
+        window.addEventListener('scroll', onScroll, true);
+        const selected = panel.querySelector('.is-selected');
+        if (selected && selected.scrollIntoView) { try { selected.scrollIntoView({ block: 'nearest' }); } catch (e) {} }
+    }
+
+    window.aeToggleBloodGroupDD = function (e) {
+        if (e && e.stopPropagation) e.stopPropagation();
+        if (panel) close(); else open();
+    };
+
+    // keep the label in sync (e.g. when the site language changes the option text)
+    if (typeof MutationObserver !== 'undefined') {
+        new MutationObserver(syncLabel).observe(sel, { childList: true, subtree: true, characterData: true, attributes: true });
+        const view = document.getElementById('view-blood');
+        if (view) {
+            let wasHidden = view.classList.contains('hidden');
+            new MutationObserver(() => {
+                const hidden = view.classList.contains('hidden');
+                if (hidden && !wasHidden) close();
+                wasHidden = hidden;
+            }).observe(view, { attributes: true, attributeFilter: ['class'] });
+        }
+    }
+    syncLabel();
 })();

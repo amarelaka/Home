@@ -2580,12 +2580,24 @@
         async function trackCallClick(serviceName, phoneNumber) {
             if (!currentUser || !firebaseReady) return;
             try {
+                // ২৪ ঘণ্টায় ২০টার বেশি কল-ক্লিক করলে একাউন্ট সাময়িকভাবে রেস্ট্রিক্টেড হবে।
+                // এটা তেল: (dial) লিংকের নিজস্ব কাজ বন্ধ করে না — শুধু লগিং+পরবর্তী
+                // সব কাজ (ব্যান চালু হলে) আটকে দেয়।
+                const pre = rgPrecheck('call');
+                if (!pre.ok) {
+                    if (pre.reason === 'limit') await rgTriggerBan(currentUser.uid, 'call');
+                    return;
+                }
                 const today = todayKey();
-                await addDoc(collection(db, 'callClicks'), {
+                const callRef = doc(collection(db, 'callClicks'));
+                const b = writeBatch(db);
+                b.set(callRef, {
                     uid: currentUser.uid, userName: userProfile?.fullName || '', userPhone: userProfile?.phone || '',
                     userEmail: userProfile?.email || '', serviceName: serviceName || 'Call Now',
                     phoneNumber: String(phoneNumber || ''), date: today, timestamp: serverTimestamp()
                 });
+                rgApplyToBatch(b, currentUser.uid, 'call');
+                await b.commit();
                 await setDoc(doc(db, 'users', currentUser.uid, 'dailyActivity', today), {
                     date: today, callClicks: increment(1), lastActiveAt: serverTimestamp()
                 }, { merge: true });
@@ -5287,15 +5299,25 @@
         }
 
         // ----- Ban notice (display only; the block itself is enforced by Firestore rules) -----
+        // Two independent sources can trigger the same site-wide block:
+        //  - reactionGuard: rapid like/unlike spam clicking
+        //  - requestGuard: too many reports or call-dial clicks in 24h
         function aeBanInfo() {
-            const g = aeReact.guard;
-            if (!g) return null;
-            const hours = Number(g.banHours) || 0;
-            const started = g.banStartedAt && typeof g.banStartedAt.toMillis === 'function' ? g.banStartedAt.toMillis() : 0;
-            if (hours <= 0 || !started) return null;
-            const end = started + hours * 3600000;
-            if (end <= Date.now()) return null;
-            return { hours, end };
+            const sources = [
+                { g: aeReact.guard, reason: 'reaction' },
+                { g: (typeof reqGuard !== 'undefined' ? reqGuard.doc : null), reason: 'request' }
+            ];
+            for (const s of sources) {
+                const g = s.g;
+                if (!g) continue;
+                const hours = Number(g.banHours) || 0;
+                const started = g.banStartedAt && typeof g.banStartedAt.toMillis === 'function' ? g.banStartedAt.toMillis() : 0;
+                if (hours <= 0 || !started) continue;
+                const end = started + hours * 3600000;
+                if (end <= Date.now()) continue;
+                return { hours, end, reason: s.reason };
+            }
+            return null;
         }
         function aeBanTick() {
             const info = aeBanInfo();
@@ -5314,7 +5336,13 @@
             const msg = document.getElementById('aeBanMsg');
             const note = document.getElementById('aeBanNote');
             if (title) title.textContent = aeT('আপনার অ্যাকাউন্ট সাময়িকভাবে বন্ধ', 'Your account is temporarily suspended');
-            if (msg) msg.textContent = aeT(`বারবার দ্রুত লাইক/আনলাইক (স্প্যাম) করার কারণে ${info.hours} ঘণ্টার জন্য ওয়েবসাইটের সব কাজ বন্ধ রাখা হয়েছে।`, `Because of repeated rapid like/unlike clicks (spam), all actions on the website are blocked for ${info.hours} hours.`);
+            const reasonBn = info.reason === 'request'
+                ? 'বারবার রিপোর্ট বা কল করার (স্প্যাম) কারণে'
+                : 'বারবার দ্রুত লাইক/আনলাইক (স্প্যাম) করার কারণে';
+            const reasonEn = info.reason === 'request'
+                ? 'Because of repeated reports or call clicks (spam)'
+                : 'Because of repeated rapid like/unlike clicks (spam)';
+            if (msg) msg.textContent = aeT(`${reasonBn} ${info.hours} ঘণ্টার জন্য ওয়েবসাইটের সব কাজ বন্ধ রাখা হয়েছে।`, `${reasonEn}, all actions on the website are blocked for ${info.hours} hours.`);
             if (note) note.textContent = aeT('সময় শেষ হলে আবার স্বাভাবিকভাবে ব্যবহার করতে পারবেন।', 'You can use the website normally again when the timer ends.');
             if (!ov.classList.contains('is-open')) {
                 ov.classList.add('is-open');
@@ -5362,6 +5390,141 @@
                     aeCheckBan();
                 }, (e) => { console.warn('Reaction guard listener', e); aeReact.guardLoaded = true; });
             } catch (e) { console.warn(e); }
+        }
+
+        // ========================================================================
+        // REQUEST RATE-LIMIT GUARD (requestGuard/{uid}) — client side
+        // Mirrors the Firestore rules in firestore.rules 1:1. Every limited
+        // action writes its content doc + this counter in the SAME batch, so
+        // the server can verify the two always move together. Going over the
+        // limit on 'report' or 'call' does not retry the counter — it instead
+        // writes only the ban fields (site-wide block, like reactionGuard).
+        // ========================================================================
+        const RG_LIMITS = {
+            blood:     { max: 2,  cooldownMin: 30 },
+            emergency: { max: 2,  cooldownMin: 30 },
+            train:     { max: 1,  cooldownMin: 0  },
+            launch:    { max: 1,  cooldownMin: 0  },
+            news:      { max: 1,  cooldownMin: 0  },
+            notice:    { max: 1,  cooldownMin: 0  },
+            provider:  { max: 1,  cooldownMin: 0  },
+            report:    { max: 8,  cooldownMin: 0, ban: true },
+            call:      { max: 20, cooldownMin: 0, ban: true }
+        };
+        let reqGuard = { doc: null, loaded: false, unsub: null, banBusy: false };
+
+        function rgDocRef(uid) { return doc(db, 'requestGuard', uid); }
+
+        function startReqGuardSession(uid) {
+            stopReqGuardSession();
+            if (!uid || !firebaseReady) return;
+            try {
+                reqGuard.unsub = onSnapshot(rgDocRef(uid), (snap) => {
+                    reqGuard.doc = snap.exists() ? snap.data({ serverTimestamps: 'estimate' }) : null;
+                    reqGuard.loaded = true;
+                    aeCheckBan();
+                }, (e) => { console.warn('Request guard listener', e); reqGuard.loaded = true; });
+            } catch (e) { console.warn(e); }
+        }
+        function stopReqGuardSession() {
+            if (reqGuard.unsub) { try { reqGuard.unsub(); } catch (e) {} reqGuard.unsub = null; }
+            reqGuard.doc = null; reqGuard.loaded = false; reqGuard.banBusy = false;
+        }
+        function rgEntryOf(key) {
+            const g = reqGuard.doc || {};
+            return g[key] || { count: 0, windowStart: null, lastAt: null };
+        }
+        function rgMsToMillis(ts) { return ts && typeof ts.toMillis === 'function' ? ts.toMillis() : 0; }
+        // Reads the fresh in-window count for a key (0 + expired:true if the previous 24h window has passed).
+        function rgWindowState(key) {
+            const e = rgEntryOf(key);
+            const ws = rgMsToMillis(e.windowStart);
+            const expired = !ws || (Date.now() - ws > 24 * 3600000);
+            return { count: expired ? 0 : (Number(e.count) || 0), expired, entry: e };
+        }
+        // Client-side pre-check so the UI can show a friendly message instead of
+        // relying solely on the Firestore permission-denied error. The real
+        // enforcement always happens in firestore.rules regardless of this check.
+        function rgPrecheck(key) {
+            const cfg = RG_LIMITS[key];
+            if (!cfg) return { ok: true };
+            if (aeBanInfo()) return { ok: false, reason: 'banned' };
+            const { count, expired, entry } = rgWindowState(key);
+            if (cfg.cooldownMin > 0 && !expired && entry.lastAt) {
+                const waitMs = (rgMsToMillis(entry.lastAt) + cfg.cooldownMin * 60000) - Date.now();
+                if (waitMs > 0) return { ok: false, reason: 'cooldown', waitMs };
+            }
+            if (count >= cfg.max) return { ok: false, reason: 'limit' };
+            return { ok: true };
+        }
+        // Adds the requestGuard field-update for a normal, within-limit action to an existing batch.
+        function rgApplyToBatch(batch, uid, key) {
+            const { count, expired } = rgWindowState(key);
+            const payload = {};
+            if (expired) {
+                payload[key] = { count: 1, windowStart: serverTimestamp(), lastAt: serverTimestamp() };
+                batch.set(rgDocRef(uid), payload, { merge: true });
+            } else {
+                payload[`${key}.count`] = increment(1);
+                payload[`${key}.lastAt`] = serverTimestamp();
+                batch.set(rgDocRef(uid), payload, { merge: true });
+            }
+        }
+        // Used only when the pre-check already shows the account at/over its
+        // cap for 'report' or 'call': records the over-limit attempt as a
+        // site-wide restriction instead of creating the content document.
+        async function rgTriggerBan(uid, key) {
+            if (reqGuard.banBusy) return;
+            reqGuard.banBusy = true;
+            try {
+                const banBefore = Number((reqGuard.doc || {}).banCount) || 0;
+                await setDoc(rgDocRef(uid), {
+                    banStartedAt: serverTimestamp(),
+                    banHours: banBefore >= 1 ? 48 : 24,
+                    banCount: increment(1)
+                }, { merge: true });
+            } catch (e) {
+                console.warn('Rate-limit ban not recorded', e && e.code);
+            } finally {
+                reqGuard.banBusy = false;
+            }
+        }
+        // Call before attempting any guarded content creation. Returns true if
+        // allowed to proceed (the caller must still include rgApplyToBatch in its
+        // own batch). Returns false if blocked, after showing a friendly toast;
+        // for 'report'/'call' keys, going over the limit also records the
+        // site-wide restriction (the real enforcement is always in firestore.rules).
+        const RG_GRACE_KEYS = ['blood', 'emergency', 'train', 'launch', 'news', 'notice', 'provider'];
+        function accountGraceOk(minutes) {
+            const ca = userProfile?.createdAt;
+            const ms = ca && typeof ca.toMillis === 'function' ? ca.toMillis() : 0;
+            if (!ms) return true;
+            return (Date.now() - ms) > minutes * 60000;
+        }
+        async function rgGuardOrBlock(key) {
+            if (RG_GRACE_KEYS.includes(key) && !accountGraceOk(10)) {
+                showToast(aeT('নতুন অ্যাকাউন্টের ক্ষেত্রে রেজিস্ট্রেশনের ১০ মিনিট পর আবেদন করা যাবে।', 'New accounts can submit requests 10 minutes after registering.'), 'alert-circle', 'text-rose-400');
+                return false;
+            }
+            const pre = rgPrecheck(key);
+            if (pre.ok) return true;
+            if (pre.reason === 'banned') {
+                showToast(aeT('আপনার অ্যাকাউন্ট সাময়িকভাবে সীমাবদ্ধ', 'Your account is temporarily restricted'), 'circle-x', 'text-rose-400');
+                aeCheckBan();
+                return false;
+            }
+            if (RG_LIMITS[key] && RG_LIMITS[key].ban) {
+                await rgTriggerBan(currentUser.uid, key);
+            }
+            showToast(rgLimitMessage(key, pre), 'alert-circle', 'text-rose-400');
+            return false;
+        }
+        function rgLimitMessage(key, pre) {
+            if (pre.reason === 'cooldown') {
+                const mins = Math.ceil(pre.waitMs / 60000);
+                return aeT(`একটু পরে আবার চেষ্টা করুন (প্রায় ${mins} মিনিট পর)।`, `Please try again in about ${mins} minute(s).`);
+            }
+            return aeT('আপনি আজ এই ধরনের সর্বোচ্চ সংখ্যক অনুরোধ জমা দিয়েছেন। আগামীকাল আবার চেষ্টা করুন।', 'You have reached today\'s limit for this. Please try again tomorrow.');
         }
 
         async function aeRecordSpamStrike() {
@@ -5643,21 +5806,25 @@
             } catch (e) { /* rules not configured yet: the checks above still apply */ }
             return false;
         }
-        async function addRequestWithUniqueKey(section, collName, data, norm) {
+        async function addRequestWithUniqueKey(section, collName, data, norm, guardKey) {
+            if (guardKey) {
+                const allowed = await rgGuardOrBlock(guardKey);
+                if (!allowed) { const e = new Error('rate-limited'); e.code = 'rate-limited'; throw e; }
+            }
             const keyRef = doc(db, 'uniqueNumbers', `${section}_${norm}`);
             const reqRef = doc(collection(db, collName));
             try {
                 const b = writeBatch(db);
                 b.set(reqRef, data);
                 b.set(keyRef, { section, number: norm, requestId: reqRef.id, uid: currentUser.uid, createdAt: serverTimestamp() });
+                if (guardKey) rgApplyToBatch(b, currentUser.uid, guardKey);
                 await b.commit();
             } catch (err) {
                 if (err && err.code === 'permission-denied') {
                     let exists = false;
                     try { exists = (await getDoc(keyRef)).exists(); } catch (e) {}
                     if (exists) { const e2 = new Error('duplicate-number'); e2.code = 'duplicate-number'; throw e2; }
-                    await addDoc(collection(db, collName), data); // uniqueNumbers rules not published yet
-                    return;
+                    throw err; // guard-linked rules now require the batch above; no unguarded fallback
                 }
                 throw err;
             }
@@ -5703,11 +5870,12 @@
                     title, number: emergencyPhone, category, desc: description,
                     submitterPhone: userPhone, submitterName: userProfile?.fullName || '',
                     submitterUid: currentUser.uid, status: 'pending', createdAt: serverTimestamp()
-                }, normNumber);
+                }, normNumber, 'emergency');
                 showToast('অনুরোধ পাঠানো হয়েছে! অ্যাডমিন যাচাই করে যোগ করবেন।', 'check-circle', 'text-violet-400');
                 closeUserEmergencyRequestModal();
             } catch (err) {
-                showToast(err && err.code === 'duplicate-number' ? dupMessage('emergency') : 'পাঠাতে ব্যর্থ: ' + (err.code || err.message), 'circle-x', 'text-rose-400');
+                if (err && err.code === 'rate-limited') { /* toast already shown by rgGuardOrBlock */ }
+                else showToast(err && err.code === 'duplicate-number' ? dupMessage('emergency') : 'পাঠাতে ব্যর্থ: ' + (err.code || err.message), 'circle-x', 'text-rose-400');
             } finally {
                 btn.disabled = false; btn.innerHTML = '<i data-lucide="send" class="w-4 h-4"></i> অনুরোধ পাঠান'; refreshIcons();
             }
@@ -5796,11 +5964,12 @@
                     submitterUid: currentUser.uid, submitterName: userProfile?.fullName || '',
                     submitterPhone: userProfile?.phone || '', submitterEmail: userProfile?.email || '',
                     status: 'pending', createdAt: serverTimestamp()
-                }, normNumber);
+                }, normNumber, 'blood');
                 showToast('অনুরোধ পাঠানো হয়েছে! অ্যাডমিন যাচাই করে রক্তদাতা তালিকায় যোগ করবেন।', 'check-circle', 'text-violet-400');
                 closeUserBloodRequestModal();
             } catch (err) {
-                showToast(err && err.code === 'duplicate-number' ? dupMessage('blood') : 'পাঠাতে ব্যর্থ: ' + (err.code || err.message), 'circle-x', 'text-rose-400');
+                if (err && err.code === 'rate-limited') { /* toast already shown by rgGuardOrBlock */ }
+                else showToast(err && err.code === 'duplicate-number' ? dupMessage('blood') : 'পাঠাতে ব্যর্থ: ' + (err.code || err.message), 'circle-x', 'text-rose-400');
             } finally {
                 btn.disabled = false; btn.innerHTML = '<i data-lucide="send" class="w-4 h-4"></i> অনুরোধ পাঠান'; refreshIcons();
             }
@@ -5933,21 +6102,9 @@
             if (btn) btn.disabled = true;
             setBtn('<i data-lucide="loader-circle" class="w-4 h-4 animate-spin"></i> যাচাই করা হচ্ছে...');
             try {
-                // দিনে সর্বোচ্চ ২টি জমাদানের সীমা (বিদ্যমান ব্লাড/ইমার্জেন্সি ফর্মের মতো)
-                const startOfDay = new Date();
-                startOfDay.setHours(0, 0, 0, 0);
-                const snap = await getDocs(query(collection(db, cfg.coll), where('submitterUid', '==', currentUser.uid)));
-                let todayCount = 0;
-                snap.forEach(d => {
-                    const x = d.data();
-                    if (x.createdAt) {
-                        const dt = x.createdAt.toDate ? x.createdAt.toDate() : new Date(x.createdAt.seconds * 1000);
-                        if (dt >= startOfDay) todayCount++;
-                    }
-                });
-                if (todayCount >= COMMUNITY_DAILY_LIMIT) {
-                    return showToast('আপনি আজ ইতিমধ্যে ২টি তথ্য জমা দিয়েছেন। আগামীকাল আবার চেষ্টা করুন।', 'alert-circle', 'text-rose-400');
-                }
+                // অ্যাকাউন্ট-ভিত্তিক রেট-লিমিট: প্রতিটি ধরনের (train/launch/news/notice) সর্বোচ্চ ১টি করে ২৪ ঘণ্টায়
+                const allowed = await rgGuardOrBlock(kind);
+                if (!allowed) return;
                 if ((kind === 'news' || kind === 'notice') && communityImageFiles[kind]) {
                     setBtn('<i data-lucide="loader-circle" class="w-4 h-4 animate-spin"></i> ছবি আপলোড হচ্ছে...');
                     try { data.imageUrl = await uploadToCloudinary(communityImageFiles[kind]); }
@@ -5956,7 +6113,9 @@
                     data.imageUrl = '';
                 }
                 setBtn('<i data-lucide="loader-circle" class="w-4 h-4 animate-spin"></i> পাঠানো হচ্ছে...');
-                await addDoc(collection(db, cfg.coll), {
+                const reqRef = doc(collection(db, cfg.coll));
+                const b = writeBatch(db);
+                b.set(reqRef, {
                     ...data,
                     submitterUid: currentUser.uid,
                     submitterName: userProfile?.fullName || '',
@@ -5965,6 +6124,8 @@
                     status: 'pending',
                     createdAt: serverTimestamp()
                 });
+                rgApplyToBatch(b, currentUser.uid, kind);
+                await b.commit();
                 const okMsg = (kind === 'train' || kind === 'launch')
                     ? 'সময়সূচীর তথ্য জমা হয়েছে! অ্যাডমিন যাচাই করে প্রকাশ করবেন।'
                     : (kind === 'news' ? 'খবর জমা হয়েছে! অ্যাডমিন যাচাই করার পর প্রকাশিত হবে।' : 'নোটিশ জমা হয়েছে! অ্যাডমিন যাচাই করার পর প্রকাশিত হবে।');
@@ -7836,8 +7997,12 @@
                     btn.innerHTML = '<i data-lucide="loader-circle" class="w-4 h-4 animate-spin"></i> ছবি আপলোড...'; refreshIcons();
                     imageUrl = await uploadToCloudinary(selectedProviderImage);
                 }
+                const allowed = await rgGuardOrBlock('provider');
+                if (!allowed) return;
                 btn.innerHTML = '<i data-lucide="loader-circle" class="w-4 h-4 animate-spin"></i> পাঠানো হচ্ছে...'; refreshIcons();
-                await addDoc(collection(db, 'providerApplications'), {
+                const provRef = doc(collection(db, 'providerApplications'));
+                const provBatch = writeBatch(db);
+                provBatch.set(provRef, {
                     title, providerName, district, upazila, location: `${upazila}, ${district}`,
                     phone, website: website || '', whatsapp: whatsapp || '', facebook: facebook || '',
                     details, description: details,
@@ -7845,6 +8010,8 @@
                     applicantName: providerName, applicantEmail: userProfile?.email || '', applicantUid: currentUser.uid,
                     status: 'pending', createdAt: serverTimestamp()
                 });
+                rgApplyToBatch(provBatch, currentUser.uid, 'provider');
+                await provBatch.commit();
                 setRateLimit('provider');
                 showToast('আবেদন জমা হয়েছে! অ্যাডমিন অনুমোদনের অপেক্ষায়।', 'circle-check', 'text-violet-400');
                 closeProviderModal();
@@ -9510,6 +9677,7 @@
                     sessionStorage.removeItem('ae_guest_started_at');
                     hideAuthScreen();
                     aeStartReactionSession(user.uid);
+                    startReqGuardSession(user.uid);
                     if (!sessionStorage.getItem('ae_user_visit_logged')) { sessionStorage.setItem('ae_user_visit_logged', '1'); writeSiteAnalyticsEvent('user_visit'); }
 
                     try {
@@ -9654,6 +9822,7 @@
                     // Stop account/payment configuration listener for guests.
                     if (unsubAppSettings) { try { unsubAppSettings(); } catch (e) {} unsubAppSettings = null; }
                     aeStopReactionSession();
+                    stopReqGuardSession();
                     promotionsCache = []; closePromotionFormModal();
 
                     if (heartbeatInterval) { clearInterval(heartbeatInterval); heartbeatInterval = null; }
@@ -11984,7 +12153,19 @@ function mapOnClose() { lmStopWatch(); }
                 return;
             }
 
-            await addDoc(collection(db, 'reports'), {
+            // ২৪ ঘণ্টায় ৮টার বেশি রিপোর্ট করলে একাউন্ট সাময়িকভাবে রেস্ট্রিক্টেড হবে।
+            const reportAllowed = await rgGuardOrBlock('report');
+            if (!reportAllowed) {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i data-lucide="send" class="w-4 h-4"></i> রিপোর্ট জমা দিন';
+                    try { if (typeof refreshIcons === 'function') refreshIcons(); } catch (e) {}
+                }
+                return;
+            }
+            const reportRef = doc(collection(db, 'reports'));
+            const reportBatch = writeBatch(db);
+            reportBatch.set(reportRef, {
                 name: name,
                 number: number,
                 section: section,          // 'blood' | 'emergency'
@@ -11997,6 +12178,8 @@ function mapOnClose() { lmStopWatch(); }
                 createdAt: serverTimestamp(),
                 status: 'pending'
             });
+            rgApplyToBatch(reportBatch, currentUser.uid, 'report');
+            await reportBatch.commit();
 
             if (typeof showToast === 'function') showToast('রিপোর্ট সফলভাবে জমা হয়েছে', 'circle-check', 'text-emerald-400');
             if (card) card.classList.remove('is-flipped');

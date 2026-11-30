@@ -1188,16 +1188,21 @@
             border-color: #3b82f6;
             box-shadow: 0 0 0 1px rgba(59,130,246,0.35);
         }
+        /* Messenger-style online indicator (list avatars) */
         .mesesu-online-dot {
-            position: absolute; bottom: 1px; right: 1px;
+            position: absolute; bottom: 0; right: 0;
             width: 14px; height: 14px; border-radius: 50%;
-            background: #22c55e;
+            background: #31A24C;
             border: 2.5px solid #181127;
             box-sizing: border-box;
-            z-index: 2;
+            z-index: 5;
             pointer-events: none;
+            box-shadow: 0 0 0 1px rgba(49, 162, 76, 0.4);
         }
-        body.light-mode .mesesu-online-dot { border-color: #ffffff; }
+        body.light-mode .mesesu-online-dot {
+            border-color: #ffffff;
+            box-shadow: 0 0 0 1px rgba(49, 162, 76, 0.3);
+        }
         .mesesu-person-name { font-size: 10px; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 72px; margin: 0 auto; }
         /* Search icon contrast light/dark */
         #mesesuSearchInput { padding-left: 2.75rem !important; }
@@ -1214,6 +1219,7 @@
             -webkit-backdrop-filter: blur(12px) saturate(140%);
             backdrop-filter: blur(12px) saturate(140%);
             box-shadow: 0 4px 14px rgba(0,0,0,0.22), 0 1px 0 rgba(255,255,255,0.04) inset;
+            overflow: visible;
         }
         .mesesu-thread-row:hover, .mesesu-thread-row:active {
             background: rgba(139,92,246,.14);
@@ -1228,14 +1234,89 @@
             box-shadow: 0 4px 14px rgba(15,23,42,0.08), 0 1px 0 rgba(255,255,255,0.9) inset;
         }
         body.light-mode .mesesu-thread-row:hover { background: #f8fafc; }
+        /* Messenger-style online indicator (thread list + admin) */
         .mesesu-admin-online-dot {
-            position: absolute; bottom: 0; right: 0;
-            width: 12px; height: 12px; border-radius: 50%;
-            border: 2px solid #181127; box-sizing: border-box; z-index: 2;
+            position: absolute; bottom: -1px; right: -1px;
+            width: 14px; height: 14px; border-radius: 50%;
+            border: 2.5px solid #181127; box-sizing: border-box; z-index: 6;
+            pointer-events: none;
         }
-        .mesesu-admin-online-dot.on { background: #22c55e; }
-        .mesesu-admin-online-dot.off { background: #94a3b8; }
+        .mesesu-admin-online-dot.on {
+            background: #31A24C;
+            box-shadow: 0 0 0 1px rgba(49, 162, 76, 0.45), 0 0 6px rgba(49, 162, 76, 0.35);
+        }
+        .mesesu-admin-online-dot.off {
+            background: #94a3b8;
+            box-shadow: none;
+        }
         body.light-mode .mesesu-admin-online-dot { border-color: #ffffff; }
+        body.light-mode .mesesu-admin-online-dot.on {
+            box-shadow: 0 0 0 1px rgba(49, 162, 76, 0.35), 0 0 5px rgba(49, 162, 76, 0.28);
+        }
+
+        /* Chat thread header online dot (Messenger style) */
+        #adminStatusDot.ae-msgr-online {
+            width: 14px !important;
+            height: 14px !important;
+            background: #31A24C !important;
+            border: 2.5px solid #181127 !important;
+            border-radius: 50% !important;
+            box-shadow: 0 0 0 1px rgba(49, 162, 76, 0.45), 0 0 6px rgba(49, 162, 76, 0.35) !important;
+            bottom: -1px !important;
+            right: -1px !important;
+        }
+        #adminStatusDot.ae-msgr-offline {
+            width: 14px !important;
+            height: 14px !important;
+            background: #94a3b8 !important;
+            border: 2.5px solid #181127 !important;
+            border-radius: 50% !important;
+            box-shadow: none !important;
+            bottom: -1px !important;
+            right: -1px !important;
+        }
+        body.light-mode #adminStatusDot.ae-msgr-online,
+        body.light-mode #adminStatusDot.ae-msgr-offline {
+            border-color: #ffffff !important;
+        }
+        body.light-mode #adminStatusDot.ae-msgr-online {
+            box-shadow: 0 0 0 1px rgba(49, 162, 76, 0.35), 0 0 5px rgba(49, 162, 76, 0.28) !important;
+        }
+        body.light-mode #adminStatusLabel.text-emerald-500,
+        body.light-mode #adminStatusLabel.ae-msgr-online-label {
+            color: #15803d !important;
+        }
+        /* Official Meta / Facebook verified badge (scalloped shape from SVG symbol) */
+        .ae-verified-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 17px;
+            height: 17px;
+            border-radius: 0;
+            background: transparent;
+            flex-shrink: 0;
+            vertical-align: middle;
+            line-height: 0;
+            box-shadow: none;
+        }
+        .ae-verified-badge svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+            filter: drop-shadow(0 0.5px 1px rgba(7, 82, 200, 0.35));
+        }
+        .ae-verified-badge.ae-verified-sm { width: 15px; height: 15px; }
+        .ae-verified-badge.ae-verified-sm svg { width: 100%; height: 100%; }
+        .ae-verified-badge.ae-verified-lg { width: 22px; height: 22px; }
+        .ae-verified-badge.ae-verified-lg svg { width: 100%; height: 100%; }
+        body.light-mode .ae-verified-badge {
+            background: transparent;
+            box-shadow: none;
+        }
+        body.light-mode .ae-verified-badge svg {
+            filter: drop-shadow(0 0.5px 1px rgba(7, 82, 200, 0.28));
+        }
         /* Mesesu: ইনবক্স রো-র আনরিড ব্যাজ */
         .mesesu-unread-badge {
             min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px;

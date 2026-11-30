@@ -6631,6 +6631,11 @@
                 return false;
             } catch (e) { return false; }
         }
+        /** Official Meta / Facebook-style verified badge (scalloped shape + gradient + white check) */
+        function aeVerifiedBadgeHTML(size) {
+            const sz = size === 'sm' ? ' ae-verified-sm' : (size === 'lg' ? ' ae-verified-lg' : '');
+            return `<span class="ae-verified-badge${sz}" title="Verified" aria-label="Verified"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#i-verified-badge"/></svg></span>`;
+        }
         /** Realistic online: isOnline flag + lastSeen within 8 minutes */
         function mesesuIsReallyOnline(u) {
             if (!u || u.isOnline !== true) return false;
@@ -6753,14 +6758,17 @@
             const dot = document.getElementById('adminStatusDot');
             if (dot) {
                 dot.classList.remove('hidden');
+                // Messenger-style green online / gray offline corner light
                 dot.className = online
-                    ? 'w-3 h-3 bg-emerald-500 border-2 border-[#181127] rounded-full absolute -bottom-0.5 -right-0.5 z-10 animate-pulse'
-                    : 'w-3 h-3 bg-slate-500 border-2 border-[#181127] rounded-full absolute -bottom-0.5 -right-0.5 z-10';
+                    ? 'ae-msgr-online absolute z-20'
+                    : 'ae-msgr-offline absolute z-20';
             }
             const label = document.getElementById('adminStatusLabel');
             if (label) {
                 label.textContent = online ? 'অনলাইন' : mesesuActiveAgoText(u);
-                label.className = online ? 'text-[10px] text-emerald-500 font-medium' : 'text-[10px] text-slate-400 font-medium';
+                label.className = online
+                    ? 'text-[10px] text-emerald-500 font-medium ae-msgr-online-label'
+                    : 'text-[10px] text-slate-400 font-medium';
             }
         }
         function mesesuStopPeerWatch() {
@@ -6957,7 +6965,7 @@
                       <div class="mesesu-person-avatar-inner">${u.photoURL ? `<img src="${esc(u.photoURL)}" alt="">` : `<i data-lucide="user" class="w-6 h-6 text-white"></i>`}</div>
                       ${online ? '<span class="mesesu-online-dot" title="অনলাইন"></span>' : ''}
                     </div>
-                    <div class="mesesu-person-name">${esc(mesesuFirstName(u.fullName))}${mesesuHasBlue(u) ? ' <i data-lucide="badge-check" class="w-3 h-3 inline fill-blue-500 text-blue-400"></i>' : ''}</div>
+                    <div class="mesesu-person-name">${esc(mesesuFirstName(u.fullName))}${mesesuHasBlue(u) ? ' ' + aeVerifiedBadgeHTML('sm') : ''}</div>
                 </div>`;
             });
             row.innerHTML = html;
@@ -7104,7 +7112,7 @@
                 refreshIcons(); return;
             }
             box.innerHTML = mesesuRequestsCache.map(t => {
-                const tick = t.peerBlue ? '<i data-lucide="badge-check" class="w-3.5 h-3.5 fill-blue-500 text-blue-400 shrink-0"></i>' : '';
+                const tick = t.peerBlue ? aeVerifiedBadgeHTML() : '';
                 const preview = mesesuPreviewText(t.lastMessage || '', 6);
                 return `<div class="mesesu-thread-row" onclick="mesesuOpenUser('${esc(t.peerId || t.id)}')">
                     <div class="w-12 h-12 rounded-full overflow-hidden shrink-0 bg-violet-900/50 flex items-center justify-center">
@@ -7168,7 +7176,7 @@
             const adminUnread = mesesuAdminUnreadCount();
             // Pinned Admin Support — verified badge by name; online/offline on avatar corner
             let html = `<div class="mesesu-thread-row" onclick="mesesuOpenAdmin()">
-                <div class="w-12 h-12 rounded-full bg-gradient-to-br from-violet-600 to-violet-700 flex items-center justify-center shrink-0 relative overflow-visible">
+                <div class="w-12 h-12 rounded-full bg-gradient-to-br from-violet-600 to-violet-700 flex items-center justify-center shrink-0 relative" style="overflow:visible">
                     <i data-lucide="headset" class="w-6 h-6 text-white"></i>
                     <span class="mesesu-admin-online-dot ${adminOnline ? 'on' : 'off'}" title="${adminOnline ? 'অনলাইন' : 'অফলাইন'}"></span>
                 </div>
@@ -7176,7 +7184,7 @@
                     <div class="flex items-center justify-between gap-2">
                         <p class="text-sm font-bold text-slate-100 truncate flex items-center gap-1">
                             অ্যাডমিন সাপোর্ট
-                            <i data-lucide="badge-check" class="w-3.5 h-3.5 fill-blue-500 text-blue-400 shrink-0" title="Verified"></i>
+                            ${aeVerifiedBadgeHTML()}
                         </p>
                         <span class="text-[10px] text-slate-500 shrink-0">${adminOnline ? 'অনলাইন' : 'অফলাইন'}</span>
                     </div>
@@ -7191,7 +7199,7 @@
             rows.forEach(t => {
                 const pid = t.peerId || t.id;
                 const live = mesesuPeerData[pid] || (mesesuUsersCache || []).find(u => u.id === pid) || null;
-                const tick = mesesuPeerBlue(pid, live) ? '<i data-lucide="badge-check" class="w-3.5 h-3.5 fill-blue-500 text-blue-400 shrink-0"></i>' : '';
+                const tick = mesesuPeerBlue(pid, live) ? aeVerifiedBadgeHTML() : '';
                 const isOn = live ? mesesuIsReallyOnline(live) : false;
                 const timeStr = t.lastAt?.toDate ? t.lastAt.toDate().toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' }) : '';
                 const preview = t._pendingSent ? 'অনুমতির অপেক্ষায়...' : mesesuPreviewText(t.lastMessage || '', 5);
@@ -7247,16 +7255,18 @@
             const statusDot = document.getElementById('adminStatusDot');
             if (statusDot) {
                 statusDot.classList.remove('hidden');
-                if (isAdminOnline) {
-                    statusDot.className = 'w-3 h-3 bg-emerald-500 border-2 border-[#181127] rounded-full absolute -bottom-0.5 -right-0.5 z-10 animate-pulse';
-                } else {
-                    statusDot.className = 'w-3 h-3 bg-slate-500 border-2 border-[#181127] rounded-full absolute -bottom-0.5 -right-0.5 z-10';
-                }
+                statusDot.style.boxShadow = '';
+                // Messenger-style green online / gray offline corner light
+                statusDot.className = isAdminOnline
+                    ? 'ae-msgr-online absolute z-20'
+                    : 'ae-msgr-offline absolute z-20';
             }
             const statusLabel = document.getElementById('adminStatusLabel');
             if (statusLabel) {
                 statusLabel.textContent = isAdminOnline ? 'অনলাইন' : 'অফলাইন';
-                statusLabel.className = isAdminOnline ? 'text-[10px] text-emerald-500 font-medium' : 'text-[10px] text-slate-400 font-medium';
+                statusLabel.className = isAdminOnline
+                    ? 'text-[10px] text-emerald-500 font-medium ae-msgr-online-label'
+                    : 'text-[10px] text-slate-400 font-medium';
             }
             const img = document.getElementById('threadAvatarImg');
             const ic = document.getElementById('threadAvatarIcon');
@@ -7340,20 +7350,21 @@
             document.getElementById('threadTitle').textContent = mesesuPeer.fullName;
             /* ব্লু ভেরিফাই ব্যাজ — প্রিমিয়াম/verified ইউজার হলে দেখাবে */
             document.getElementById('threadBlueTick')?.classList.toggle('hidden', !mesesuPeer.isPremium);
-            /* অনলাইন/অফলাইন ব্যাজ প্রোফাইল পিকচারের নিচের ডান কোনায় */
+            /* অনলাইন/অফলাইন ব্যাজ — মেসেঞ্জার স্টাইল সবুজ লাইট */
             const statusDot = document.getElementById('adminStatusDot');
             if (statusDot) {
                 statusDot.classList.remove('hidden');
-                if (peerOnline) {
-                    statusDot.className = 'w-3 h-3 bg-emerald-500 border-2 border-[#181127] rounded-full absolute -bottom-0.5 -right-0.5 z-10 animate-pulse';
-                } else {
-                    statusDot.className = 'w-3 h-3 bg-slate-500 border-2 border-[#181127] rounded-full absolute -bottom-0.5 -right-0.5 z-10';
-                }
+                statusDot.style.boxShadow = '';
+                statusDot.className = peerOnline
+                    ? 'ae-msgr-online absolute z-20'
+                    : 'ae-msgr-offline absolute z-20';
             }
             const statusLabel = document.getElementById('adminStatusLabel');
             if (statusLabel) {
                 statusLabel.textContent = peerOnline ? 'অনলাইন' : 'অফলাইন';
-                statusLabel.className = peerOnline ? 'text-[10px] text-violet-500 font-medium' : 'text-[10px] text-slate-400 font-medium';
+                statusLabel.className = peerOnline
+                    ? 'text-[10px] text-emerald-500 font-medium ae-msgr-online-label'
+                    : 'text-[10px] text-slate-400 font-medium';
             }
             const img = document.getElementById('threadAvatarImg');
             const ic = document.getElementById('threadAvatarIcon');
@@ -7770,7 +7781,7 @@
                             ${u.photoURL ? `<img src="${esc(u.photoURL)}" class="w-full h-full object-cover" alt="">` : `<i data-lucide="user" class="w-5 h-5 text-violet-300"></i>`}
                         </div>
                         <div class="min-w-0 flex-1">
-                            <p class="text-sm font-bold text-slate-100 truncate flex items-center gap-1">${esc(u.fullName || 'ইউজার')}${mesesuHasBlue(u) ? ' <i data-lucide="badge-check" class="w-3.5 h-3.5 fill-blue-500 text-blue-400"></i>' : ''}</p>
+                            <p class="text-sm font-bold text-slate-100 truncate flex items-center gap-1">${esc(u.fullName || 'ইউজার')}${mesesuHasBlue(u) ? ' ' + aeVerifiedBadgeHTML() : ''}</p>
                             <p class="text-[10px] text-slate-500">${u.isOnline ? 'অনলাইন' : 'অফলাইন'}</p>
                         </div>
                     </div>`).join('');
@@ -8065,14 +8076,15 @@
             if (!dot || !label) return;
             /* শুধু অ্যাডমিন থ্রেডে আপডেট করুন (DM-এ আলাদা হ্যান্ডল) */
             if (typeof mesesuMode !== 'undefined' && mesesuMode === 'dm') return;
+            dot.classList.remove('hidden');
+            dot.style.boxShadow = '';
             if (isOnline) {
-                dot.classList.remove('hidden');
-                dot.className = 'w-3 h-3 bg-emerald-500 border-2 border-[#181127] rounded-full absolute -bottom-0.5 -right-0.5 z-10 animate-pulse';
+                // Messenger-style green online light on avatar corner
+                dot.className = 'ae-msgr-online absolute z-20';
                 label.textContent = 'অনলাইন';
-                label.className = 'text-[10px] text-violet-500 font-medium';
+                label.className = 'text-[10px] text-emerald-500 font-medium ae-msgr-online-label';
             } else {
-                dot.classList.remove('hidden');
-                dot.className = 'w-3 h-3 bg-slate-500 border-2 border-[#181127] rounded-full absolute -bottom-0.5 -right-0.5 z-10';
+                dot.className = 'ae-msgr-offline absolute z-20';
                 if (lastSeen) {
                     const mins = Math.floor((Date.now() - lastSeen.getTime()) / 60000);
                     if (mins < 1) label.textContent = 'এইমাত্র সক্রিয় ছিলেন';

@@ -583,6 +583,8 @@
         let unsubNotices = null;
         let unsubPromotions = null;
         let unsubCommunityNews = null;
+        let unsubLaunchAdmin = null;
+        let unsubTrainAdmin = null;
         let promotionsCache = [];
 
         let chatInitialLoadDone = false;
@@ -8507,6 +8509,16 @@
                 if (typeof window.aeSetCommunityNews === 'function') window.aeSetCommunityNews(list);
             }, err => console.warn('community news listener:', err.code || err.message));
 
+            // অ্যাডমিনের যোগ করা লঞ্চ ও ট্রেনের সময়সূচী (সবার জন্য পড়া যায়)
+            if (unsubLaunchAdmin) unsubLaunchAdmin();
+            unsubLaunchAdmin = onSnapshot(collection(db, 'launchSchedules'), snap => {
+                if (typeof window.aeSetLaunchAdmin === 'function') window.aeSetLaunchAdmin(snap.docs.map(d => ({ id: d.id, ...d.data() })));
+            }, err => console.warn('launch schedules listener:', err.code || err.message));
+            if (unsubTrainAdmin) unsubTrainAdmin();
+            unsubTrainAdmin = onSnapshot(collection(db, 'trainSchedules'), snap => {
+                if (typeof window.aeSetTrainAdmin === 'function') window.aeSetTrainAdmin(snap.docs.map(d => ({ id: d.id, ...d.data() })));
+            }, err => console.warn('train schedules listener:', err.code || err.message));
+
             if (unsubscribeAdminStatus) unsubscribeAdminStatus();
             unsubscribeAdminStatus = onSnapshot(doc(db, 'adminStatus', 'current'), (snap) => {
                 if (snap.exists()) {
@@ -10069,8 +10081,8 @@
                     mesesuBadgeSeenMs = 0; mesesuBadgeSavedMs = 0;
                     try { mesesuStopPeerWatchers(); mesesuStopPeerWatch(); } catch (e) {}
                     if (unsubscribeAdminStatus) { unsubscribeAdminStatus(); unsubscribeAdminStatus = null; }
-                    [unsubCategories, unsubEmergency, unsubBlood, unsubNotices, unsubPromotions, unsubCommunityNews].forEach(fn => { try { fn?.(); } catch(e){} });
-                    unsubCategories = unsubEmergency = unsubBlood = unsubNotices = unsubPromotions = unsubCommunityNews = null;
+                    [unsubCategories, unsubEmergency, unsubBlood, unsubNotices, unsubPromotions, unsubCommunityNews, unsubLaunchAdmin, unsubTrainAdmin].forEach(fn => { try { fn?.(); } catch(e){} });
+                    unsubCategories = unsubEmergency = unsubBlood = unsubNotices = unsubPromotions = unsubCommunityNews = unsubLaunchAdmin = unsubTrainAdmin = null;
                     try { if (typeof window.aeSetCommunityNews === 'function') window.aeSetCommunityNews([]); } catch(e){}
                     // Stop account/payment configuration listener for guests.
                     if (unsubAppSettings) { try { unsubAppSettings(); } catch (e) {} unsubAppSettings = null; }
@@ -10827,6 +10839,44 @@ const LAUNCH_ROUTES = [
     }
 ];
 
+// ===== অ্যাডমিন প্যানেল থেকে যোগ করা লঞ্চ (Firestore: launchSchedules) =====
+// উপরের LAUNCH_ROUTES অপরিবর্তিত থাকে; অ্যাডমিনের যোগ করা লঞ্চ এর সাথে মিলিয়ে দেখানো হয়।
+// থেকে/পর্যন্ত ঘাটের নাম কোনো বিদ্যমান রুটের সাথে মিললে সেই রুটে যুক্ত হয়, না মিললে নতুন রুট তৈরি হয়।
+let launchAdminItems = [];
+let launchMergedCache = null;
+function launchPeriodBn(m) {
+    if (m < 240) return 'রাত';
+    if (m < 360) return 'ভোর';
+    if (m < 720) return 'সকাল';
+    if (m < 900) return 'দুপুর';
+    if (m < 1080) return 'বিকাল';
+    if (m < 1200) return 'সন্ধ্যা';
+    return 'রাত';
+}
+function launchFormatBn(t) {
+    const p = String(t).split(':'), h = +p[0], mm = +p[1];
+    const txt = `${h % 12 || 12}:${String(mm).padStart(2, '0')}`.replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+    return `${launchPeriodBn(h * 60 + mm)} ${txt}`;
+}
+function launchMergedRoutes() {
+    if (launchMergedCache) return launchMergedCache;
+    const routes = LAUNCH_ROUTES.map(r => ({ ...r, list: r.list.slice() }));
+    const touched = new Set();
+    launchAdminItems.forEach(x => {
+        const from = String(x.fromGhat || '').trim(), to = String(x.toGhat || '').trim();
+        const name = String(x.launchName || '').trim(), t = String(x.departTime || '').trim();
+        if (!from || !to || !name || !/^\d{1,2}:\d{2}$/.test(t)) return;
+        let r = routes.find(y => y.from === from && y.to === to);
+        if (!r) { r = { id: 'adm-' + from + '-' + to, from, to, fromEn: from, toEn: to, list: [] }; routes.push(r); }
+        const tt = t.padStart(5, '0');
+        r.list.push({ n: name, d: launchFormatBn(tt), t: tt, p: String(x.authorityPhone || '').trim() });
+        touched.add(r);
+    });
+    touched.forEach(r => r.list.sort((a, b) => launchKey(launchMin(a.t)) - launchKey(launchMin(b.t))));
+    launchMergedCache = routes;
+    return routes;
+}
+
 let launchRouteIdx = 0, launchFilter = 'all', launchQuery = '', launchShellLang = '';
 
 function launchL(bn, en) { return currentLang === 'en' ? en : bn; }
@@ -10857,7 +10907,7 @@ function launchEta(diff) {
     if (m === 0) return launchL(`${launchDigits(h)} ঘণ্টা পরে`, `in ${h} hr`);
     return launchL(`${launchDigits(h)} ঘণ্টা ${launchDigits(m)} মিনিট পরে`, `in ${h} hr ${m} min`);
 }
-function launchRoute() { return LAUNCH_ROUTES[launchRouteIdx] || LAUNCH_ROUTES[0]; }
+function launchRoute() { const rs = launchMergedRoutes(); return rs[launchRouteIdx] || rs[0]; }
 
 // পুরোপুরি ভেক্টর (SVG) এনিমেশন — নদী, ঢেউ আর একটি লঞ্চ। কোনো ছবি/স্টিকার ব্যবহার করা হয়নি।
 function launchSceneSVG() {
@@ -10918,8 +10968,8 @@ function launchBuildShell() {
     if (!root) return;
     const r = launchRoute();
     const routeName = launchL(`${r.from} → ${r.to}`, `${r.fromEn || r.from} → ${r.toEn || r.to}`);
-    const routeChips = LAUNCH_ROUTES.length > 1
-        ? `<div class="flex gap-2 overflow-x-auto pb-1">${LAUNCH_ROUTES.map((x, i) => `<button type="button" onclick="launchSetRoute(${i})" class="news-cat-btn ${i === launchRouteIdx ? 'active' : ''} whitespace-nowrap">${esc(launchL(`${x.from} → ${x.to}`, `${x.fromEn || x.from} → ${x.toEn || x.to}`))}</button>`).join('')}</div>`
+    const routeChips = launchMergedRoutes().length > 1
+        ? `<div class="flex gap-2 overflow-x-auto pb-1">${launchMergedRoutes().map((x, i) => `<button type="button" onclick="launchSetRoute(${i})" class="news-cat-btn ${i === launchRouteIdx ? 'active' : ''} whitespace-nowrap">${esc(launchL(`${x.from} → ${x.to}`, `${x.fromEn || x.from} → ${x.toEn || x.to}`))}</button>`).join('')}</div>`
         : '';
     const filters = [['all', 'সব', 'All'], ['morning', 'সকাল', 'Morning'], ['afternoon', 'দুপুর-বিকাল', 'Afternoon'], ['night', 'সন্ধ্যা-রাত', 'Night']]
         .map(f => `<button type="button" data-lf="${f[0]}" onclick="launchSetFilter('${f[0]}')" class="news-cat-btn ${launchFilter === f[0] ? 'active' : ''} whitespace-nowrap">${esc(launchL(f[1], f[2]))}</button>`).join('');
@@ -11011,6 +11061,17 @@ function launchOnOpen() {
     if (!document.getElementById('launchSearch') || launchShellLang !== currentLang) launchBuildShell();
     launchRenderDynamic();
 }
+// Firestore থেকে অ্যাডমিনের যোগ করা লঞ্চ এলে (রিয়েল-টাইম) তালিকা নতুন করে আঁকা হয়
+window.aeSetLaunchAdmin = (list) => {
+    launchAdminItems = Array.isArray(list) ? list : [];
+    launchMergedCache = null;
+    const v = document.getElementById('view-launch');
+    if (v && !v.classList.contains('hidden')) {
+        if (launchRouteIdx >= launchMergedRoutes().length) launchRouteIdx = 0;
+        launchBuildShell();
+        launchRenderDynamic();
+    }
+};
 // খোলা থাকলে প্রতি ৩০ সেকেন্ডে "পরবর্তী লঞ্চ" আপডেট
 setInterval(() => {
     const v = document.getElementById('view-launch');
@@ -11243,6 +11304,31 @@ const TRAIN_CATS = [
     ['fare', 'ভাড়া ও টিকিট', 'Fares & Tickets']
 ];
 
+// ===== অ্যাডমিন প্যানেল থেকে যোগ করা ট্রেন (Firestore: trainSchedules) =====
+// category: wic = পশ্চিমাঞ্চল আন্তঃনগর, wml = মেইল/কমিউটার, east = পূর্বাঞ্চল
+let trainAdminItems = [];
+function trainAdminMapped(cat) {
+    const ok = v => /^\d{1,2}:\d{2}$/.test(String(v || '').trim());
+    const pad = v => String(v).trim().padStart(5, '0');
+    const out = [];
+    trainAdminItems.forEach(x => {
+        if ((x.category || 'wic') !== cat) return;
+        const name = String(x.trainName || '').trim();
+        const from = String(x.fromStation || '').trim(), to = String(x.toStation || '').trim();
+        if (!name || !from || !to || !ok(x.departTime) || !ok(x.arriveTime)) return;
+        const no = String(x.trainNumber || '').trim() || '—';
+        const off = /^[0-6]$/.test(String(x.weeklyOffDay)) ? String(x.weeklyOffDay) : 'x';
+        const note = String(x.note || '').trim();
+        if (cat === 'east') {
+            out.push({ no, n: name, route: `${from} ↔ ${to}`, off,
+                d: `${from} ${pad(x.departTime)} → ${to} ${pad(x.arriveTime)}${note ? '; ' + note : ''}`, st: '' });
+        } else {
+            out.push({ no, n: name, off, from, t: pad(x.departTime), to, at: pad(x.arriveTime), note });
+        }
+    });
+    return out;
+}
+
 let trainCat = 'wic', trainFilter = 'all', trainQuery = '', trainShellLang = '';
 
 function trainL(bn, en) { return currentLang === 'en' ? en : bn; }
@@ -11287,7 +11373,12 @@ function trainOffText(off) {
     if (off === '?') return trainL('সাপ্তাহিক বন্ধ: ই-টিকিটে দেখুন', 'Weekly off: check e-ticket');
     return trainL(`সাপ্তাহিক বন্ধ: ${trainDayName(+off)}`, `Weekly off: ${trainDayName(+off)}`);
 }
-function trainList() { return trainCat === 'wml' ? TRAIN_WML : TRAIN_WIC; }
+function trainList() {
+    const cat = trainCat === 'wml' ? 'wml' : 'wic';
+    const base = cat === 'wml' ? TRAIN_WML : TRAIN_WIC;
+    const extra = trainAdminMapped(cat);
+    return extra.length ? base.concat(extra) : base;
+}
 function trainMatches(it, q) {
     return !q || (it.n + ' ' + it.no + ' ' + it.from + ' ' + it.to).toLowerCase().includes(q);
 }
@@ -11438,7 +11529,7 @@ function trainRenderDynamic() {
 
     if (trainCat === 'east') {
         heroEl.innerHTML = '';
-        const rows = TRAIN_EAST.filter(x => !q || (x.n + ' ' + x.no + ' ' + x.route).toLowerCase().includes(q));
+        const rows = TRAIN_EAST.concat(trainAdminMapped('east')).filter(x => !q || (x.n + ' ' + x.no + ' ' + x.route).toLowerCase().includes(q));
         const loc = TRAIN_EAST_LOCAL.filter(x => !q || (x.n + ' ' + x.no + ' ' + x.route).toLowerCase().includes(q));
         const card = (x, isLocal) => {
             const off = isLocal ? null : trainOffVal(x.off);
@@ -11533,6 +11624,12 @@ function trainOnOpen() {
     if (!document.getElementById('trainCats') || trainShellLang !== currentLang) trainBuildShell();
     trainRenderDynamic();
 }
+// Firestore থেকে অ্যাডমিনের যোগ করা ট্রেন এলে (রিয়েল-টাইম) তালিকা নতুন করে আঁকা হয়
+window.aeSetTrainAdmin = (list) => {
+    trainAdminItems = Array.isArray(list) ? list : [];
+    const v = document.getElementById('view-train');
+    if (v && !v.classList.contains('hidden') && document.activeElement !== document.getElementById('trainSearch')) trainRenderDynamic();
+};
 // খোলা থাকলে প্রতি ৩০ সেকেন্ডে "পরবর্তী ট্রেন" আপডেট (সার্চ বক্স ফোকাসে থাকলে বাদ)
 setInterval(() => {
     const v = document.getElementById('view-train');

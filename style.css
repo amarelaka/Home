@@ -4535,10 +4535,10 @@ body.light-mode #downloadAppModal .ap-card{background:rgba(255,255,255,.66);box-
 .ae-react-btn.ae-react-lg{height:44px;min-width:60px;padding:0 12px;font-size:12px;gap:5px}
 .ae-react-btn.ae-react-lg svg{width:18px;height:18px}
 .ae-mini-btn{width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:12px;flex:0 0 auto}
-.ae-call-mini{margin-left:auto;width:50px;height:32px;padding:0;flex:0 0 auto;border-radius:14px}
+.ae-call-mini{margin-left:auto;width:62px;height:34px;padding:0;flex:0 0 auto;border-radius:14px}
 .service-card a.call-action.ae-call-mini{background:#16a34a!important;box-shadow:0 6px 16px rgba(22,163,74,.35)!important;border:0}
 .service-card a.call-action.ae-call-mini:hover{background:#15803d!important}
-@media (max-width:350px){.ae-card-actions{gap:4px}.ae-react-btn{min-width:40px;padding:0 6px}.ae-mini-btn{width:30px;height:30px}.ae-call-mini{width:44px;height:30px}}
+@media (max-width:350px){.ae-card-actions{gap:4px}.ae-react-btn{min-width:40px;padding:0 6px}.ae-mini-btn{width:30px;height:30px}.ae-call-mini{width:54px;height:32px}}
 body.light-mode .ae-react-btn{background:#f5f3ff;border-color:#ddd6fe;color:#6d28d9}
 body.light-mode .ae-react-btn:hover{background:#ede9fe}
 body.light-mode .ae-react-btn.ae-react-like.is-active{background:#d1fae5;border-color:#6ee7b7;color:#047857}
@@ -4836,3 +4836,67 @@ body.light-mode .ae-ci-sec-ico { background: #fff; }
 body.light-mode .ae-ci-sec-good { background: #ecfdf5; border-color: #a7f3d0; }
 body.light-mode .ae-ci-sec-good .ae-ci-sec-ico { color: #059669; background: #d1fae5; }
 body.light-mode .ae-ci-foot { border-top-color: #ede9fe; }
+
+/* ========== Service Views badge ========== */
+.ae-views-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 32px;
+  min-width: 48px;
+  padding: 0 9px;
+  border-radius: 12px;
+  background: rgba(14, 165, 233, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #7dd3fc;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.ae-views-badge svg {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+  stroke: currentColor;
+}
+.ae-views-badge .ae-views-count {
+  font-variant-numeric: tabular-nums;
+  min-width: 8px;
+  text-align: left;
+}
+body.light-mode .ae-views-badge {
+  background: #e0f2fe;
+  border-color: #7dd3fc;
+  color: #0369a1;
+}
+
+/* ========== Modal top border / line alignment fix ========== */
+/* Keep the top accent/header line inside rounded corners */
+.modal-sheet {
+  overflow: hidden;
+}
+.modal-sheet > div:first-child {
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
+}
+.ae-ci-sheet {
+  overflow: hidden;
+}
+.ae-ci-sheet .ae-ci-bar {
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
+  margin: 0;
+}
+#aboutModal .modal-sheet,
+#termsModal .modal-sheet,
+#aeCreateInfoModal .ae-ci-sheet {
+  overflow: hidden;
+}
+#aboutModal .modal-sheet > div:first-child,
+#termsModal .modal-sheet > div:first-child {
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
+}

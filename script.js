@@ -1737,7 +1737,21 @@
             "আপনার সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন": "Enter your valid 11-digit mobile number",
             "পাঠানো হচ্ছে...": "Sending...",
             "যাচাই করা হচ্ছে...": "Verifying...",
-            "ছবি আপলোড হচ্ছে...": "Uploading photo..."
+            "ছবি আপলোড হচ্ছে...": "Uploading photo...",
+
+            // Premium / free badges & labels
+            "প্রিমিয়াম": "Premium",
+            "ফ্রি": "Free",
+            "আমি বুঝেছি ও সম্মত আছি": "I Understand and Agree",
+            "বুঝেছি": "Got it",
+
+            // Terms section 13 — Why Premium Subscription
+            "১৩. কেন প্রিমিয়াম সাবস্ক্রিপশন আছে?": "13. Why Do We Have a Premium Subscription System?",
+            "Amar Elaka একটি স্বাধীনভাবে তৈরি ও পরিচালিত প্ল্যাটফর্ম। এটি কোনো প্রতিষ্ঠান বা সংস্থার আর্থিক সহায়তা ছাড়াই একজন শিক্ষার্থীর নিজ উদ্যোগে গড়ে তোলা হয়েছে।": "Amar Elaka is an independently developed and managed platform, created through a student's own initiative without financial support from any institution or organization.",
+            "প্ল্যাটফর্মটিকে সবার জন্য উন্মুক্ত রাখতে যথাসম্ভব ফ্রি ডোমেইন, হোস্টিং ও প্রযুক্তি সেবা ব্যবহার করা হয়। তবে ওয়েবসাইট চালু রাখতে Firebase ডাটাবেস স্টোরেজ, রিড/রাইট, ডাটা ট্রান্সফার, রক্ষণাবেক্ষণ ও অন্যান্য অপারেশনাল খরচ নিয়মিত লাগে।": "To keep the platform open for everyone, free domain, hosting, and technology services are used wherever possible. However, running the website involves ongoing costs such as Firebase database storage, reads and writes, data transfer, maintenance, and other operational expenses.",
+            "এই খরচ মেটানো, ওয়েবসাইটের ধারাবাহিক রক্ষণাবেক্ষণ এবং ভবিষ্যতের উন্নয়ন ও নতুন ফিচার যোগ করার জন্য প্রিমিয়াম বিজ্ঞাপন/সাবস্ক্রিপশন সুবিধা চালু করা হয়েছে।": "The premium advertising/subscription feature has been introduced to help cover these costs, support continuous website maintenance, and fund future improvements and new features.",
+            "সবার জন্য ভালো খবর:": "Good news for everyone:",
+            "বিজ্ঞাপন প্রিমিয়াম ফিচার হলেও সাধারণ ব্যবহারকারীদের জন্য কোনো বাধ্যতামূলক প্রিমিয়াম সাবস্ক্রিপশন নেই। আপনি প্রিমিয়াম না কিনেই Amar Elaka-এর সব নিয়মিত সেবা সম্পূর্ণ বিনামূল্যে ব্যবহার করতে পারবেন।": "Although advertising is a Premium feature, there is no mandatory Premium Subscription for regular users. You can continue using all regular Amar Elaka services completely free without purchasing any Premium Subscription."
         });
 
         const uiOriginalTextNodes = new WeakMap();
@@ -4160,6 +4174,10 @@
             }).join('');
             grid.innerHTML = html;
             refreshIcons();
+            try { aeObserveServiceCards(); } catch (e) {}
+            try {
+                if (typeof translateStaticUiText === 'function') translateStaticUiText(grid);
+            } catch (e) {}
         }
 
         window.toggleFavorite = async (serviceId, btnEl) => {
@@ -5035,7 +5053,6 @@
                     ${website ? `<button type="button" data-url="${esc(website)}" onclick="event.stopPropagation(); openExternalUrl(this)" class="action-btn ae-mini-btn shrink-0 bg-violet-950/60 hover:bg-violet-900/60 border border-violet-500/40 text-violet-300 rounded-xl flex items-center justify-center" title="ওয়েবসাইট"><i data-lucide="globe" class="w-4 h-4"></i></button>` : ''}
                     ${whatsapp ? `<button type="button" data-url="https://wa.me/${whatsapp}" onclick="event.stopPropagation(); openExternalUrl(this)" class="action-btn ae-mini-btn shrink-0 bg-[#25D366]/10 hover:bg-[#25D366]/20 border border-[#25D366]/30 text-[#25D366] rounded-xl flex items-center justify-center" title="WhatsApp"><svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></button>` : ''}
                     ${facebook ? `<button type="button" data-url="${esc(facebook)}" onclick="event.stopPropagation(); openExternalUrl(this)" class="action-btn ae-mini-btn shrink-0 bg-[#1877F2]/10 hover:bg-[#1877F2]/20 border border-[#1877F2]/30 text-[#1877F2] rounded-xl flex items-center justify-center" title="Facebook"><svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.469h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.469h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg></button>` : ''}
-                    <button type="button" onclick="event.stopPropagation(); shareService('${id}')" class="action-btn ae-mini-btn shrink-0 bg-violet-600/15 hover:bg-violet-600/25 border border-violet-400/40 text-violet-200 rounded-xl flex items-center justify-center" title="সেবা শেয়ার করুন" aria-label="সেবা শেয়ার করুন"><i data-lucide="share-2" class="w-4 h-4"></i></button>
                     <a href="${currentUser ? `tel:${esc(phoneRaw)}` : '#guest-login'}" data-service-name="Service: ${title}" onclick="event.stopPropagation(); if (!currentUser) { showAuthScreen(); switchAuthTab('login'); return false; }" class="call-action ae-call-mini text-white text-xs font-bold rounded-xl flex items-center justify-center" aria-label="কল করুন" title="কল করুন">
                         <i data-lucide="phone" class="w-4 h-4"></i>
                     </a>
@@ -5105,6 +5122,10 @@
                 }).join('');
                 grid.innerHTML = html;
                 refreshIcons();
+                try { aeObserveServiceCards(); } catch (e) {}
+                try {
+                    if (typeof translateStaticUiText === 'function') translateStaticUiText(grid);
+                } catch (e) {}
                 return;
             }
 
@@ -5137,6 +5158,12 @@
             }
 
             refreshIcons();
+            try { aeObserveServiceCards(); } catch (e) {}
+            // Re-apply static UI language on newly rendered cards (e.g. Provider / Live labels)
+            try {
+                const grid = document.getElementById('servicesGrid');
+                if (grid && typeof translateStaticUiText === 'function') translateStaticUiText(grid);
+            } catch (e) {}
             // Clear transforms after entrance so later search/filter does not feel shaky
             setTimeout(() => {
                 document.querySelectorAll('#servicesGrid [data-card-wrapper]').forEach(el => el.classList.add('anim-done'));
@@ -5152,6 +5179,7 @@
                 || (allServicesFullCache || []).find(s => s.id === serviceId);
             if (!service) return;
             activeServiceId = serviceId;
+            try { aeQueueView(serviceId, 1); } catch (e) {}
             const title = service.title || 'সেবা';
             const providerName = service.providerName || service.applicantName || service.userName || 'অজানা';
             const location = [service.upazila, service.district].filter(Boolean).join(', ') || service.location || '—';
@@ -5229,6 +5257,103 @@
             return (n / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
         }
 
+        // ========== SERVICE VIEWS COUNTING SYSTEM ==========
+        // Batched, repeatable views for guests + signed-in users.
+        // ~50% card visibility or detail open counts. Max +20 per Firestore write.
+        const AE_VIEW_EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+        const aeViewsPending = Object.create(null);
+        const aeViewsVisible = new Set();
+        let aeViewsFlushTimer = null;
+        let aeViewsObserver = null;
+        let aeViewsFlushing = false;
+
+        function aeGetViewCount(id) {
+            const o = aeServiceObjects(id)[0];
+            return Math.max(0, Number(o && o.viewCount) || 0);
+        }
+        function aeSetViewCount(id, n) {
+            n = Math.max(0, Math.floor(Number(n) || 0));
+            aeServiceObjects(id).forEach(o => { o.viewCount = n; });
+        }
+        function aeViewsBadgeHTML(item) {
+            const id = String(item.id);
+            const n = aeGetViewCount(id);
+            return `<span class="ae-views-badge" data-views-sid="${id}" title="${aeT('ভিউ', 'Views')}" aria-label="${aeT('ভিউ', 'Views')} ${aeFmtCount(n)}">${AE_VIEW_EYE}<span class="ae-views-count">${aeFmtCount(n)}</span></span>`;
+        }
+        function aeRefreshViewsUI(id) {
+            const n = aeGetViewCount(id);
+            document.querySelectorAll(`[data-views-sid="${id}"] .ae-views-count`).forEach(el => {
+                el.textContent = aeFmtCount(n);
+            });
+        }
+        function aeQueueView(serviceId, amount) {
+            if (!serviceId || !firebaseReady) return;
+            const id = String(serviceId);
+            const a = Math.max(1, Math.floor(Number(amount) || 1));
+            aeViewsPending[id] = (aeViewsPending[id] || 0) + a;
+            aeSetViewCount(id, aeGetViewCount(id) + a);
+            aeRefreshViewsUI(id);
+            if (!aeViewsFlushTimer) {
+                aeViewsFlushTimer = setTimeout(() => { aeViewsFlushTimer = null; aeFlushViews(); }, 2500);
+            }
+        }
+        async function aeFlushViews() {
+            if (aeViewsFlushing || !firebaseReady || typeof updateDoc !== 'function' || typeof increment !== 'function') return;
+            const ids = Object.keys(aeViewsPending).filter(k => aeViewsPending[k] > 0);
+            if (!ids.length) return;
+            aeViewsFlushing = true;
+            try {
+                for (const id of ids) {
+                    let left = aeViewsPending[id] || 0;
+                    while (left > 0) {
+                        const chunk = Math.min(20, left);
+                        try {
+                            await updateDoc(doc(db, 'services', id), { viewCount: increment(chunk) });
+                            left -= chunk;
+                            aeViewsPending[id] = left;
+                            if (left <= 0) delete aeViewsPending[id];
+                        } catch (err) {
+                            console.warn('View flush failed for', id, err && err.code);
+                            break;
+                        }
+                    }
+                }
+            } finally {
+                aeViewsFlushing = false;
+                const still = Object.keys(aeViewsPending).some(k => aeViewsPending[k] > 0);
+                if (still && !aeViewsFlushTimer) {
+                    aeViewsFlushTimer = setTimeout(() => { aeViewsFlushTimer = null; aeFlushViews(); }, 5000);
+                }
+            }
+        }
+        function aeObserveServiceCards() {
+            if (typeof IntersectionObserver === 'undefined') return;
+            if (!aeViewsObserver) {
+                aeViewsObserver = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        const card = entry.target;
+                        const id = card.getAttribute('data-service-id');
+                        if (!id) return;
+                        if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
+                            if (aeViewsVisible.has(id)) return;
+                            aeViewsVisible.add(id);
+                            aeQueueView(id, 1);
+                        } else {
+                            aeViewsVisible.delete(id);
+                        }
+                    });
+                }, { threshold: [0, 0.5, 1] });
+            }
+            document.querySelectorAll('.service-card[data-service-id]').forEach(card => {
+                try { aeViewsObserver.observe(card); } catch (e) {}
+            });
+        }
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden') aeFlushViews();
+        });
+        window.addEventListener('pagehide', () => { aeFlushViews(); });
+        window.addEventListener('beforeunload', () => { aeFlushViews(); });
+
         function aeServiceObjects(id) {
             const out = [];
             const push = (o) => { if (o && !out.includes(o)) out.push(o); };
@@ -5257,7 +5382,7 @@
         }
         function aeReactionGroupHTML(item) {
             const id = String(item.id);
-            return `<div class="ae-react-group">${aeReactBtnHTML(id, 'like', false)}${aeReactBtnHTML(id, 'unlike', false)}</div>`;
+            return `<div class="ae-react-group">${aeReactBtnHTML(id, 'like', false)}${aeReactBtnHTML(id, 'unlike', false)}${aeViewsBadgeHTML(item)}</div>`;
         }
 
         function aeRefreshReactionUI(id) {

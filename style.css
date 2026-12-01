@@ -1286,7 +1286,7 @@
         body.light-mode #adminStatusLabel.ae-msgr-online-label {
             color: #15803d !important;
         }
-        /* Official Meta / Facebook verified badge (scalloped shape from SVG symbol) */
+        /* Amar Elaka verified badge (Facebook/Instagram-style look; not an official Meta badge) */
         .ae-verified-badge {
             display: inline-flex;
             align-items: center;
@@ -1315,7 +1315,10 @@
             box-shadow: none;
         }
         body.light-mode .ae-verified-badge svg {
-            filter: drop-shadow(0 0.5px 1px rgba(7, 82, 200, 0.28));
+            filter: drop-shadow(0 0.5px 1px rgba(0, 120, 220, 0.30));
+        }
+        body:not(.light-mode) .ae-verified-badge svg {
+            filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.25));
         }
         /* Mesesu: ইনবক্স রো-র আনরিড ব্যাজ */
         .mesesu-unread-badge {
@@ -4981,3 +4984,36 @@ body.light-mode .ae-views-badge {
   border-top-left-radius: inherit;
   border-top-right-radius: inherit;
 }
+
+
+/* ===== Light mode fixes (notice badges, contact close button, blood modal info box) ===== */
+body.light-mode .notice-card span.text-rose-300,
+body.light-mode #noticeModalContent span.text-rose-300 {
+  color: #9f1239 !important; background-color: #ffe4e6 !important; border-color: #fb7185 !important; font-weight: 700 !important;
+}
+body.light-mode .notice-card span.text-amber-300,
+body.light-mode #noticeModalContent span.text-amber-300 {
+  color: #92400e !important; background-color: #fef3c7 !important; border-color: #f59e0b !important; font-weight: 700 !important;
+}
+body.light-mode .notice-card span.text-violet-300,
+body.light-mode #noticeModalContent span.text-violet-300 {
+  color: #5b21b6 !important; background-color: #ede9fe !important; border-color: #a78bfa !important; font-weight: 700 !important;
+}
+body.light-mode .notice-card span.text-rose-300 svg,
+body.light-mode #noticeModalContent span.text-rose-300 svg { color: #9f1239 !important; stroke: #9f1239 !important; }
+body.light-mode .notice-card span.text-amber-300 svg,
+body.light-mode #noticeModalContent span.text-amber-300 svg { color: #92400e !important; stroke: #92400e !important; }
+body.light-mode .notice-card span.text-violet-300 svg,
+body.light-mode #noticeModalContent span.text-violet-300 svg { color: #5b21b6 !important; stroke: #5b21b6 !important; }
+
+body.light-mode #contactModal button[onclick="closeContactModal()"] {
+  background: #ede9fe !important; color: #5b21b6 !important; border: 1px solid #c4b5fd !important;
+}
+body.light-mode #contactModal button[onclick="closeContactModal()"]:hover { background: #ddd6fe !important; }
+body.light-mode #contactModal button[onclick="closeContactModal()"] svg { color: #5b21b6 !important; stroke: #5b21b6 !important; }
+
+body.light-mode #userBloodRequestModal #userBloodForm > div.bg-rose-950\/40 {
+  background: #fff1f2 !important; border-color: #fda4af !important; color: #9f1239 !important;
+}
+body.light-mode #userBloodRequestModal #userBloodForm > div.bg-rose-950\/40 span { color: #9f1239 !important; font-weight: 600; }
+body.light-mode #userBloodRequestModal #userBloodForm > div.bg-rose-950\/40 svg { color: #e11d48 !important; stroke: #e11d48 !important; }

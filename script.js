@@ -2160,6 +2160,7 @@
                 else if (action === 'terms') openTermsModal();
                 else if (action === 'settings') switchTab('settings');
                 else if (action === 'contact') openContactModal();
+                else if (action === 'chat') window.openAdminChatDirect();
                 else if (action === 'result') openResultModal();
                 else switchTab(action);
             }, 200);
@@ -3012,10 +3013,44 @@
         }
 
 
+        // ===== Custom Subscription Cancel Confirmation (logout-style white popup; follows app language) =====
+        window.aeConfirmSubCancel = () => new Promise((resolve) => {
+            const ov = document.getElementById('subCancelConfirmOverlay');
+            const yes = document.getElementById('subCancelConfirmYes');
+            const no = document.getElementById('subCancelConfirmNo');
+            if (!ov || !yes || !no) { resolve(confirm('আপনি কি সাবস্ক্রিপশন বাতিলের অনুরোধ পাঠাতে চান?')); return; }
+            // ভাষা অনুযায়ী লেখা (শেষে অদৃশ্য \u200B: অ্যাপের অটো-অনুবাদ যেন দ্বিতীয়বার বদলে না দেয়)
+            const enLang = (typeof currentLang !== 'undefined' && currentLang === 'en');
+            const ttl = document.getElementById('subCancelConfirmTitle');
+            if (ttl) ttl.textContent = (enLang ? 'Do you want to submit a subscription cancellation request?' : 'আপনি কি সাবস্ক্রিপশন বাতিলের অনুরোধ পাঠাতে চান?') + '\u200B';
+            no.textContent = (enLang ? 'CANCEL' : 'বাতিল') + '\u200B';
+            yes.textContent = (enLang ? 'YES, SEND' : 'হ্যাঁ, পাঠান') + '\u200B';
+            let done = false;
+            const finish = (val) => {
+                if (done) return; done = true;
+                yes.removeEventListener('click', onYes); no.removeEventListener('click', onNo);
+                ov.removeEventListener('click', onOverlay); document.removeEventListener('keydown', onKey);
+                ov.classList.remove('is-visible');
+                ov.setAttribute('aria-hidden', 'true');
+                setTimeout(() => { if (!ov.classList.contains('is-visible')) ov.classList.remove('is-open'); }, 180);
+                resolve(val);
+            };
+            const onYes = () => finish(true);
+            const onNo = () => finish(false);
+            const onOverlay = (e) => { if (e.target === ov) finish(false); };
+            const onKey = (e) => { if (e.key === 'Escape') finish(false); };
+            yes.addEventListener('click', onYes); no.addEventListener('click', onNo);
+            ov.addEventListener('click', onOverlay); document.addEventListener('keydown', onKey);
+            ov.classList.add('is-open');
+            ov.setAttribute('aria-hidden', 'false');
+            requestAnimationFrame(() => ov.classList.add('is-visible'));
+            try { no.focus(); } catch (e) {}
+        });
+
         window.requestSubscriptionCancel = async () => {
             if (!currentUser || !firebaseReady) return showToast('প্রথমে লগইন করুন', 'circle-x', 'text-rose-400');
             if (!isUserPremium) return showToast('কোনো একটিভ সাবস্ক্রিপশন নেই', 'info', 'text-slate-400');
-            if (!confirm('আপনি কি সাবস্ক্রিপশন বাতিলের অনুরোধ পাঠাতে চান?')) return;
+            if (!(await window.aeConfirmSubCancel())) return;
             try {
                 await addDoc(collection(db, 'subscriptionCancelRequests'), {
                     userId: currentUser.uid,
@@ -3397,6 +3432,14 @@
         window.logoutUser = () => {
             const ov = document.getElementById('logoutConfirmOverlay');
             if (!ov) { window.performLogout(); return; }
+            // ভাষা অনুযায়ী লেখা: বাংলায় বাংলা, ইংরেজিতে ইংরেজি
+            const lgEn = (typeof currentLang !== 'undefined' && currentLang === 'en');
+            const lgT = document.getElementById('logoutConfirmTitle');
+            const lgC = document.getElementById('logoutConfirmCancel');
+            const lgO = document.getElementById('logoutConfirmOk');
+            if (lgT) lgT.textContent = (lgEn ? 'Log out of your account?' : 'আপনি কি আপনার অ্যাকাউন্ট থেকে লগ আউট করতে চান?') + '\u200B';
+            if (lgC) lgC.textContent = (lgEn ? 'CANCEL' : 'বাতিল') + '\u200B';
+            if (lgO) lgO.textContent = (lgEn ? 'LOG OUT' : 'লগ আউট') + '\u200B';
             ov.classList.add('is-open');
             ov.setAttribute('aria-hidden', 'false');
             requestAnimationFrame(() => ov.classList.add('is-visible'));
@@ -3521,7 +3564,16 @@
             updateCurrentPlanDisplay();
             refreshIcons();
         }
-        window.openSupportFromProfile = () => { if (isForcedProfileMode) return; closeEditProfileModal(); switchTab('chat'); setTimeout(() => focusChatInput(), 400); };
+        // সরাসরি অ্যাডমিন সাপোর্ট চ্যাট খোলে (মেসেজ লিস্ট এড়িয়ে)
+        window.openAdminChatDirect = () => {
+            if (isForcedProfileMode) return;
+            window.switchTab('chat');
+            if (currentTab === 'chat' && typeof window.mesesuOpenAdmin === 'function') {
+                window.mesesuOpenAdmin();
+                setTimeout(() => focusChatInput(), 400);
+            }
+        };
+        window.openSupportFromProfile = () => { if (isForcedProfileMode) return; closeEditProfileModal(); window.openAdminChatDirect(); };
         
 
         // ========== PROFILE EDIT LOCK (3 days, account based) ==========

@@ -105,7 +105,7 @@
 <symbol id="i-flag-bd" viewBox="0 0 24 16"><rect width="24" height="16" fill="#006a4e"/><circle cx="10.5" cy="8" r="4.2" fill="#f42a41"/></symbol>
 <symbol id="i-flag-uk" viewBox="0 0 24 16"><rect width="24" height="16" fill="#012169"/><path d="M0 0l24 16M24 0L0 16" stroke="#fff" stroke-width="3"/><path d="M0 0l24 16M24 0L0 16" stroke="#c8102e" stroke-width="1.2"/><path d="M12 0v16M0 8h24" stroke="#fff" stroke-width="5"/><path d="M12 0v16M0 8h24" stroke="#c8102e" stroke-width="3"/></symbol>
 <linearGradient id="aeVerifiedBlueGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#39A7FF"/><stop offset="55%" stop-color="#0879E8"/><stop offset="100%" stop-color="#0752C8"/></linearGradient>
-<symbol id="i-verified-badge" viewBox="0 0 120 120"><path d="M60 4 L74 10 L89 9 L96 23 L109 32 L107 48 L116 60 L107 74 L109 89 L96 97 L89 111 L74 110 L60 117 L46 110 L31 111 L24 97 L11 89 L13 74 L4 60 L13 46 L11 31 L24 23 L31 9 L46 10 Z" fill="url(#aeVerifiedBlueGrad)"/><path d="M39 61 L53 75 L83 44" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-verified-badge" viewBox="0 0 120 120"><rect x="24" y="24" width="72" height="72" rx="20" fill="#0095F6"/><rect x="24" y="24" width="72" height="72" rx="20" fill="#0095F6" transform="rotate(45 60 60)"/><path d="M40 61 L54 75 L82 45" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </defs></svg>
     <script>
     /* Default theme = light. Applies the cached theme before first paint to avoid a dark flash. */
@@ -2691,6 +2691,17 @@
             <div class="ae-logout-actions">
                 <button type="button" id="logoutConfirmCancel" class="ae-logout-btn ae-logout-cancel">CANCEL</button>
                 <button type="button" id="logoutConfirmOk" class="ae-logout-btn ae-logout-ok">LOG OUT</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Subscription Cancel Confirmation Modal -->
+    <div id="subCancelConfirmOverlay" class="ae-logout-overlay" role="dialog" aria-modal="true" aria-labelledby="subCancelConfirmTitle" aria-hidden="true">
+        <div class="ae-logout-box">
+            <h2 id="subCancelConfirmTitle" class="ae-logout-title">আপনি কি সাবস্ক্রিপশন বাতিলের অনুরোধ পাঠাতে চান?&#8203;</h2>
+            <div class="ae-logout-actions">
+                <button type="button" id="subCancelConfirmNo" class="ae-logout-btn ae-logout-cancel">বাতিল&#8203;</button>
+                <button type="button" id="subCancelConfirmYes" class="ae-logout-btn ae-logout-ok">হ্যাঁ, পাঠান&#8203;</button>
             </div>
         </div>
     </div>

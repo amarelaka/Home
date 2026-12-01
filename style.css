@@ -5017,3 +5017,17 @@ body.light-mode #userBloodRequestModal #userBloodForm > div.bg-rose-950\/40 {
 }
 body.light-mode #userBloodRequestModal #userBloodForm > div.bg-rose-950\/40 span { color: #9f1239 !important; font-weight: 600; }
 body.light-mode #userBloodRequestModal #userBloodForm > div.bg-rose-950\/40 svg { color: #e11d48 !important; stroke: #e11d48 !important; }
+
+
+/* ===== Blood section video (inline play) ===== */
+.ae-bvid{position:relative;width:100%;max-width:640px;margin:0 auto;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#120b22;box-shadow:0 0 0 1px rgba(139,92,246,.35),0 8px 24px rgba(0,0,0,.3);-webkit-tap-highlight-color:transparent;isolation:isolate}
+.ae-bvid #bloodVideoPlayer,.ae-bvid iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0;display:block}
+.ae-bvid .ae-bvid-cover{position:absolute;inset:0;z-index:2;cursor:pointer}
+.ae-bvid .ae-bvid-cover>img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.ae-bvid .ae-bvid-shade{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.5),rgba(0,0,0,.1));pointer-events:none}
+.ae-bvid .ae-bvid-play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.ae-bvid .ae-bvid-play>span{width:64px;height:64px;border-radius:9999px;background:rgba(139,92,246,.95);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 24px rgba(0,0,0,.5);transition:transform .15s}
+.ae-bvid .ae-bvid-cover:hover .ae-bvid-play>span,.ae-bvid .ae-bvid-cover:focus-visible .ae-bvid-play>span{transform:scale(1.08)}
+.ae-bvid .ae-bvid-play svg{margin-left:3px}
+.ae-bvid.is-playing .ae-bvid-cover{display:none}
+body.light-mode .ae-bvid{background:#e9e3fb;box-shadow:0 0 0 1px rgba(124,58,237,.3),0 8px 22px rgba(76,29,149,.18)}

@@ -654,7 +654,17 @@
                                 <p class="text-[11px] text-slate-400">আপনার এলাকায় রক্তদাতাদের তালিকা</p>
                             </div>
                         </div>
-                        <div id="bloodGroupDD" class="ae-dd shrink-0">
+                    </div>
+                    <!-- Blood section video (inline play, no redirect to YouTube) -->
+                    <div id="bloodVideoBox" class="ae-bvid" data-yt-id="9a8DO2doHLQ">
+                        <div id="bloodVideoPlayer"></div>
+                        <div id="bloodVideoCover" class="ae-bvid-cover" role="button" tabindex="0" aria-label="ভিডিও চালান" onclick="aeBloodVideoPlay()" onpointerdown="aeBloodYTLoad()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();aeBloodVideoPlay()}">
+                            <img id="bloodVideoThumb" src="https://img.youtube.com/vi/9a8DO2doHLQ/maxresdefault.jpg" alt="রক্তদান ভিডিও" loading="lazy" decoding="async" onerror="aeYtThumbFallback(this,'9a8DO2doHLQ')" onload="if(this.naturalWidth&&this.naturalWidth<=120)aeYtThumbFallback(this,'9a8DO2doHLQ')">
+                            <div class="ae-bvid-shade"></div>
+                            <div class="ae-bvid-play"><span><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></div>
+                        </div>
+                    </div>
+                    <div id="bloodGroupDD" class="ae-dd">
                             <select id="bloodGroupFilter" onchange="filterBloodDonors()" class="ae-dd-native bg-[#181127] border border-violet-900/50 text-white rounded-xl px-4 py-2.5 text-xs font-bold outline-none focus:border-violet-500 shrink-0" tabindex="-1" aria-hidden="true">
                                 <option value="all">সকল গ্রুপ</option>
                                 <option value="A+">A+</option><option value="A-">A-</option>
@@ -668,7 +678,6 @@
                                 <i data-lucide="chevron-down" class="w-4 h-4 ae-dd-chev"></i>
                             </button>
                         </div>
-                    </div>
                 </div>
                 <!-- Grid outside info-card (same pattern as emergencyList) — prevents items disappearing on scroll -->
                 <div id="bloodDonorsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>

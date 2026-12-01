@@ -3795,6 +3795,7 @@
             currentTab = tabName;
             // জরুরি সেকশন ছেড়ে অন্য পেজে গেলে লাল কল বাটন আগের রঙে ফিরবে
             if (typeof aeEmgClearRed === 'function') { try { if (tabName !== 'emergency') aeEmgClearRed('emergency'); if (tabName !== 'blood') aeEmgClearRed('blood'); } catch (e) {} }
+            if (tabName !== 'blood' && typeof aeBloodVideoReset === 'function') { try { aeBloodVideoReset(); } catch (e) {} }
             if (tabName !== 'map') { try { sessionStorage.setItem('amar-elaka-tab', tabName); } catch (e) {} }
             if (tabName !== 'chat' && typeof mesesuStopPeerWatchers === 'function') { try { mesesuStopPeerWatchers(); } catch (e) {} }
             // রক্তদাতা সেকশন ছেড়ে গেলে জেলা-ফিল্টার টগল অটো অফ
@@ -4905,6 +4906,76 @@
             img.dataset.fb = '1';
             img.src = 'https://img.youtube.com/vi/' + id + '/hqdefault.jpg';
         };
+        // রক্তদাতা কার্ডের ভিডিও: প্লেয়ার আগে থেকে তৈরি থাকে, এক ক্লিকেই একই জায়গায় চালু হয় (YouTube অ্যাপে যায় না)
+        let aeBloodYT = null, aeBloodYTReady = false, aeBloodYTLoading = false, aeBloodWantPlay = false, aeBloodFallbackT = null;
+        function aeBloodDoPlay() {
+            if (!aeBloodYT || !aeBloodYTReady) return;
+            try { aeBloodYT.playVideo(); } catch (e) {}
+            // ফোন ব্রাউজার শব্দসহ অটোপ্লে আটকালে মিউট করে চালু করা হবে (ইউজার প্লেয়ার থেকে আনমিউট করতে পারবে)
+            clearTimeout(aeBloodFallbackT);
+            aeBloodFallbackT = setTimeout(() => {
+                try {
+                    const st = aeBloodYT.getPlayerState();
+                    if (st !== 1 && st !== 3 && aeBloodWantPlay) { aeBloodYT.mute(); aeBloodYT.playVideo(); }
+                } catch (e) {}
+            }, 1200);
+        }
+        window.aeBloodYTLoad = () => {
+            if (aeBloodYT || aeBloodYTLoading) return;
+            const box = document.getElementById('bloodVideoBox');
+            if (!box) return;
+            const id = (box.dataset.ytId || '').replace(/[^A-Za-z0-9_-]/g, '');
+            if (!id) return;
+            aeBloodYTLoading = true;
+            const make = () => {
+                try {
+                    aeBloodYT = new YT.Player('bloodVideoPlayer', {
+                        width: '100%', height: '100%', videoId: id,
+                        playerVars: { playsinline: 1, rel: 0, modestbranding: 1 },
+                        events: {
+                            onReady: () => { aeBloodYTReady = true; if (aeBloodWantPlay) aeBloodDoPlay(); },
+                            onStateChange: (ev) => { if (ev && ev.data === 1) clearTimeout(aeBloodFallbackT); }
+                        }
+                    });
+                } catch (e) { aeBloodYTLoading = false; }
+            };
+            if (window.YT && window.YT.Player) { make(); return; }
+            const prev = window.onYouTubeIframeAPIReady;
+            window.onYouTubeIframeAPIReady = () => { if (typeof prev === 'function') { try { prev(); } catch (e) {} } make(); };
+            if (!document.getElementById('aeYtApiScript')) {
+                const sc = document.createElement('script');
+                sc.id = 'aeYtApiScript';
+                sc.src = 'https://www.youtube.com/iframe_api';
+                sc.async = true;
+                document.head.appendChild(sc);
+            }
+        };
+        window.aeBloodVideoPlay = () => {
+            const box = document.getElementById('bloodVideoBox');
+            if (!box) return;
+            aeBloodWantPlay = true;
+            box.classList.add('is-playing');
+            if (!aeBloodYT) aeBloodYTLoad();
+            aeBloodDoPlay();
+        };
+        // অন্য ট্যাবে গেলে ভিডিও থামিয়ে আবার থাম্বনেইল দেখানো হয়
+        window.aeBloodVideoReset = () => {
+            const box = document.getElementById('bloodVideoBox');
+            if (!box) return;
+            aeBloodWantPlay = false;
+            clearTimeout(aeBloodFallbackT);
+            try { if (aeBloodYT && aeBloodYTReady) aeBloodYT.pauseVideo(); } catch (e) {}
+            box.classList.remove('is-playing');
+        };
+        // রক্ত সেকশন দেখা গেলেই প্লেয়ার আগে থেকে তৈরি হয়, যাতে ক্লিকে সাথে সাথে চলে
+        (function () {
+            const box = document.getElementById('bloodVideoBox');
+            if (!box) return;
+            if ('IntersectionObserver' in window) {
+                const io = new IntersectionObserver((en) => { if (en.some(x => x.isIntersecting)) { aeBloodYTLoad(); io.disconnect(); } }, { rootMargin: '200px' });
+                io.observe(box);
+            }
+        })();
         // 16:9 thumbnail with a play overlay; click opens the global video modal
         function aeVideoThumbHTML(url, title, extra = '') {
             const v = aeParseVideo(url);

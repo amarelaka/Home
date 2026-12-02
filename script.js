@@ -8862,7 +8862,7 @@
         const AE_APK_PATH = '/downloads/amar-elaka.apk';   // একই ডোমেইনে APK
         const AE_APK_NAME = 'Amar-Elaka.apk';
         const AE_APK_FALLBACK_BYTES = 50 * 1024 * 1024;     // Content-Length না পেলে
-        const AE_APP_VERSION = '2.1.2';
+        const AE_APP_VERSION = '2.1.3';
         const AE_APK_SIZE_LABEL = '~50 MB';                 // ডাউনলোড পেজে সবসময় এই আনুমানিক সাইজ দেখাবে
         let aeApkBusy = false, aeApkTotal = 0, aeApkSizeKnown = false;
         const aeL = (bn, en) => (typeof currentLang !== 'undefined' && currentLang === 'en') ? en : bn;

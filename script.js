@@ -10875,6 +10875,16 @@ function newsTimeAgo(ms) {
 }
 function newsSafeUrl(u) { return /^https?:\/\//i.test(u || '') ? u : ''; }
 
+// একটি অ্যারের কপি এলোমেলো (random) ক্রমে সাজিয়ে ফেরত দেয় (মূল অ্যারে অপরিবর্তিত থাকে) — Fisher-Yates শাফল
+function shuffleArray(arr) {
+    const a = Array.isArray(arr) ? arr.slice() : [];
+    for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+}
+
 // ছবি না থাকা বা ছবি লোড ব্যর্থ হওয়া খবরের জন্য একই রকম ডিজাইনের প্লেসহোল্ডার থাম্বনেইল
 function newsPlaceholderThumbHtml() {
     return `<div class="news-thumb-ph"><i data-lucide="newspaper"></i></div>`;
@@ -10958,10 +10968,10 @@ async function newsLoad(force) {
     if (cached && !force && Date.now() - cached.at < 10 * 60 * 1000) return true;
     if (!cached) box.innerHTML = `<div class="info-card p-6 text-center text-xs text-slate-400">${esc(t('news.loading'))}</div>`;
     try {
-        // limit=30: আরও বেশি খবর চাওয়ার চেষ্টা — ব্যাকএন্ড এই প্যারামিটার সাপোর্ট না করলে এর কোনো প্রভাব পড়বে না।
+        // limit=100: আরও বেশি খবর চাওয়ার চেষ্টা — ব্যাকএন্ড এই প্যারামিটার সাপোর্ট না করলে এর কোনো প্রভাব পড়বে না।
         // বাস্টার (_=timestamp): জোর করে রিফ্রেশের সময় পুরোনো/ক্যাশড রেসপন্স এড়ানোর জন্য।
         const bust = force ? `&_=${Date.now()}` : '';
-        const res = await fetch(`${NEWS_API}?cat=${cat}&limit=30${bust}`);
+        const res = await fetch(`${NEWS_API}?cat=${cat}&limit=100${bust}`);
         const data = await res.json();
         const fresh = { items: Array.isArray(data.items) ? data.items : [], at: Date.now() };
         newsCache[cat] = fresh;
@@ -10986,6 +10996,10 @@ window.newsSetCat = (cat) => {
 function newsOnOpen() { newsLoad(false); }
 
 // রিফ্রেশ বাটনে ক্লিক করলে: আইকন ঘোরা অ্যানিমেশন + জোর করে নতুন ডেটা আনা + সফল/ব্যর্থ টোস্ট বার্তা
+// ব্যাকএন্ড প্রতি ৩০ মিনিটে একবার নতুন খবর আনে, তাই রিফ্রেশে প্রায়ই আগের মতোই (ক্যাশড) ডেটা ফিরে আসতে পারে।
+// তাই প্রতিবার রিফ্রেশ ক্লিকে ইউজারকে নতুন অনুভূতি দিতে বহিরাগত খবরগুলো এলোমেলো (random) ক্রমে নতুন করে দেখানো হয়।
+// এই এলোমেলো করাটা শুধু পর্দায় দেখানোর ক্রম বদলায় — newsCache ও localStorage-এ রাখা আসল সময়ক্রম অপরিবর্তিত
+// থাকে, তাই পরেরবার স্বাভাবিকভাবে ট্যাব খুললে আগের মতোই সময়-অনুক্রমে (নতুন খবর আগে) দেখাবে।
 window.newsRefreshClick = async () => {
     const btn = document.getElementById('newsRefreshBtn');
     const icon = document.getElementById('newsRefreshIcon');
@@ -10993,7 +11007,16 @@ window.newsRefreshClick = async () => {
     btn.disabled = true;
     if (icon) icon.classList.add('news-refresh-spin');
     let ok = false;
-    try { ok = await newsLoad(true); }
+    try {
+        ok = await newsLoad(true);
+        if (ok) {
+            const cached = newsCache[newsCat];
+            if (cached && Array.isArray(cached.items) && cached.items.length) {
+                newsRender(shuffleArray(cached.items));
+                newsShowUpdated(cached.at);
+            }
+        }
+    }
     finally {
         if (icon) icon.classList.remove('news-refresh-spin');
         btn.disabled = false;

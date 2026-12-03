@@ -10874,16 +10874,9 @@ function newsTimeAgo(ms) {
     return en ? `${d} day ago` : `${bn(d)} দিন আগে`;
 }
 function newsSafeUrl(u) { return /^https?:\/\//i.test(u || '') ? u : ''; }
-
-// একটি অ্যারের কপি এলোমেলো (random) ক্রমে সাজিয়ে ফেরত দেয় (মূল অ্যারে অপরিবর্তিত থাকে) — Fisher-Yates শাফল
-function shuffleArray(arr) {
-    const a = Array.isArray(arr) ? arr.slice() : [];
-    for (let i = a.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [a[i], a[j]] = [a[j], a[i]];
-    }
-    return a;
-}
+// (নোট: এলোমেলো করার জন্য নতুন কোনো shuffleArray ফাংশন বানানো হয়নি — উপরে ৪২৮৬ নং লাইনে
+// SERVICE LOADER HELPERS-এ আগে থেকেই থাকা shuffleArray(arr) ফাংশনটাই এখানে পুনরায় ব্যবহার করা হচ্ছে,
+// যাতে একই নামে দুইবার ফাংশন ডিক্লেয়ার হয়ে module script ক্র্যাশ না করে।)
 
 // ছবি না থাকা বা ছবি লোড ব্যর্থ হওয়া খবরের জন্য একই রকম ডিজাইনের প্লেসহোল্ডার থাম্বনেইল
 function newsPlaceholderThumbHtml() {

@@ -13303,12 +13303,13 @@ function confirmDelete() {
 }
 const repeat = s => `<h4>${L(...SEC[s])}</h4>${d[s].map((row, i) => `<div class="aecv-card"><button class="aecv-x" data-act="rm" data-s="${s}" data-i="${i}" aria-label="${L('বাদ দিন','Remove')}">${ICO.close}</button>${F[s].map(f => field(f, row[f[0]], s, i)).join('')}</div>`).join('')}<button class="aecv-add" data-act="add" data-s="${s}">${ICO.plus} ${L('আরও যোগ করুন','Add more')}</button>`;
 
+let fromList = false; // প্রিভিউ কি CV তালিকা থেকে খোলা হয়েছে
 function render() {
   const nav = $('aeCvNavLabel'); if (nav) nav.textContent = L('সিভি মেকার','CV Maker');
   const box = $('aeCvRoot'); if (!box) return;
   if (mode === 'list') {
     box.innerHTML = `<div class="aecv-head"><h3>${L('আমার সিভি','My CVs')}</h3><button class="aecv-btn" data-act="new">${ICO.plus} ${L('নতুন সিভি','New CV')}</button></div>` +
-      (list.length ? list.map((c, i) => `<div class="aecv-item"><img src="${esc(c.data.photo)}" alt=""><div><b>${esc(c.data.name)}</b><small>${esc(c.data.title || '')}</small></div><button data-act="edit" data-i="${i}" aria-label="Edit">${ICO.edit}</button><button data-act="del" data-i="${i}" aria-label="Delete">${ICO.trash}</button></div>`).join('') : `<p class="aecv-empty">${L('এখনো কোনো সিভি নেই','No CV yet')}</p>`);
+      (list.length ? list.map((c, i) => `<div class="aecv-item" data-act="view" data-i="${i}" role="button" tabindex="0" style="cursor:pointer"><img src="${esc(c.data.photo)}" alt=""><div><b>${esc(c.data.name)}</b><small>${esc(c.data.title || '')}</small></div><button data-act="edit" data-i="${i}" aria-label="Edit">${ICO.edit}</button><button data-act="del" data-i="${i}" aria-label="Delete">${ICO.trash}</button></div>`).join('') : `<p class="aecv-empty">${L('এখনো কোনো সিভি নেই','No CV yet')}</p>`);
     return;
   }
   if (mode === 'pick') {
@@ -13318,7 +13319,7 @@ function render() {
     return;
   }
   if (mode === 'preview') {
-    box.innerHTML = `<div class="aecv-head"><button class="aecv-add" data-act="form">← ${L('ব্যাক','Back')}</button><h3>${L('প্রিভিউ','Preview')}</h3></div><div id="aeCvLive" class="aecv-empty">${L('প্রিভিউ তৈরি হচ্ছে...','Preparing preview...')}</div>`;
+    box.innerHTML = `<div class="aecv-head"><button class="aecv-add" data-act="${fromList ? 'list' : 'form'}">← ${L('ব্যাক','Back')}</button><h3>${L('প্রিভিউ','Preview')}</h3>${fromList ? `<button class="aecv-add" data-act="form" aria-label="${L('এডিট','Edit')}">${ICO.edit}</button>` : ''}</div><div id="aeCvLive" class="aecv-empty">${L('প্রিভিউ তৈরি হচ্ছে...','Preparing preview...')}</div>`;
     showPreview().catch(e => { console.warn(e); toast(L('প্রিভিউ দেখানো যায়নি','Could not show preview'), true); });
     return;
   }
@@ -13915,14 +13916,14 @@ $('aeCvRoot')?.addEventListener('click', async e => {
   else if (act === 'pick') { d.tpl = +btn.dataset.t; mode = 'form'; }
   else if (act === 'color') d.color = btn.dataset.c;
   else if (act === 'back') { if (d.photo || d.name) mode = 'form'; else { mode = 'list'; return load(); } }
-  else if (act === 'edit') { const { updatedAt, ...data } = list[i].data; d = { ...blank(), ...JSON.parse(JSON.stringify(data)) }; id = list[i].id; step = 0; mode = 'form'; }
+  else if (act === 'edit' || act === 'view') { const { updatedAt, ...data } = list[i].data; d = { ...blank(), ...JSON.parse(JSON.stringify(data)) }; id = list[i].id; step = 0; fromList = act === 'view'; mode = fromList ? 'preview' : 'form'; }
   else if (act === 'del') {
     const item = list[i];
     if (!item || !await confirmDelete()) return;
     try { await deleteDoc(doc(col(), item.id)); list = list.filter(c => c.id !== item.id); } catch (err) { toast(L('মোছা যায়নি','Delete failed'), true); }
   }
   else if (act === 'list') { mode = 'list'; return load(); }
-  else if (act === 'preview') mode = 'preview';
+  else if (act === 'preview') { fromList = false; mode = 'preview'; }
   else if (act === 'form') mode = 'form';
   else if (act === 'add') { if (d[s].length >= 8) return; d[s].push({}); }
   else if (act === 'rm') d[s].splice(i, 1);
@@ -13934,7 +13935,10 @@ $('aeCvRoot')?.addEventListener('click', async e => {
     step++;
   }
   render();
-  if (['next', 'prev', 'new', 'change', 'pick', 'preview'].includes(act)) window.scrollTo(0, 0);
+  if (['next', 'prev', 'new', 'change', 'pick', 'preview', 'view', 'form'].includes(act)) window.scrollTo(0, 0);
+});
+$('aeCvRoot')?.addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.aecv-item')) { e.preventDefault(); e.target.click(); }
 });
 $('aeCvSkip')?.addEventListener('click', result);
 $('aeCvPlay')?.addEventListener('click', () => { $('aeCvPlay').classList.add('hidden'); $('aeCvVideo').play().catch(result); });

@@ -2723,6 +2723,16 @@
 <div id="aeCvVideoBox" class="hidden"><video id="aeCvVideo" playsinline></video><button type="button" id="aeCvPlay" class="aecv-btn hidden"></button><button type="button" id="aeCvSkip" class="aecv-btn"></button></div>
 <div id="aeCvResult" class="hidden"><div id="aeCvPreview"></div><button type="button" id="aeCvPdf" class="aecv-btn"></button><button type="button" id="aeCvJpg" class="aecv-btn"></button><button type="button" id="aeCvClose" class="aecv-add"></button></div>
 </div>
+<script>
+/* /download শেয়ার লিংক: হোমপেজ না দেখিয়ে সরাসরি ডাউনলোড পেজ */
+(function () {
+    if (new URLSearchParams(location.search).get('page') !== 'download') return;
+    window.__aeDlLink = true;
+    document.getElementById('downloadAppModal').classList.remove('hidden');
+    document.body.classList.add('overflow-hidden');
+    try { history.replaceState(null, '', '/download'); } catch (e) {}
+})();
+</script>
 <script type="module" src="script.js"></script>
 
 

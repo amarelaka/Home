@@ -543,6 +543,9 @@
             if (!startedAt) { startedAt = Date.now(); sessionStorage.setItem('ae_guest_started_at', String(startedAt)); }
             const remainingMs = Math.max(0, GUEST_PREVIEW_LIMIT_MS - (Date.now() - startedAt));
             guestRedirectTimer = setTimeout(() => {
+                // ডাউনলোড পেজ খোলা থাকলে লগইন স্ক্রিন আসবে না
+                const dl = document.getElementById('downloadAppModal');
+                if (dl && !dl.classList.contains('hidden')) return;
                 if (!currentUser) {
                     sessionStorage.setItem('ae_guest_preview_expired', '1');
                     showAuthScreen(); switchAuthTab('login');
@@ -8899,6 +8902,13 @@
             const m = document.getElementById('downloadAppModal'); if (!m) return;
             m.classList.add('hidden');
             document.body.classList.remove('overflow-hidden');
+            if (window.__aeDlLink) {
+                // শেয়ার লিংক থেকে আসা গেস্ট: হোমে ফেরার পর নতুন করে ৩ মিনিট পাবে
+                window.__aeDlLink = false;
+                try { history.replaceState(history.state, '', '/'); } catch (e) {}
+                try { sessionStorage.removeItem('ae_guest_started_at'); sessionStorage.removeItem('ae_guest_preview_expired'); } catch (e) {}
+            }
+            if (!currentUser) startGuestPreviewTimer();
         };
         // পুল-টু-রিফ্রেশ সম্পূর্ণ বন্ধ: ডাউনলোড পেজ খোলা থাকলে উপরে টেনে নামালে রিফ্রেশ হবে না
         (function aeBlockPullRefresh() {
@@ -8916,12 +8926,15 @@
         window.closeOtherDownloadSources = () => {};
         window.handleMainAppDownload = () => { openDownloadAppModal(); };
         window.aeShareApp = async () => {
-            const d = { title: 'Amar Elaka', text: aeL('Amar Elaka অ্যাপ ডাউনলোড করুন', 'Download the Amar Elaka app'), url: location.origin };
-            try {
-                if (navigator.share) await navigator.share(d);
-                else if (navigator.clipboard) { await navigator.clipboard.writeText(d.url); showToast(aeL('লিংক কপি হয়েছে', 'Link copied')); }
-            } catch (e) {}
+            const url = 'https://www.amarelaka.shop/download';
+            const d = { title: 'Amar Elaka অ্যাপ', text: aeL('Amar Elaka অ্যাপ ডাউনলোড করুন', 'Download the Amar Elaka app'), url };
+            if (navigator.share) {
+                try { await navigator.share(d); }
+                catch (e) { if (e?.name !== 'AbortError') await copyShareUrl(url); }
+            } else await copyShareUrl(url);
         };
+        // /download লিংক থেকে এলে ডাউনলোড পেজের আইকন, সাইজ ও ভাষা লোড হবে
+        if (window.__aeDlLink) setTimeout(() => openDownloadAppModal(), 0);
         function aeDock(on, err) {
             const d = document.getElementById('apDock'); if (!d) return;
             d.classList.toggle('show', on); d.classList.toggle('err', !!err);

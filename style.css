@@ -5058,6 +5058,16 @@ body.light-mode #view-cv { --cv-bg:#ffffff; --cv-in:#f8fafc; --cv-tx:#0f172a; --
 .aecv-photo span { font-size:13px; font-weight:700; }
 .aecv-photo img { width:100px; height:100px; border-radius:50%; object-fit:cover; }
 .aecv-empty { text-align:center; opacity:.7; padding:30px; }
+.aecv-ico { width:1.15em; height:1.15em; display:inline-block; vertical-align:-.2em; flex:none; }
+.aecv-item button .aecv-ico { width:20px; height:20px; display:block; }
+.aecv-item button[data-act="edit"] { color:#a78bfa; }
+.aecv-item button[data-act="del"] { color:#f43f5e; }
+.aecv-photo > .aecv-ico { width:36px; height:36px; }
+.aecv-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.aecv-tpl { background:var(--cv-bg); border:1px solid var(--cv-bd); border-radius:14px; padding:8px; color:var(--cv-tx); font-size:13px; }
+.aecv-tpl:active { border-color:#8b5cf6; }
+.aecv-tpl div { aspect-ratio:1240/1754; margin-bottom:6px; border-radius:8px; overflow:hidden; background:#fff; }
+.aecv-tpl canvas { display:block; width:100%; height:auto; }
 #aeCvOverlay { position:fixed; inset:0; z-index:200; background:#0b0714; color:#fff; overflow:auto; }
 #aeCvProg, #aeCvVideoBox { min-height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; padding:20px; }
 #aeCvOverlay .hidden, #aeCvOverlay.hidden { display:none; }

@@ -13245,14 +13245,16 @@ const $ = id => document.getElementById(id);
 const L = (b, e) => currentLang === 'en' ? e : b;
 const toast = (m, bad) => showToast(m, bad ? 'alert-circle' : 'check-circle', bad ? 'text-rose-400' : 'text-violet-400');
 const F = { // [key, bnLabel, enLabel, bnExample, enExample]
-  base: [['name','পূর্ণ নাম','Full name','যেমন: রহিম উদ্দিন','e.g. Rahim Uddin'],['title','পদবি','Job title','যেমন: গ্রাফিক ডিজাইনার','e.g. Graphic Designer'],['phone','ফোন নম্বর','Phone','যেমন: ০১৭১২-৩৪৫৬৭৮','e.g. 01712-345678'],['email','ইমেইল','Email','যেমন: rahim@gmail.com','e.g. rahim@gmail.com'],['web','ওয়েবসাইট','Website','যেমন: www.rahim.com','e.g. www.rahim.com'],['address','ঠিকানা','Address','যেমন: সদর, বরিশাল','e.g. Sadar, Barishal'],['about','আমার সম্পর্কে','About me','যেমন: আমি একজন পরিশ্রমী ও দক্ষ ডিজাইনার...','e.g. I am a hardworking designer...']],
+  base: [['name','পূর্ণ নাম','Full name','যেমন: রহিম উদ্দিন','e.g. Rahim Uddin'],['title','পদবি','Job title','যেমন: গ্রাফিক ডিজাইনার','e.g. Graphic Designer'],['phone','ফোন নম্বর','Phone','যেমন: ০১৭১২-৩৪৫৬৭৮','e.g. 01712-345678'],['email','ইমেইল','Email','যেমন: rahim@gmail.com','e.g. rahim@gmail.com'],['web','ওয়েবসাইট','Website','যেমন: www.rahim.com','e.g. www.rahim.com'],['address','ঠিকানা','Address','যেমন: সদর, বরিশাল','e.g. Sadar, Barishal'],['about','আমার সম্পর্কে','About me','যেমন: আমি একজন পরিশ্রমী ও দক্ষ ডিজাইনার...','e.g. I am a hardworking designer...'],['fb','Facebook','Facebook','আপনার Facebook লিংক বা আইডি (ঐচ্ছিক)','Your Facebook link or ID (optional)'],['ig','Instagram','Instagram','আপনার Instagram লিংক বা আইডি (ঐচ্ছিক)','Your Instagram link or ID (optional)'],['tw','Twitter','Twitter','আপনার Twitter লিংক বা আইডি (ঐচ্ছিক)','Your Twitter link or ID (optional)'],['yt','YouTube','YouTube','আপনার YouTube লিংক বা আইডি (ঐচ্ছিক)','Your YouTube link or ID (optional)'],['li','LinkedIn','LinkedIn','আপনার LinkedIn লিংক বা আইডি (ঐচ্ছিক)','Your LinkedIn link or ID (optional)'],['pin','Pinterest','Pinterest','আপনার Pinterest লিংক বা আইডি (ঐচ্ছিক)','Your Pinterest link or ID (optional)'],['wa','WhatsApp','WhatsApp','যেমন: ০১৭১২-৩৪৫৬৭৮','e.g. 01712-345678']],
   exp: [['role','পদ','Position','যেমন: সিনিয়র ডিজাইনার','e.g. Senior Designer'],['org','প্রতিষ্ঠান','Company','যেমন: এবিসি আইটি, ঢাকা','e.g. ABC IT, Dhaka'],['time','সময়কাল','Period','যেমন: ২০২২ - বর্তমান','e.g. 2022 - Present'],['about','বিবরণ','Details','যেমন: লোগো ও ওয়েব ডিজাইন করেছি','e.g. Designed logos and websites']],
   edu: [['role','ডিগ্রি','Degree','যেমন: বিএসসি ইন সিএসই','e.g. BSc in CSE'],['org','প্রতিষ্ঠান','Institute','যেমন: বরিশাল বিশ্ববিদ্যালয়','e.g. University of Barishal'],['time','সময়কাল','Period','যেমন: ২০১৮ - ২০২২','e.g. 2018 - 2022']],
   skill: [['name','দক্ষতা','Skill','যেমন: ফটোশপ','e.g. Photoshop'],['pct','শতাংশ (০-১০০)','Percent (0-100)','যেমন: ৮৫','e.g. 85']],
+  lang: [['name','ভাষা','Language','যেমন: বাংলা','e.g. Bangla'],['pct','দক্ষতা (০-১০০)','Level (0-100)','যেমন: ৯০','e.g. 90']],
+  award: [['name','পুরস্কারের নাম','Award','যেমন: সেরা কর্মী','e.g. Best Employee'],['time','সাল','Year','যেমন: ২০২৪','e.g. 2024'],['about','বিবরণ','Details','যেমন: ভালো কাজের জন্য','e.g. For great work']],
   ref: [['name','নাম','Name','যেমন: করিম আহমেদ','e.g. Karim Ahmed'],['address','ঠিকানা','Address','যেমন: ঢাকা','e.g. Dhaka'],['phone','ফোন','Phone','যেমন: ০১৮১২-৩৪৫৬৭৮','e.g. 01812-345678'],['email','ইমেইল','Email','যেমন: karim@gmail.com','e.g. karim@gmail.com']]
 };
-const SEC = { exp:['কর্ম অভিজ্ঞতা','Job Experience'], edu:['শিক্ষাগত যোগ্যতা','Education'], skill:['দক্ষতা','Skills'], ref:['রেফারেন্স','References'] };
-const blank = () => ({ name:'',title:'',phone:'',email:'',web:'',address:'',about:'',photo:'',exp:[{}],edu:[{}],skill:[{}],ref:[{}] });
+const SEC = { exp:['কর্ম অভিজ্ঞতা','Job Experience'], edu:['শিক্ষাগত যোগ্যতা','Education'], skill:['দক্ষতা','Skills'], ref:['রেফারেন্স','References'], lang:['ভাষা','Languages'], award:['পুরস্কার','Awards'] };
+const blank = () => ({ tpl:7, name:'',title:'',phone:'',email:'',web:'',address:'',about:'',fb:'',ig:'',tw:'',yt:'',li:'',pin:'',wa:'',color:'green',photo:'',exp:[{}],edu:[{}],skill:[{}],ref:[{}],lang:[{}],award:[{}] });
 let d = blank(), id = null, step = 0, mode = 'list', list = [], pages = [], uploading = false, busy = false;
 
 const col = () => collection(db, 'users', currentUser.uid, 'cvs');
@@ -13260,20 +13262,68 @@ const field = (f, val, sec, i) => {
   const attr = `data-k="${f[0]}"${sec ? ` data-s="${sec}" data-i="${i}"` : ''} placeholder="${esc(L(f[3], f[4]))}"`;
   return `<label class="aecv-f"><span>${L(f[1], f[2])}</span>${f[0] === 'about' ? `<textarea rows="3" maxlength="600" ${attr}>${esc(val || '')}</textarea>` : `<input ${f[0] === 'pct' ? 'inputmode="numeric" maxlength="3"' : 'maxlength="90"'} ${attr} value="${esc(val || '')}">`}</label>`;
 };
-const repeat = s => `<h4>${L(...SEC[s])}</h4>${d[s].map((row, i) => `<div class="aecv-card"><button class="aecv-x" data-act="rm" data-s="${s}" data-i="${i}">✕</button>${F[s].map(f => field(f, row[f[0]], s, i)).join('')}</div>`).join('')}<button class="aecv-add" data-act="add" data-s="${s}">＋ ${L('আরও যোগ করুন','Add more')}</button>`;
+/* ---------- SVG আইকন ---------- */
+const svg = p => `<svg class="aecv-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const ICO = {
+  plus: svg('<path d="M12 5v14M5 12h14"/>'),
+  edit: svg('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>'),
+  trash: svg('<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v5M14 11v5"/>'),
+  camera: svg('<path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4"/>'),
+  palette: svg('<path d="M12 3a9 9 0 0 0 0 18c1.5 0 2-1 1.500-2-.6-1.300.2-2.500 1.700-2.500H18a3 3 0 0 0 3-3c0-6-4-10.500-9-10.500Z"/><circle cx="7.500" cy="11" r="1"/><circle cx="10" cy="7.500" r="1"/><circle cx="14.500" cy="7.500" r="1"/>'),
+  close: svg('<path d="M18 6 6 18M6 6l12 12"/>'),
+  play: svg('<path d="M7 4v16l13-8Z"/>')
+};
+
+/* ---------- মুছে ফেলার নিশ্চিতকরণ (লগআউট বক্সের মতো) ---------- */
+function confirmDelete() {
+  return new Promise(resolve => {
+    const ov = document.createElement('div');
+    ov.className = 'ae-logout-overlay';
+    ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'aeCvDelTitle');
+    // শেষের অদৃশ্য \u200B: অটো-অনুবাদ যেন লেখা আবার না বদলায়
+    ov.innerHTML = `<div class="ae-logout-box"><h2 id="aeCvDelTitle" class="ae-logout-title">${L('এই সিভিটি মুছে ফেলবেন?', 'Delete this CV?')}\u200B</h2><div class="ae-logout-actions"><button type="button" class="ae-logout-btn ae-logout-cancel">${L('বাতিল', 'CANCEL')}\u200B</button><button type="button" class="ae-logout-btn ae-logout-ok">${L('হ্যাঁ, মুছুন', 'YES, DELETE')}\u200B</button></div></div>`;
+    document.body.appendChild(ov);
+    const onKey = e => { if (e.key === 'Escape') finish(false); };
+    let done = false;
+    const finish = val => {
+      if (done) return; done = true;
+      document.removeEventListener('keydown', onKey);
+      ov.classList.remove('is-visible');
+      setTimeout(() => ov.remove(), 180);
+      resolve(val);
+    };
+    ov.querySelector('.ae-logout-cancel').onclick = () => finish(false);
+    ov.querySelector('.ae-logout-ok').onclick = () => finish(true);
+    ov.onclick = e => { if (e.target === ov) finish(false); };
+    document.addEventListener('keydown', onKey);
+    ov.classList.add('is-open');
+    void ov.offsetWidth;
+    ov.classList.add('is-visible');
+  });
+}
+const repeat = s => `<h4>${L(...SEC[s])}</h4>${d[s].map((row, i) => `<div class="aecv-card"><button class="aecv-x" data-act="rm" data-s="${s}" data-i="${i}" aria-label="${L('বাদ দিন','Remove')}">${ICO.close}</button>${F[s].map(f => field(f, row[f[0]], s, i)).join('')}</div>`).join('')}<button class="aecv-add" data-act="add" data-s="${s}">${ICO.plus} ${L('আরও যোগ করুন','Add more')}</button>`;
 
 function render() {
   const nav = $('aeCvNavLabel'); if (nav) nav.textContent = L('সিভি মেকার','CV Maker');
   const box = $('aeCvRoot'); if (!box) return;
   if (mode === 'list') {
-    box.innerHTML = `<div class="aecv-head"><h3>${L('আমার সিভি','My CVs')}</h3><button class="aecv-btn" data-act="new">＋ ${L('নতুন সিভি','New CV')}</button></div>` +
-      (list.length ? list.map((c, i) => `<div class="aecv-item"><img src="${esc(c.data.photo)}" alt=""><div><b>${esc(c.data.name)}</b><small>${esc(c.data.title || '')}</small></div><button data-act="edit" data-i="${i}" aria-label="Edit">✏️</button><button data-act="del" data-i="${i}" aria-label="Delete">🗑️</button></div>`).join('') : `<p class="aecv-empty">${L('এখনো কোনো সিভি নেই','No CV yet')}</p>`);
+    box.innerHTML = `<div class="aecv-head"><h3>${L('আমার সিভি','My CVs')}</h3><button class="aecv-btn" data-act="new">${ICO.plus} ${L('নতুন সিভি','New CV')}</button></div>` +
+      (list.length ? list.map((c, i) => `<div class="aecv-item"><img src="${esc(c.data.photo)}" alt=""><div><b>${esc(c.data.name)}</b><small>${esc(c.data.title || '')}</small></div><button data-act="edit" data-i="${i}" aria-label="Edit">${ICO.edit}</button><button data-act="del" data-i="${i}" aria-label="Delete">${ICO.trash}</button></div>`).join('') : `<p class="aecv-empty">${L('এখনো কোনো সিভি নেই','No CV yet')}</p>`);
     return;
   }
+  if (mode === 'pick') {
+    box.innerHTML = `<div class="aecv-head"><h3>${L('ডিজাইন বাছুন','Choose a design')}</h3><button class="aecv-add" data-act="back">${L('ফিরে যান','Back')}</button></div><div class="aecv-grid">` +
+      Object.keys(TPL).map(t => `<button class="aecv-tpl" data-act="pick" data-t="${t}"><div data-thumb="${t}"></div><b>${L(...TPL[t].name)}</b></button>`).join('') + '</div>';
+    showThumbs().catch(e => console.warn(e));
+    return;
+  }
+  const steps = stepList(); step = Math.min(step, steps.length - 1);
+  const colors = d.tpl === 6 ? `<div class="aecv-row">${[['green', 'সবুজ', 'Green'], ['orange', 'কমলা', 'Orange']].map(([v, b, e]) => `<button class="${d.color === v ? 'aecv-btn' : 'aecv-add'}" data-act="color" data-c="${v}">${L(b, e)}</button>`).join('')}</div>` : '';
   const body = step === 0
-    ? `<label class="aecv-photo">${d.photo ? `<img src="${esc(d.photo)}" alt="">` : '📷'}<span>${uploading ? L('আপলোড হচ্ছে...','Uploading...') : L('ছবি আপলোড করুন (আবশ্যক)','Upload photo (required)')}</span><input type="file" accept="image/*" id="aeCvFile" hidden></label>` + (d.photo ? F.base.map(f => field(f, d[f[0]])).join('') : '')
-    : step === 1 ? repeat('exp') + repeat('edu') : repeat('skill') + repeat('ref');
-  box.innerHTML = `<div class="aecv-head"><h3>${L('ধাপ','Step')} ${step + 1}/3</h3><button class="aecv-add" data-act="list">${L('ইতিহাস','History')}</button></div>${body}<div class="aecv-row">${step ? `<button class="aecv-add" data-act="prev">${L('পূর্ববর্তী','Previous')}</button>` : ''}<button class="aecv-btn" data-act="${step < 2 ? 'next' : 'gen'}">${step < 2 ? L('পরবর্তী','Next') : L('জেনারেট','Generate')}</button></div>`;
+    ? colors + `<label class="aecv-photo">${d.photo ? `<img src="${esc(d.photo)}" alt="">` : ICO.camera}<span>${uploading ? L('আপলোড হচ্ছে...','Uploading...') : L('ছবি আপলোড করুন (আবশ্যক)','Upload photo (required)')}</span><input type="file" accept="image/*" id="aeCvFile" hidden></label>` + (d.photo ? F.base.filter(f => tpl().base.includes(f[0])).map(f => field(f, d[f[0]])).join('') : '')
+    : steps[step].map(repeat).join('');
+  const last = step === steps.length - 1;
+  box.innerHTML = `<div class="aecv-head"><h3>${L('ধাপ','Step')} ${step + 1}/${steps.length}</h3><button class="aecv-add" data-act="list">${L('ইতিহাস','History')}</button></div><button class="aecv-add" data-act="change">${ICO.palette} ${L('ডিজাইন','Design')}: ${L(...tpl().name)} (${L('বদলান','change')})</button>${body}<div class="aecv-row">${step ? `<button class="aecv-add" data-act="prev">${L('পূর্ববর্তী','Previous')}</button>` : ''}<button class="aecv-btn" data-act="${last ? 'gen' : 'next'}">${last ? L('জেনারেট','Generate') : L('পরবর্তী','Next')}</button></div>`;
 }
 
 async function load() {
@@ -13286,8 +13336,8 @@ async function load() {
   if (mode === 'list') render();
 }
 
-/* ---------- ক্যানভাসে সিভি আঁকা (A4, ৩০০ DPI) ---------- */
-const W = 1240, H = 1754, DARK = '#24262b', ORG = '#f2a20c';
+/* ---------- ক্যানভাসে সিভি আঁকা (A4) ---------- */
+const W = 1240, H = 1754;
 const font = (size, wt = 400) => `${wt} ${size}px "Hind Siliguri", sans-serif`;
 const meter = document.createElement('canvas').getContext('2d');
 function wrap(text, fnt, max) {
@@ -13307,11 +13357,12 @@ function wrap(text, fnt, max) {
   });
   return out;
 }
-function column(x, width, color) {
+/* একটা কলাম: লেখা ব্লক আকারে জমা হয়, পরে পাতায় ভাগ হয় */
+function column(x, width, color, headStyle) {
   const blocks = [];
   const add = (h, draw, keep) => blocks.push({ h, draw, keep });
-  const text = (str, size, wt, fill = color, keep) => wrap(str, font(size, wt), width).forEach(line => add(size * 1.5, (c, y) => { c.font = font(size, wt); c.fillStyle = fill; c.fillText(line, x, y + size * 1.1); }, keep));
-  const head = str => add(72, (c, y) => { c.fillStyle = ORG; c.fillRect(x, y + 18, 8, 34); c.font = font(29, 700); c.fillStyle = color; c.fillText(str.toUpperCase(), x + 22, y + 46, width - 22); }, true);
+  const text = (str, size, wt, fill = color, keep, dx = 0) => wrap(str, font(size, wt), width - dx).forEach(line => add(size * 1.5, (c, y) => { c.font = font(size, wt); c.fillStyle = fill; c.fillText(line, x + dx, y + size * 1.1); }, keep));
+  const head = str => add(72, (c, y) => headStyle(c, y, str, x, width), true);
   const gap = h => add(h, () => {});
   return { blocks, add, text, head, gap };
 }
@@ -13325,57 +13376,440 @@ function paginate(blocks, top) {
   });
   return out;
 }
-const filled = s => d[s].filter(r => Object.values(r).some(v => String(v).trim()));
-async function draw(labels) {
-  const all = JSON.stringify(d) + JSON.stringify(labels);
-  await Promise.all([400, 600, 700].map(w => document.fonts.load(`${w} 30px "Hind Siliguri"`, all)));
-  const img = await new Promise((ok, no) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = no; i.src = d.photo; });
-  const main = column(70, 690, DARK), side = column(880, 300, '#ffffff');
-  if (d.about.trim()) { main.head(labels.about); main.text(d.about, 22, 400, '#555'); main.gap(24); }
-  ['exp', 'edu'].forEach(s => {
-    const rows = filled(s); if (!rows.length) return;
-    main.head(labels[s]);
-    rows.forEach(r => { main.text(r.role, 25, 700, DARK, true); main.text(r.org, 22, 600, '#666', true); main.text(r.time, 20, 600, '#b87700', !!r.about); main.text(r.about, 21, 400, '#555'); main.gap(24); });
-  });
-  side.head(labels.contact);
-  [d.phone, d.email, d.web, d.address].filter(v => v.trim()).forEach(v => { side.text(v, 21); side.gap(12); });
-  const skills = filled('skill').filter(r => r.name);
-  if (skills.length) {
-    side.gap(20); side.head(labels.skill);
-    skills.forEach(r => {
-      const n = String(r.pct || '').replace(/[০-৯]/g, ch => '০১২৩৪৫৬৭৮৯'.indexOf(ch));
-      const pct = Math.min(100, Math.max(0, parseInt(n, 10) || 0));
-      side.text(r.name, 21, 600, '#fff', true);
-      side.add(30, (c, y) => { c.fillStyle = '#4a4d55'; c.fillRect(880, y + 6, 300, 9); c.fillStyle = ORG; c.fillRect(880, y + 6, 3 * pct, 9); });
-    });
-  }
-  const refs = filled('ref');
-  if (refs.length) { side.gap(20); side.head(labels.ref); refs.forEach(r => { side.text(r.name, 23, 700, ORG, true); [r.address, r.phone, r.email].forEach(v => side.text(v, 19)); side.gap(20); }); }
-
-  const nameLines = wrap(d.name, font(58, 700), 760), titleLines = wrap(d.title, font(27, 600), 760);
-  const headH = Math.max(380, 130 + nameLines.length * 78 + titleLines.length * 40);
-  const a = paginate(main.blocks, headH + 30), b = paginate(side.blocks, headH + 30);
+const filled = (cv, s) => cv[s].filter(r => Object.values(r).some(v => String(v).trim()));
+const percent = v => Math.min(100, Math.max(0, parseInt(String(v || '').replace(/[০-৯]/g, ch => '০১২৩৪৫৬৭৮৯'.indexOf(ch)), 10) || 0));
+const poly = (c, fill, pts) => { c.fillStyle = fill; c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p)); c.closePath(); c.fill(); };
+const dot = (c, x, y, r, fill) => { c.fillStyle = fill; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); };
+/* ছবি বিকৃত না করে বর্গাকার কেটে বসানো */
+const photo = (c, img, x, y, size) => { const m = Math.min(img.width, img.height); c.drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, x, y, size, size); };
+function sheets(main, side, top1, top2, scale, background) {
+  const a = paginate(main.blocks, top1), b = paginate(side.blocks, top2);
   return Array.from({ length: Math.max(a.length, b.length) }, (_, p) => {
-    const cv = document.createElement('canvas'); cv.width = W * 2; cv.height = H * 2;
-    const c = cv.getContext('2d'); c.scale(2, 2);
-    c.fillStyle = '#fff'; c.fillRect(0, 0, W, H);
-    c.fillStyle = DARK; c.fillRect(830, 0, W - 830, H);
-    if (!p) {
-      c.fillStyle = '#f3f1ec'; c.fillRect(0, 0, 830, headH);
-      c.fillStyle = ORG; c.fillRect(0, headH - 10, 830, 10); c.fillRect(0, 0, 22, headH);
-      c.beginPath(); c.moveTo(830, 0); c.lineTo(W, 0); c.lineTo(W, 140); c.lineTo(830, headH); c.fill();
-      let y = (headH - nameLines.length * 78 - titleLines.length * 40) / 2;
-      c.fillStyle = DARK; c.font = font(58, 700); nameLines.forEach(l => { c.fillText(l, 70, y + 60); y += 78; });
-      c.fillStyle = '#6b6e75'; c.font = font(27, 600); titleLines.forEach(l => { c.fillText(l, 70, y + 32); y += 40; });
-      c.save(); c.beginPath(); c.arc(1035, 190, 145, 0, 7); c.clip();
-      const m = Math.min(img.width, img.height);
-      c.drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 890, 45, 290, 290); c.restore();
-      c.lineWidth = 10; c.strokeStyle = '#fff'; c.beginPath(); c.arc(1035, 190, 150, 0, 7); c.stroke();
-    }
+    const cv = document.createElement('canvas'); cv.width = W * scale; cv.height = H * scale;
+    const c = cv.getContext('2d'); c.scale(scale, scale);
+    background(c, p);
     [...(a[p] || []), ...(b[p] || [])].forEach(o => o.b.draw(c, o.y));
-    c.font = font(14); c.fillStyle = '#999'; c.textAlign = 'center'; c.fillText('Generated by AmarElaka.shop', 415, H - 24);
+    c.font = font(14); c.fillStyle = '#999'; c.textAlign = 'center'; c.fillText('Generated by AmarElaka.shop', 760, H - 24); c.textAlign = 'left';
     return cv;
   });
+}
+
+/* ডিজাইন ৭: হলুদ-কালো টাইমলাইন */
+function paint7(cv, labels, img, scale) {
+  const YEL = '#f4ab00', DARK = '#2f2f31';
+  const head = lineX => (c, y, str, x, width) => {
+    c.fillStyle = YEL; c.fillRect(lineX - 6, y + 16, 12, 40);
+    c.font = font(29, 700); c.fillStyle = x < 360 ? '#fff' : DARK; c.fillText(str.toUpperCase(), x, y + 46, width);
+  };
+  const side = column(78, 258, '#e8e8e8', head(48)), main = column(465, 710, '#222', head(420));
+  const mark = (col, x) => col.add(0, (c, y) => dot(c, x, y + 18, 7, YEL), true);
+
+  side.head(labels.contact);
+  [cv.phone, cv.email, cv.web, cv.address].filter(v => v.trim()).forEach(v => { mark(side, 48); side.text(v, 20); side.gap(12); });
+  const refs = filled(cv, 'ref');
+  if (refs.length) {
+    side.gap(18); side.head(labels.ref);
+    refs.forEach(r => { mark(side, 48); side.text(r.name, 21, 700, '#fff', true); [r.address, r.phone, r.email].forEach(v => side.text(v, 18)); side.gap(18); });
+  }
+  const edu = filled(cv, 'edu');
+  if (edu.length) {
+    side.gap(18); side.head(labels.edu);
+    edu.forEach(r => { mark(side, 48); side.text(r.org || r.role, 21, 700, '#fff', true); if (r.org) side.text(r.role, 18, 600, '#ddd', true); side.text(r.time, 18); side.gap(18); });
+  }
+  if (cv.about.trim()) { main.head(labels.about); main.text(cv.about, 21, 400, '#666'); main.gap(30); }
+  const exp = filled(cv, 'exp');
+  if (exp.length) {
+    main.head(labels.exp);
+    exp.forEach(r => {
+      mark(main, 420); main.text(r.role, 23, 700, '#222', true); main.text(r.org, 20, 400, '#555', true);
+      main.text(r.time, 19, 600, '#b87b00', !!r.about); main.text(r.about, 19, 400, '#777'); main.gap(28);
+    });
+  }
+  const skills = filled(cv, 'skill').filter(r => r.name);
+  if (skills.length) {
+    main.head(labels.skill);
+    skills.forEach(r => main.add(46, (c, y) => {
+      c.font = font(20, 600); c.fillStyle = '#333'; c.fillText(r.name, 465, y + 28, 300);
+      c.fillStyle = '#d5d5d5'; c.fillRect(800, y + 18, 340, 7); c.fillStyle = YEL; c.fillRect(800, y + 18, 3.4 * percent(r.pct), 7);
+    }));
+  }
+  const last = String(cv.name).trim().split(/\s+/);
+  const nameLines = wrap(cv.name, font(56, 700), 700), titleLines = wrap(String(cv.title).toUpperCase(), font(23, 400), 700);
+  const bandH = Math.max(220, 60 + nameLines.length * 70 + titleLines.length * 36), top = 105 + bandH + 45;
+  return sheets(main, side, top, 390, scale, (c, p) => {
+    c.fillStyle = '#fff'; c.fillRect(0, 0, W, H);
+    c.fillStyle = DARK; c.fillRect(0, 0, 360, H);
+    c.fillStyle = '#777'; c.fillRect(47, p ? 80 : 380, 2, H); c.fillRect(419, 0, 2, H);
+    poly(c, YEL, [[W, H - 170], [W, H], [W - 170, H]]);
+    if (p) return;
+    poly(c, YEL, [[0, 0], [360, 0], [0, 360]]);
+    const shape = r => { c.beginPath(); c.moveTo(195 - r, 340); c.lineTo(195 - r, 235); c.arc(195, 235, r, Math.PI, 0); c.arc(195, 340 - r, r, 0, Math.PI / 2); c.closePath(); };
+    c.fillStyle = '#fff'; shape(116); c.fill();
+    c.save(); shape(106); c.clip(); photo(c, img, 89, 125, 220); c.restore();
+    c.fillStyle = '#efefef'; c.fillRect(360, 105, W - 360, bandH);
+    c.fillStyle = YEL; c.fillRect(414, 135, 12, bandH - 60);
+    let y = 105 + (bandH - nameLines.length * 70 - titleLines.length * 36) / 2;
+    c.font = font(56, 700);
+    nameLines.forEach((line, i) => {
+      c.fillStyle = DARK; c.fillText(line, 465, y + 52);
+      const end = last[last.length - 1];
+      if (i === nameLines.length - 1 && last.length > 1 && line.endsWith(end)) { c.fillStyle = YEL; c.fillText(end, 465 + c.measureText(line.slice(0, -end.length)).width, y + 52); }
+      y += 70;
+    });
+    c.font = font(23); c.fillStyle = '#777'; titleLines.forEach(line => { c.fillText(line, 465, y + 28); y += 36; });
+  });
+}
+
+/* ডিজাইন ২: কমলা-কালো তেরছা */
+function paint2(cv, labels, img, scale) {
+  const ORG = '#e7a25f', INK = '#151515';
+  const head = (c, y, str, x, width) => { c.font = font(28, 700); c.fillStyle = INK; c.fillText(str.toUpperCase(), x, y + 44, width); };
+  const left = column(105, 370, '#333', head), right = column(548, 627, '#333', head);
+  const rule = col => col.add(34, (c, y) => { c.fillStyle = INK; c.fillRect(col === left ? 105 : 548, y + 8, col === left ? 370 : 627, 2); });
+
+  const skills = filled(cv, 'skill').filter(r => r.name);
+  if (skills.length) {
+    left.head(labels.skill);
+    skills.forEach(r => {
+      left.text(r.name, 20, 600, INK, true, 26);
+      left.add(30, (c, y) => { const x = 105 + 3.7 * percent(r.pct); c.fillStyle = INK; c.fillRect(105, y + 9, 370, 2); dot(c, x, y + 10, 10, INK); dot(c, x, y + 10, 7, ORG); });
+    });
+    rule(left);
+  }
+  const refs = filled(cv, 'ref');
+  if (refs.length) {
+    left.head(labels.ref);
+    refs.forEach(r => {
+      left.add(0, (c, y) => { [[152, y + 14, INK], [121, y + 50, ORG]].forEach(([x, py], i) => { dot(c, x + 8, py, 11, i ? INK : INK); c.fillStyle = ORG; c.beginPath(); c.arc(x + 8, py + 34, 20, Math.PI, 0); c.fill(); }); }, true);
+      left.text(r.name, 22, 700, INK, true, 100);
+      [r.address, r.phone, r.email].forEach(v => left.text(v, 18, 400, '#555', true, 100));
+      left.gap(36);
+    });
+  }
+  const edu = filled(cv, 'edu');
+  if (edu.length) {
+    right.head(labels.edu);
+    edu.forEach(r => {
+      right.text(r.role, 23, 700, INK, true);
+      right.text(r.org, 21, 400, '#444', true);
+      right.text(r.time, 19, 600, '#a5662a');
+      right.gap(20);
+    });
+    rule(right);
+  }
+  const exp = filled(cv, 'exp');
+  if (exp.length) {
+    right.head(labels.exp);
+    exp.forEach(r => {
+      const lines = [...wrap(r.role, font(22, 700), 530).map(t => [t, 22, 700, INK]), ...wrap(r.org, font(20), 530).map(t => [t, 20, 400, '#333']), ...wrap(r.about, font(19), 505).map((t, i) => [t, 19, 400, '#555', 25, !i])];
+      const h = Math.max(r.time ? 165 : 60, lines.reduce((n, l) => n + l[1] * 1.55, 0) + 10);
+      right.add(h + 30, (c, y) => {
+        let ly = y;
+        lines.forEach(([t, size, wt, fill, dx = 0, bullet]) => { c.font = font(size, wt); c.fillStyle = fill; if (bullet) dot(c, 655, ly + size * .75, 3, INK); c.fillText(t, 645 + dx, ly + size * 1.1); ly += size * 1.55; });
+        if (!r.time) return;
+        c.fillStyle = INK; c.beginPath(); c.arc(571, y + 23, 23, Math.PI, 0); c.arc(571, y + h - 23, 23, 0, Math.PI); c.fill();
+        c.save(); c.translate(571, y + h / 2); c.rotate(Math.PI / 2); c.textAlign = 'center'; c.font = font(19, 600); c.fillStyle = ORG; c.fillText(r.time, 0, 7, h - 28); c.restore();
+      });
+    });
+  }
+
+  const nameLines = wrap(cv.name, font(58, 700), 640), titleLines = wrap(cv.title, font(26), 560);
+  const extra = Math.max(0, (nameLines.length - 1) * 70 + (titleLines.length - 1) * 38);
+  const aboutLines = wrap(cv.about, font(21), 627);
+  const barY = Math.max(600 + extra, 375 + extra + aboutLines.length * 32 + 35);
+  const contacts = [cv.phone, cv.email, cv.address].filter(v => v.trim());
+  meter.font = font(20);
+  const oneRow = contacts.reduce((n, v) => n + meter.measureText(v).width + 70, 0) <= 1050;
+  const rows = oneRow ? [contacts] : contacts.map(v => wrap(v, font(20), 1000).join(' ')).map(v => [v]);
+  const barH = contacts.length ? Math.max(56, rows.length * 36 + 20) : 0;
+  const top = barY + barH + 25;
+  return sheets(right, left, top, top, scale, (c, p) => {
+    c.fillStyle = '#fafafa'; c.fillRect(0, 0, W, H);
+    c.fillStyle = INK; c.fillRect(511, p ? 80 : top + 15, 2, H - (p ? 80 : top + 15) - 100);
+    if (p) return;
+    poly(c, ORG, [[0, 0], [856, 0], [0, 664]]);
+    poly(c, INK, [[835, 16], [856, 0], [W, 0], [W, 375]]);
+    let y = 100;
+    c.font = font(58, 700); c.fillStyle = INK; nameLines.forEach(l => { c.fillText(l, 105, y + 58); y += 70; });
+    c.font = font(26); titleLines.forEach(l => { c.fillText(l, 105, y + 34); y += 38; });
+    const py = 410 + extra;
+    dot(c, 291, py, 132, INK);
+    c.save(); c.beginPath(); c.arc(291, py, 119, 0, Math.PI * 2); c.clip(); photo(c, img, 172, py - 119, 238); c.restore();
+    if (aboutLines.length) {
+      c.fillStyle = INK; [508, 514, 520].forEach(x => c.fillRect(x, 310 + extra, 2, 210));
+      c.font = font(28, 700); c.fillText(labels.about.toUpperCase(), 548, 340 + extra);
+      c.font = font(21); c.fillStyle = '#555'; aboutLines.forEach((l, i) => c.fillText(l, 548, 390 + extra + i * 32));
+    }
+    if (!barH) return;
+    c.fillStyle = INK; c.fillRect(105, barY, 1070, barH);
+    c.font = font(20); c.fillStyle = ORG;
+    rows.forEach((row, i) => { let x = 130; row.forEach(v => { const cy = barY + (barH - rows.length * 36) / 2 + i * 36 + 18; dot(c, x, cy, 6, ORG); c.fillText(v, x + 18, cy + 7, 1010); x += c.measureText(v).width + 70; }); });
+  });
+}
+
+/* গোল কোণার বাক্স */
+const box = (c, x, y, w, h, r, fill) => { c.fillStyle = fill; c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); c.fill(); };
+const circlePhoto = (c, img, x, y, r) => { c.save(); c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.clip(); photo(c, img, x - r, y - r, r * 2); c.restore(); };
+/* আয়তাকার জায়গায় ছবি কেটে বসানো */
+const coverPhoto = (c, img, x, y, w, h) => { const k = Math.max(w / img.width, h / img.height), sw = w / k, sh = h / k; c.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h); };
+const lines = (c, list, x, y, size, wt, fill, lh = 1.3) => { c.font = font(size, wt); c.fillStyle = fill; list.forEach((t, i) => c.fillText(t, x, y + size + i * size * lh)); return y + list.length * size * lh; };
+const contactsOf = cv => [cv.phone, cv.email, cv.web, cv.address].filter(v => v.trim());
+const socialsOf = (cv, keys) => keys.filter(k => cv[k].trim()).map(k => [k, cv[k]]);
+const SOCIAL = { fb: 'Facebook', ig: 'Instagram', tw: 'Twitter', wa: 'WhatsApp', yt: 'YouTube', li: 'LinkedIn', pin: 'Pinterest' };
+const skillRows = (cv, s) => filled(cv, s).filter(r => r.name);
+
+/* ডিজাইন ১: মিন্ট-কালো ঢেউ */
+function paint1(cv, labels, img, scale) {
+  const MINT = '#aed0cc', INK = '#2d292a';
+  const pill = (bg, fg) => (c, y, str, x, width) => { box(c, x - 16, y + 12, width + 16, 44, 22, bg); dot(c, x + 6, y + 34, 9, fg); c.font = font(27, 700); c.fillStyle = fg; c.fillText(str.toUpperCase(), x + 28, y + 44, width - 40); };
+  const side = column(60, 290, INK, pill('#fff', INK)), main = column(480, 690, INK, pill(INK, '#fff'));
+  if (cv.web.trim() && window.qrcode) {
+    const q = window.qrcode(0, 'M'); q.addData(unescape(encodeURIComponent(cv.web.trim()))); q.make();
+    const n = q.getModuleCount(), s = Math.floor(150 / n);
+    side.add(n * s + 44, (c, y) => { const x = 195 - n * s / 2; c.fillStyle = '#fff'; c.fillRect(x - 10, y, n * s + 20, n * s + 20); c.fillStyle = INK; for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) c.fillRect(x + k * s, y + 10 + r * s, s, s); });
+  }
+  const contacts = contactsOf(cv);
+  if (contacts.length) { side.head(labels.contact); contacts.forEach(v => { side.add(0, (c, y) => dot(c, 62, y + 17, 9, INK), true); side.text(v, 20, 400, INK, false, 26); side.gap(16); }); }
+  const socials = socialsOf(cv, ['fb', 'tw', 'yt', 'li', 'pin']);
+  if (socials.length) { side.gap(10); side.head(labels.social); socials.forEach(([k, v]) => { side.text(SOCIAL[k], 17, 700, INK, true); side.text(v, 19); side.gap(8); }); }
+  if (cv.about.trim()) { main.head(labels.profile); main.text(cv.about, 21, 400, '#555'); main.gap(24); }
+  ['edu', 'exp'].forEach(s => {
+    const rows = filled(cv, s); if (!rows.length) return;
+    main.head(labels[s]);
+    rows.forEach(r => {
+      const items = [...wrap(r.role, font(23, 700), 530).map(t => [t, 23, 700, INK]), ...wrap(r.org, font(20), 530).map(t => [t, 20, 400, '#333']), ...wrap(r.about, font(19), 530).map(t => [t, 19, 400, '#666'])];
+      const h = items.reduce((n, l) => n + l[1] * 1.5, 0) + 34;
+      main.add(h, (c, y) => {
+        c.fillStyle = INK; c.fillRect(619, y, 2, h - 12); dot(c, 620, y + 18, 9, INK);
+        if (r.time) { box(c, 468, y + 3, 132, 32, 16, MINT); c.font = font(17, 700); c.fillStyle = INK; c.textAlign = 'center'; c.fillText(r.time, 534, y + 25, 118); c.textAlign = 'left'; }
+        let ly = y; items.forEach(([t, size, wt, fill]) => { lines(c, [t], 645, ly, size, wt, fill); ly += size * 1.5; });
+      });
+    });
+    main.gap(10);
+  });
+  const nameLines = wrap(String(cv.name).toUpperCase(), font(54, 700), 690), titleLines = wrap(String(cv.title).toUpperCase(), font(25), 690);
+  const top = Math.max(300, 120 + nameLines.length * 66 + titleLines.length * 36 + 40);
+  return sheets(main, side, top, 320, scale, (c, p) => {
+    c.fillStyle = '#fbfbfb'; c.fillRect(0, 0, W, H);
+    c.fillStyle = MINT; c.beginPath(); c.moveTo(0, 0); c.lineTo(390, 0); c.bezierCurveTo(360, 500, 450, 900, 390, H); c.lineTo(0, H); c.fill();
+    c.fillStyle = INK; c.beginPath(); c.moveTo(0, H - 90); c.bezierCurveTo(120, H - 150, 260, H - 20, 420, H); c.lineTo(0, H); c.fill();
+    if (p) return;
+    c.beginPath(); c.moveTo(0, 0); c.lineTo(440, 0); c.bezierCurveTo(330, 40, 420, 210, 250, 270); c.bezierCurveTo(140, 310, 60, 250, 0, 300); c.fill();
+    dot(c, 190, 165, 130, '#fff'); circlePhoto(c, img, 190, 165, 118);
+    const y = lines(c, nameLines, 480, 110, 54, 700, INK, 1.22);
+    lines(c, titleLines, 480, y + 6, 25, 400, '#444', 1.4);
+    c.fillStyle = '#888'; c.fillRect(480, top - 22, 690, 2);
+  });
+}
+
+/* ডিজাইন ৩: হলুদ-কালো, বড় ছবি */
+function paint3(cv, labels, img, scale) {
+  const YEL = '#fbb016', INK = '#232226';
+  const head = fg => (c, y, str, x, width) => { c.font = font(31, 700); c.fillStyle = fg; c.fillText(str.toUpperCase(), x, y + 42, width); c.fillStyle = YEL; c.fillRect(x, y + 56, 60, 4); };
+  const side = column(55, 320, '#eee', head('#fff')), main = column(500, 670, '#222', head(INK));
+  if (cv.about.trim()) { side.head(labels.about); side.text(cv.about, 19); side.gap(28); }
+  const awards = filled(cv, 'award');
+  if (awards.length) { side.head(labels.award); awards.forEach(r => { side.text(r.name, 21, 700, '#fff', true); side.text(r.time, 18, 400, YEL, true); side.text(r.about, 18, 400, '#ccc'); side.gap(20); }); }
+  const contacts = contactsOf(cv);
+  if (contacts.length) { side.head(labels.contact); contacts.forEach(v => { side.add(0, (c, y) => dot(c, 62, y + 16, 7, YEL), true); side.text(v, 19, 400, '#eee', false, 28); side.gap(14); }); }
+  ['exp', 'edu'].forEach(s => {
+    const rows = filled(cv, s); if (!rows.length) return;
+    main.head(labels[s]);
+    rows.forEach(r => {
+      main.add(0, (c, y) => dot(c, 508, y + 17, 8, YEL), true);
+      main.text(r.role + (r.time ? `  (${r.time})` : ''), 22, 700, INK, true, 34);
+      main.text(r.org, 19, 600, '#555', true, 34); main.text(r.about, 19, 400, '#777', false, 34); main.gap(20);
+    });
+    main.gap(10);
+  });
+  const skills = skillRows(cv, 'skill');
+  if (skills.length) {
+    main.head(labels.skill);
+    skills.forEach(r => main.add(40, (c, y) => {
+      c.font = font(20, 600); c.fillStyle = '#444'; c.fillText(r.name, 500, y + 26, 330);
+      const n = Math.round(percent(r.pct) / 20); for (let i = 0; i < 5; i++) dot(c, 900 + i * 36, y + 19, 10, i < n ? YEL : INK);
+    }));
+  }
+  const nameLines = wrap(String(cv.name).toUpperCase(), font(52, 700), 660), titleLines = wrap(String(cv.title).toUpperCase(), font(27), 660);
+  const top = Math.max(330, 90 + nameLines.length * 66 + titleLines.length * 38 + 60);
+  return sheets(main, side, top, 560, scale, (c, p) => {
+    c.fillStyle = '#fff'; c.fillRect(0, 0, W, H);
+    c.fillStyle = INK; c.fillRect(0, 0, 430, H);
+    if (p) return;
+    c.fillStyle = YEL; c.fillRect(0, 0, 430, 520); coverPhoto(c, img, 0, 0, 430, 520);
+    c.fillStyle = YEL; c.fillRect(960, 0, 280, 110); c.fillRect(640, top - 30, 390, 6);
+    c.textAlign = 'center';
+    const y = lines(c, nameLines, 835, 75, 52, 700, INK, 1.25);
+    lines(c, titleLines, 835, y + 8, 27, 400, '#555', 1.4);
+    c.textAlign = 'left';
+  });
+}
+
+/* ডিজাইন ৪: কমলা ব্যানার */
+function paint4(cv, labels, img, scale) {
+  const ORG = '#fc9d03', INK = '#2b2a2c';
+  const bar = (c, y, str, x, width) => { c.fillStyle = ORG; c.fillRect(0, y + 10, x + width, 46); c.font = font(27, 700); c.fillStyle = INK; c.textAlign = 'right'; c.fillText(str.toUpperCase(), x + width - 40, y + 43, width - 60); c.textAlign = 'left'; };
+  const boxed = (c, y, str, x, width) => { c.strokeStyle = ORG; c.lineWidth = 3; c.strokeRect(x, y + 8, width, 52); c.font = font(27, 700); c.fillStyle = '#fff'; c.textAlign = 'center'; c.fillText(str.toUpperCase(), x + width / 2, y + 44, width - 20); c.textAlign = 'left'; };
+  const main = column(0, 780, INK, bar), side = column(875, 320, '#eee', boxed);
+  ['edu', 'exp'].forEach(s => {
+    const rows = filled(cv, s); if (!rows.length) return;
+    main.head(labels[s]); main.gap(14);
+    rows.forEach(r => {
+      const a = [...wrap(r.time, font(20), 230).map(t => [t, 400]), ...wrap(r.role, font(20, 700), 230).map(t => [t, 700])];
+      const b = [...wrap(r.org, font(20, 600), 400).map(t => [t, 600]), ...wrap(r.about, font(20), 400).map(t => [t, 400])];
+      main.add(Math.max(a.length, b.length, 1) * 30 + 24, (c, y) => {
+        c.fillStyle = ORG; c.fillRect(60, y + 8, 22, 22);
+        [[a, 105], [b, 375]].forEach(([list, x]) => list.forEach(([t, wt], i) => { c.font = font(20, wt); c.fillStyle = x > 300 ? '#555' : INK; c.fillText(t, x, y + 25 + i * 30); }));
+      });
+    });
+    main.gap(16);
+  });
+  const contacts = contactsOf(cv);
+  if (contacts.length) { side.head(labels.contact); side.gap(10); contacts.forEach(v => { side.add(0, (c, y) => dot(c, 884, y + 16, 8, ORG), true); side.text(v, 20, 400, '#eee', false, 34); side.gap(16); }); side.gap(14); }
+  const skills = skillRows(cv, 'skill');
+  if (skills.length) {
+    side.head(labels.skill); side.gap(10);
+    skills.forEach(r => side.add(62, (c, y) => { c.font = font(19, 600); c.fillStyle = '#fff'; c.textAlign = 'center'; c.fillText(r.name, 1035, y + 22, 320); c.textAlign = 'left'; c.strokeStyle = ORG; c.lineWidth = 2; c.strokeRect(875, y + 34, 320, 14); c.fillStyle = ORG; c.fillRect(875, y + 34, 3.2 * percent(r.pct), 14); }));
+  }
+  const socials = socialsOf(cv, ['ig', 'tw', 'wa']);
+  if (socials.length) { side.gap(20); side.add(24, (c, y) => { c.fillStyle = '#fff'; c.fillRect(875, y, 320, 3); }, true); socials.forEach(([k, v]) => { side.text(SOCIAL[k], 17, 700, ORG, true); side.text(v, 19); side.gap(8); }); }
+  const nameLines = wrap(String(cv.name).toUpperCase(), font(48, 700), 640), titleLines = wrap(String(cv.title).toUpperCase(), font(27), 640);
+  const banH = Math.max(165, 40 + nameLines.length * 60 + titleLines.length * 36), top = Math.max(445, 170 + banH + 60);
+  return sheets(main, side, top, top, scale, (c, p) => {
+    c.fillStyle = '#fff'; c.fillRect(0, 0, W, H);
+    c.fillStyle = INK; c.fillRect(830, 0, W - 830, H);
+    c.fillStyle = ORG; c.fillRect(0, H - 14, 830, 14);
+    if (p) return;
+    c.fillRect(290, 170, W - 290, banH);
+    dot(c, 270, 250, 180, INK); dot(c, 270, 250, 155, ORG); circlePhoto(c, img, 270, 250, 150);
+    const y = lines(c, nameLines, 500, 170 + (banH - nameLines.length * 60 - titleLines.length * 36) / 2, 48, 700, '#fff', 1.25);
+    lines(c, titleLines, 500, y, 27, 400, '#fff', 1.33);
+  });
+}
+
+/* ডিজাইন ৫: সবুজ-সোনালি */
+function paint5(cv, labels, img, scale) {
+  const GRN = '#04594b', GOLD = '#ffc845', INK = '#0b1530';
+  const gold = (c, x, w) => { const g = c.createLinearGradient(x, 0, x + w, 0); g.addColorStop(0, '#ffd34d'); g.addColorStop(1, '#ff9f43'); return g; };
+  const plain = (c, y, str, x, width) => { dot(c, x + 14, y + 34, 13, GOLD); c.font = font(29, 700); c.fillStyle = GOLD; c.fillText(str, x + 40, y + 44, width - 40); };
+  const pill = (c, y, str, x, width) => { box(c, x - 40, y + 6, Math.min(width + 40, 580), 58, 29, gold(c, x - 40, 580)); c.font = font(29, 700); c.fillStyle = INK; c.fillText(str, x, y + 45, 500); };
+  const side = column(75, 340, '#fff', plain), main = column(580, 610, INK, pill);
+  const contacts = contactsOf(cv);
+  if (contacts.length) { side.head(labels.contact); side.gap(10); contacts.forEach(v => { side.add(0, (c, y) => dot(c, 87, y + 16, 8, GOLD), true); side.text(v, 20, 400, '#fff', false, 44); side.gap(22); }); side.gap(30); }
+  const skills = skillRows(cv, 'skill');
+  if (skills.length) {
+    side.head(labels.skill); side.gap(10);
+    skills.forEach(r => { side.text(r.name, 21, 600, '#fff', true); side.add(40, (c, y) => { c.strokeStyle = '#fff'; c.lineWidth = 2; c.strokeRect(75, y + 6, 340, 12); c.fillStyle = GOLD; c.fillRect(78, y + 9, 3.34 * percent(r.pct), 6); }); });
+  }
+  ['edu', 'exp'].forEach(s => {
+    const rows = filled(cv, s); if (!rows.length) return;
+    main.head(labels[s]); main.gap(14);
+    rows.forEach(r => {
+      main.add(0, (c, y) => dot(c, 555, y + 18, 9, GOLD), true);
+      main.text(r.role, 23, 700, INK, true); main.text(r.time, 19, 600, '#555', true);
+      wrap(r.org, font(17, 700), 560).forEach(t => main.add(38, (c, y) => { c.font = font(17, 700); box(c, 580, y + 3, c.measureText(t).width + 28, 30, 15, GOLD); c.fillStyle = INK; c.fillText(t, 594, y + 24); }, true));
+      main.text(r.about, 19, 400, '#555'); main.gap(26);
+    });
+  });
+  const nameLines = wrap(cv.name, font(66, 700), 620), titleLines = wrap(cv.title, font(31), 620);
+  const top = Math.max(390, 90 + nameLines.length * 78 + titleLines.length * 42 + 50);
+  return sheets(main, side, top, 470, scale, (c, p) => {
+    c.fillStyle = '#fff'; c.fillRect(0, 0, W, H);
+    c.fillStyle = GRN; c.fillRect(0, 0, 490, H);
+    box(c, W - 24, H - 200, 14, 170, 7, '#ff9f7a'); box(c, 30, 100, 14, 90, 7, GOLD);
+    if (p) return;
+    dot(c, 250, 250, 165, GOLD); circlePhoto(c, img, 250, 250, 152);
+    const y = lines(c, nameLines, 580, 90, 66, 700, INK, 1.18);
+    lines(c, titleLines, 580, y + 8, 31, 400, '#222', 1.35);
+  });
+}
+
+/* ডিজাইন ৬: হীরা-আকৃতির ছবি (সবুজ / কমলা) */
+function paint6(cv, labels, img, scale) {
+  const ACC = cv.color === 'orange' ? '#eda61f' : '#9ac41f', DARK = '#242906';
+  const head = (c, y, str, x) => { c.fillStyle = ACC; c.fillRect(x, y + 14, 290, 42); c.font = font(25, 700); c.fillStyle = DARK; c.fillText(str, x + 22, y + 44, 256); };
+  const side = column(60, 350, '#fff', head), main = column(510, 670, '#222', head);
+  const contacts = [cv.email, cv.web, cv.phone].filter(v => v.trim());
+  if (contacts.length) { side.head(labels.contact); contacts.forEach(v => { side.add(0, (c, y) => dot(c, 68, y + 15, 8, ACC), true); side.text(v, 19, 400, '#eee', false, 28); side.gap(8); }); side.gap(16); }
+  ['skill', 'lang'].forEach(s => {
+    const rows = skillRows(cv, s); if (!rows.length) return;
+    side.head(labels[s]);
+    rows.forEach(r => side.add(40, (c, y) => { c.font = font(19, 600); c.fillStyle = '#fff'; c.fillText(r.name, 60, y + 26, 165); c.strokeStyle = ACC; c.lineWidth = 2; c.strokeRect(240, y + 12, 170, 15); c.fillStyle = ACC; c.fillRect(240, y + 12, 1.7 * percent(r.pct), 15); }));
+    side.gap(18);
+  });
+  const refs = filled(cv, 'ref');
+  if (refs.length) { side.head(labels.ref); refs.forEach(r => { side.text(r.name, 25, 700, '#fff', true); [r.address, r.email, r.phone].forEach(v => side.text(v, 18, 400, '#ddd')); side.gap(16); }); }
+  if (cv.about.trim()) { main.head(labels.about); main.text(cv.about, 20, 400, '#666'); main.gap(22); }
+  ['edu', 'exp'].forEach(s => {
+    const rows = filled(cv, s); if (!rows.length) return;
+    main.head(labels[s]);
+    rows.forEach(r => { main.text(s === 'edu' ? r.org || r.role : r.role, 22, 700, '#222', true); main.text(s === 'edu' ? (r.org ? r.role : '') : r.org, 19, 600, '#444', true); main.text(r.time, 19, 400, '#444', !!r.about); main.text(r.about, 19, 400, '#777'); main.gap(20); });
+  });
+  const nameLines = wrap(String(cv.name).toUpperCase(), font(48, 700), 580), titleLines = wrap(cv.title, font(28), 580);
+  const banH = Math.max(160, 40 + nameLines.length * 58 + titleLines.length * 38), top = Math.max(480, 160 + banH + 60);
+  return sheets(main, side, top, 520, scale, (c, p) => {
+    c.fillStyle = '#fff'; c.fillRect(0, 0, W, H);
+    c.fillStyle = DARK; c.fillRect(0, 0, 450, H);
+    if (p) return;
+    poly(c, ACC, [[0, 0], [320, 0], [0, 390]]);
+    const mid = 160 + banH / 2;
+    poly(c, ACC, [[405, 160], [1130, 160], [1190, mid], [1130, 160 + banH], [405, 160 + banH], [465, mid]]);
+    const diamond = (cx, r, fill) => { c.save(); c.translate(cx, 270); c.rotate(Math.PI / 4); box(c, -r, -r, r * 2, r * 2, 26, fill); c.restore(); };
+    diamond(290, 140, ACC); diamond(225, 152, '#fff'); diamond(225, 138, '#eee');
+    c.save(); c.beginPath(); c.moveTo(225, 83); c.lineTo(412, 270); c.lineTo(225, 457); c.lineTo(38, 270); c.clip(); photo(c, img, 55, 100, 340); c.restore();
+    const y = lines(c, nameLines, 510, 160 + (banH - nameLines.length * 58 - titleLines.length * 38) / 2, 48, 700, '#fff', 1.2);
+    lines(c, titleLines, 510, y, 28, 400, '#fff', 1.35);
+  });
+}
+
+/* প্রতিটি ডিজাইন: কোন কোন ঘর ফর্মে আসবে ও কীভাবে আঁকা হবে */
+const CONTACT = ['name', 'title', 'phone', 'email', 'web', 'address'];
+const TPL = {
+  1: { name: ['মিন্ট ঢেউ', 'Mint wave'], base: [...CONTACT, 'about', 'fb', 'tw', 'yt', 'li', 'pin'], secs: ['edu', 'exp'], paint: paint1 },
+  2: { name: ['কমলা তেরছা', 'Orange diagonal'], base: ['name', 'title', 'phone', 'email', 'address', 'about'], secs: ['exp', 'edu', 'skill', 'ref'], paint: paint2 },
+  3: { name: ['হলুদ বড় ছবি', 'Big photo'], base: [...CONTACT, 'about'], secs: ['exp', 'edu', 'skill', 'award'], paint: paint3 },
+  4: { name: ['কমলা ব্যানার', 'Orange banner'], base: [...CONTACT, 'ig', 'tw', 'wa'], secs: ['exp', 'edu', 'skill'], paint: paint4 },
+  5: { name: ['সবুজ-সোনালি', 'Green gold'], base: CONTACT, secs: ['exp', 'edu', 'skill'], paint: paint5 },
+  6: { name: ['হীরা আকৃতি', 'Diamond'], base: ['name', 'title', 'phone', 'email', 'web', 'about'], secs: ['exp', 'edu', 'skill', 'lang', 'ref'], paint: paint6 },
+  7: { name: ['হলুদ টাইমলাইন', 'Yellow timeline'], base: [...CONTACT, 'about'], secs: ['exp', 'edu', 'skill', 'ref'], paint: paint7 }
+};
+/* ফর্মের ধাপ: যে ডিজাইনে যে অংশ নেই, সেই ধাপ বাদ যায় */
+const stepList = () => [['base'], ['exp', 'edu'], ['skill', 'lang', 'award', 'ref']].map(g => g.filter(s => s === 'base' || tpl().secs.includes(s))).filter(g => g.length);
+const tpl = () => TPL[d.tpl] || TPL[7];
+const makeLabels = () => ({ about: L('আমার সম্পর্কে','About Me'), contact: L('যোগাযোগ','Contact'), exp: L(...SEC.exp), edu: L(...SEC.edu), skill: L(...SEC.skill), ref: L(...SEC.ref), lang: L(...SEC.lang), award: L(...SEC.award), profile: L('প্রোফাইল','Profile'), social: L('সোশ্যাল মিডিয়া','Find me online') });
+async function draw(cv, labels, scale = 2, sample = null) {
+  const all = JSON.stringify(cv) + JSON.stringify(labels);
+  await Promise.all([400, 600, 700].map(w => document.fonts.load(`${w} 30px "Hind Siliguri"`, all)));
+  const img = sample || await new Promise((ok, no) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = no; i.src = cv.photo; });
+  if (cv.tpl === 1 && cv.web.trim() && !window.qrcode) await new Promise(ok => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js'; s.onload = ok; s.onerror = () => { s.remove(); ok(); }; document.head.appendChild(s); });
+  return (TPL[cv.tpl] || TPL[7]).paint(cv, labels, img, scale);
+}
+
+/* ---------- ডিজাইন বাছাইয়ের প্রিভিউ (নমুনা তথ্য দিয়ে) ---------- */
+function sampleData(t) {
+  return { ...blank(), tpl: t, name: L('রহিম উদ্দিন','Rahim Uddin'), title: L('গ্রাফিক ডিজাইনার','Graphic Designer'), phone: L('০১৭১২-৩৪৫৬৭৮','01712-345678'), email: 'rahim@gmail.com', web: 'www.rahim.com', address: L('সদর, বরিশাল','Sadar, Barishal'), fb: 'rahim.uddin', ig: 'rahim.uddin', tw: '@rahim', li: 'in/rahim',
+    lang: [{ name: L('বাংলা','Bangla'), pct: '100' }, { name: L('ইংরেজি','English'), pct: '70' }], award: [{ name: L('সেরা কর্মী','Best Employee'), time: L('২০২৪','2024'), about: L('ভালো কাজের জন্য','For great work') }],
+    about: L('আমি একজন পরিশ্রমী ও দক্ষ ডিজাইনার। নতুন কিছু শিখতে এবং দলের সাথে কাজ করতে ভালোবাসি।','I am a hardworking designer who loves learning new things and working in a team.'),
+    exp: [1, 2].map(() => ({ role: L('সিনিয়র ডিজাইনার','Senior Designer'), org: L('এবিসি আইটি, ঢাকা','ABC IT, Dhaka'), time: L('২০২২ - ২০২৫','2022 - 2025'), about: L('লোগো ও ওয়েব ডিজাইন করেছি','Designed logos and websites') })),
+    edu: [1, 2].map(() => ({ role: L('বিএসসি ইন সিএসই','BSc in CSE'), org: L('বরিশাল বিশ্ববিদ্যালয়','University of Barishal'), time: L('২০১৮ - ২০২২','2018 - 2022') })),
+    skill: ['Photoshop', 'Illustrator', 'MS Word'].map((name, i) => ({ name, pct: String(90 - i * 15) })),
+    ref: [{ name: L('করিম আহমেদ','Karim Ahmed'), address: L('ঢাকা','Dhaka'), phone: L('০১৮১২-৩৪৫৬৭৮','01812-345678'), email: 'karim@gmail.com' }] };
+}
+function samplePhoto() {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 300;
+  const c = cv.getContext('2d');
+  c.fillStyle = '#d7dbe0'; c.fillRect(0, 0, 300, 300);
+  dot(c, 150, 115, 58, '#8b929c'); dot(c, 150, 310, 115, '#8b929c');
+  return cv;
+}
+const thumbs = {};
+async function showThumbs() {
+  for (const t of Object.keys(TPL)) {
+    const key = t + currentLang;
+    if (!thumbs[key]) thumbs[key] = (await draw(sampleData(+t), makeLabels(), .3, samplePhoto()))[0];
+    const slot = $('aeCvRoot').querySelector(`[data-thumb="${t}"]`);
+    if (slot) slot.replaceChildren(thumbs[key]);
+  }
 }
 
 /* ---------- জেনারেট → প্রসেসিং → ভিডিও → প্রিভিউ ---------- */
@@ -13390,9 +13824,9 @@ async function generate() {
   busy = true;
   overlay().classList.remove('hidden'); show('aeCvProg');
   $('aeCvProgText').textContent = L('আপনার সিভি তৈরি হচ্ছে...','Creating your CV...');
-  const labels = { about: L('আমার সম্পর্কে','About Me'), contact: L('যোগাযোগ','Contact'), exp: L(...SEC.exp), edu: L(...SEC.edu), skill: L(...SEC.skill), ref: L(...SEC.ref) };
+  const labels = makeLabels();
   const work = (async () => {
-    const cvs = await draw(labels);
+    const cvs = await draw(d, labels);
     const ref = id ? doc(col(), id) : doc(col());
     await setDoc(ref, { ...d, updatedAt: serverTimestamp() });
     id = ref.id;
@@ -13427,7 +13861,7 @@ function result() {
 function playVideo() {
   const v = $('aeCvVideo'), play = $('aeCvPlay');
   show('aeCvVideoBox'); play.classList.add('hidden');
-  play.textContent = L('▶ ভিডিও চালু করুন','▶ Play video'); $('aeCvSkip').textContent = L('স্কিপ করুন','Skip');
+  play.innerHTML = `${ICO.play} ${L('ভিডিও চালু করুন','Play video')}`; $('aeCvSkip').textContent = L('স্কিপ করুন','Skip');
   v.onended = result; v.onerror = result;
   v.src = 'videos/cv-video.mp4';
   v.play().catch(e => { if (e.name === 'NotAllowedError') play.classList.remove('hidden'); else result(); });
@@ -13461,11 +13895,16 @@ $('aeCvRoot')?.addEventListener('change', async e => {
 $('aeCvRoot')?.addEventListener('click', async e => {
   const btn = e.target.closest('[data-act]'); if (!btn) return;
   const { act, s, i } = btn.dataset;
-  if (act === 'new') { d = blank(); id = null; step = 0; mode = 'form'; }
+  if (act === 'new') { d = blank(); id = null; step = 0; mode = 'pick'; }
+  else if (act === 'change') mode = 'pick';
+  else if (act === 'pick') { d.tpl = +btn.dataset.t; mode = 'form'; }
+  else if (act === 'color') d.color = btn.dataset.c;
+  else if (act === 'back') { if (d.photo || d.name) mode = 'form'; else { mode = 'list'; return load(); } }
   else if (act === 'edit') { const { updatedAt, ...data } = list[i].data; d = { ...blank(), ...JSON.parse(JSON.stringify(data)) }; id = list[i].id; step = 0; mode = 'form'; }
   else if (act === 'del') {
-    if (!confirm(L('এই সিভিটি মুছে ফেলবেন?','Delete this CV?'))) return;
-    try { await deleteDoc(doc(col(), list[i].id)); list.splice(i, 1); } catch (err) { toast(L('মোছা যায়নি','Delete failed'), true); }
+    const item = list[i];
+    if (!item || !await confirmDelete()) return;
+    try { await deleteDoc(doc(col(), item.id)); list = list.filter(c => c.id !== item.id); } catch (err) { toast(L('মোছা যায়নি','Delete failed'), true); }
   }
   else if (act === 'list') { mode = 'list'; return load(); }
   else if (act === 'add') { if (d[s].length >= 8) return; d[s].push({}); }
@@ -13478,7 +13917,7 @@ $('aeCvRoot')?.addEventListener('click', async e => {
     step++;
   }
   render();
-  if (act === 'next' || act === 'prev') window.scrollTo(0, 0);
+  if (['next', 'prev', 'new', 'change', 'pick'].includes(act)) window.scrollTo(0, 0);
 });
 $('aeCvSkip')?.addEventListener('click', result);
 $('aeCvPlay')?.addEventListener('click', () => { $('aeCvPlay').classList.add('hidden'); $('aeCvVideo').play().catch(result); });

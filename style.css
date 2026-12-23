@@ -5078,3 +5078,17 @@ body.light-mode #view-cv { --cv-bg:#ffffff; --cv-in:#f8fafc; --cv-tx:#0f172a; --
 #aeCvResult { max-width:640px; margin:0 auto; padding:16px; display:flex; flex-direction:column; gap:12px; }
 #aeCvPreview canvas { display:block; width:100%; height:auto; margin-bottom:12px; }
 #aeCvResult .aecv-add { color:#fff; }
+
+/* ---------- সিভি প্রিভিউ জুম ---------- */
+.aecv-zoom { overflow:hidden; border-radius:10px; margin-bottom:12px; touch-action:pan-y; box-shadow:0 8px 24px rgba(0,0,0,.35); }
+.aecv-zoom.is-zoomed { touch-action:none; }
+.aecv-zoom canvas { margin:0 !important; border-radius:0 !important; box-shadow:none !important; transform-origin:0 0; }
+
+/* ---------- ডাউনলোড বাটন glow ---------- */
+#aeCvDlRow [data-act="dlpdf"], #aeCvDlRow [data-act="dljpg"], #aeCvPdf, #aeCvJpg {
+  border:1px solid rgba(216,180,254,.7);
+  box-shadow:0 0 12px rgba(139,92,246,.8), 0 0 28px rgba(139,92,246,.5), inset 0 0 10px rgba(255,255,255,.18);
+  animation:aecvGlow 2s ease-in-out infinite;
+}
+@keyframes aecvGlow { 50% { box-shadow:0 0 18px rgba(168,85,247,1), 0 0 42px rgba(168,85,247,.7), inset 0 0 12px rgba(255,255,255,.25); } }
+@media (prefers-reduced-motion:reduce) { #aeCvDlRow .aecv-btn, #aeCvPdf, #aeCvJpg { animation:none !important; } }

@@ -1095,7 +1095,7 @@
         applyTheme();
 
         // ========== LANGUAGE SYSTEM (bn / en) ==========
-        let currentLang = localStorage.getItem('amar-elaka-lang') || 'bn';
+        let currentLang = localStorage.getItem('amar-elaka-lang') || 'en';
         const I18N = {
             bn: {
                 'settings.theme': 'অ্যাপের থিম',

@@ -13317,13 +13317,18 @@ function render() {
     showThumbs().catch(e => console.warn(e));
     return;
   }
+  if (mode === 'preview') {
+    box.innerHTML = `<div class="aecv-head"><button class="aecv-add" data-act="form">← ${L('ব্যাক','Back')}</button><h3>${L('প্রিভিউ','Preview')}</h3></div><div id="aeCvLive" class="aecv-empty">${L('প্রিভিউ তৈরি হচ্ছে...','Preparing preview...')}</div>`;
+    showPreview().catch(e => { console.warn(e); toast(L('প্রিভিউ দেখানো যায়নি','Could not show preview'), true); });
+    return;
+  }
   const steps = stepList(); step = Math.min(step, steps.length - 1);
   const colors = d.tpl === 6 ? `<div class="aecv-row">${[['green', 'সবুজ', 'Green'], ['orange', 'কমলা', 'Orange']].map(([v, b, e]) => `<button class="${d.color === v ? 'aecv-btn' : 'aecv-add'}" data-act="color" data-c="${v}">${L(b, e)}</button>`).join('')}</div>` : '';
   const body = step === 0
     ? colors + `<label class="aecv-photo">${d.photo ? `<img src="${esc(d.photo)}" alt="">` : ICO.camera}<span>${uploading ? L('আপলোড হচ্ছে...','Uploading...') : L('ছবি আপলোড করুন (আবশ্যক)','Upload photo (required)')}</span><input type="file" accept="image/*" id="aeCvFile" hidden></label>` + (d.photo ? F.base.filter(f => tpl().base.includes(f[0])).map(f => field(f, d[f[0]])).join('') : '')
     : steps[step].map(repeat).join('');
   const last = step === steps.length - 1;
-  box.innerHTML = `<div class="aecv-head"><h3>${L('ধাপ','Step')} ${step + 1}/${steps.length}</h3><button class="aecv-add" data-act="list">${L('ইতিহাস','History')}</button></div><button class="aecv-add" data-act="change">${ICO.palette} ${L('ডিজাইন','Design')}: ${L(...tpl().name)} (${L('বদলান','change')})</button>${body}<div class="aecv-row">${step ? `<button class="aecv-add" data-act="prev">${L('পূর্ববর্তী','Previous')}</button>` : ''}<button class="aecv-btn" data-act="${last ? 'gen' : 'next'}">${last ? L('জেনারেট','Generate') : L('পরবর্তী','Next')}</button></div>`;
+  box.innerHTML = `<div class="aecv-head"><button class="aecv-add" data-act="list">← ${L('ব্যাক','Back')}</button><h3>${L('ধাপ','Step')} ${step + 1}/${steps.length}</h3><button class="aecv-add" data-act="preview">${L('প্রিভিউ','Preview')}</button></div><button class="aecv-add" data-act="change">${ICO.palette} ${L('ডিজাইন','Design')}: ${L(...tpl().name)} (${L('বদলান','change')})</button>${body}<div class="aecv-row">${step ? `<button class="aecv-add" data-act="prev">${L('পূর্ববর্তী','Previous')}</button>` : ''}<button class="aecv-btn" data-act="${last ? 'gen' : 'next'}">${last ? L('জেনারেট','Generate') : L('পরবর্তী','Next')}</button></div>`;
 }
 
 async function load() {
@@ -13812,6 +13817,16 @@ async function showThumbs() {
   }
 }
 
+/* ---------- এখন পর্যন্ত পূরণ করা তথ্যের লাইভ প্রিভিউ (সেভ হয় না) ---------- */
+async function showPreview() {
+  const slot = $('aeCvLive'); // পুরোনো রেন্ডার হলে এই slot আর পেজে থাকবে না
+  const sheetsList = await draw(d, makeLabels(), 1, d.photo ? null : samplePhoto());
+  if (!slot.isConnected) return;
+  sheetsList.forEach(c => { c.style.cssText = 'display:block;width:100%;height:auto;margin-bottom:12px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.35)'; });
+  slot.className = '';
+  slot.replaceChildren(...sheetsList);
+}
+
 /* ---------- জেনারেট → প্রসেসিং → ভিডিও → প্রিভিউ ---------- */
 const overlay = () => $('aeCvOverlay');
 const show = part => ['aeCvProg', 'aeCvVideoBox', 'aeCvResult'].forEach(x => $(x).classList.toggle('hidden', x !== part));
@@ -13907,6 +13922,8 @@ $('aeCvRoot')?.addEventListener('click', async e => {
     try { await deleteDoc(doc(col(), item.id)); list = list.filter(c => c.id !== item.id); } catch (err) { toast(L('মোছা যায়নি','Delete failed'), true); }
   }
   else if (act === 'list') { mode = 'list'; return load(); }
+  else if (act === 'preview') mode = 'preview';
+  else if (act === 'form') mode = 'form';
   else if (act === 'add') { if (d[s].length >= 8) return; d[s].push({}); }
   else if (act === 'rm') d[s].splice(i, 1);
   else if (act === 'prev') step--;
@@ -13917,7 +13934,7 @@ $('aeCvRoot')?.addEventListener('click', async e => {
     step++;
   }
   render();
-  if (['next', 'prev', 'new', 'change', 'pick'].includes(act)) window.scrollTo(0, 0);
+  if (['next', 'prev', 'new', 'change', 'pick', 'preview'].includes(act)) window.scrollTo(0, 0);
 });
 $('aeCvSkip')?.addEventListener('click', result);
 $('aeCvPlay')?.addEventListener('click', () => { $('aeCvPlay').classList.add('hidden'); $('aeCvVideo').play().catch(result); });

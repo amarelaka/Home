@@ -186,7 +186,7 @@ const prevTab = window.switchTab;
 window.switchTab = (tab, ...rest) => {
   const r = prevTab(tab, ...rest), on = tab === 'portfolio';
   meta.content = on ? 'width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no' : zoom;
-  if (on) open_(); else if (location.pathname.startsWith('/portfolio')) history.replaceState(history.state, '', '/');
+  if (on) open_(); else if (location.pathname.startsWith('/portfolio') || (['/blood', '/emergency'].includes(location.pathname) && location.pathname !== '/' + tab)) history.replaceState(history.state, '', '/');
   return r;
 };
 const prevLang = window.setLanguage;
@@ -194,3 +194,5 @@ window.setLanguage = l => { prevLang(l); label(); if (app.children.length) redra
 label();
 onAuthStateChanged(auth, u => { const changed = (u?.uid || null) !== (user?.uid || null); user = u; if (changed && !$('view-portfolio').classList.contains('hidden')) open_(); });
 if (location.pathname.startsWith('/portfolio')) window.switchTab('portfolio');
+
+if (['/blood', '/emergency'].includes(location.pathname)) window.switchTab(location.pathname.slice(1));

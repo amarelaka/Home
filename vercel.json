@@ -11,6 +11,14 @@
     {
       "source": "/portfolio/:slug",
       "destination": "/index.html"
+    },
+    {
+      "source": "/blood",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/emergency",
+      "destination": "/index.html"
     }
   ]
 }

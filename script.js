@@ -2205,7 +2205,7 @@
                 return;
             }
             const url = new URL(window.location.href);
-            url.hash = section;
+            url.pathname = '/' + section; url.search = ''; url.hash = '';
             const title = section === 'blood' ? 'Amar Elaka — রক্তদাতা সন্ধান' : 'Amar Elaka — জরুরি হেল্পলাইন';
             const text = section === 'blood'
                 ? 'রক্তদাতা খুঁজতে Amar Elaka-এর রক্তদাতা বিভাগটি দেখুন।'
@@ -2239,7 +2239,7 @@
 
         // Shared section links open the requested public section on page load.
         function openSharedSectionFromHash() {
-            const section = String(window.location.hash || '').replace('#', '');
+            const section = String(window.location.hash || '').replace('#', '') || location.pathname.slice(1);
             if (['blood', 'emergency'].includes(section)) switchTab(section);
         }
         window.addEventListener('hashchange', openSharedSectionFromHash);
@@ -10108,7 +10108,7 @@
                 setTimeout(() => {
                     const publicTabs = ['services', 'emergency', 'blood', 'news', 'launch', 'train'];
                     if (currentUser || publicTabs.includes(savedTab)) {
-                        switchTab(location.pathname.startsWith('/portfolio') ? 'portfolio' : savedTab);
+                        switchTab(location.pathname.startsWith('/portfolio') ? 'portfolio' : ['/blood', '/emergency'].includes(location.pathname) ? location.pathname.slice(1) : savedTab);
                     }
                 }, 100);
             }
@@ -10285,7 +10285,7 @@
                         try {
                             const savedTab = sessionStorage.getItem('amar-elaka-tab');
                             if (savedTab && document.getElementById('view-' + savedTab) && savedTab !== 'services') {
-                                switchTab(location.pathname.startsWith('/portfolio') ? 'portfolio' : savedTab);
+                                switchTab(location.pathname.startsWith('/portfolio') ? 'portfolio' : ['/blood', '/emergency'].includes(location.pathname) ? location.pathname.slice(1) : savedTab);
                             }
                         } catch (e) {}
                         // নোটিফিকেশন লিংক ?chat=<uid> থাকলে সরাসরি ওই চ্যাট খুলবে

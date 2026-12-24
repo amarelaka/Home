@@ -2173,25 +2173,7 @@
         document.getElementById('sidebarBackdrop')?.addEventListener('click', closeSidebar);
 
         // ========== SHARE / RATE ==========
-        window.shareApp = () => {
-            if (navigator.share) {
-                navigator.share({
-                    title: 'Amar Elaka',
-                    text: 'সকল সেবা এখন হাতের মুঠোয়। স্থানীয় পরিষেবা, জরুরি হেল্পলাইন এবং রক্তদাতা খুঁজুন একই প্ল্যাটফর্মে।',
-                    url: window.location.origin
-                }).then(() => {
-                    showToast('শেয়ার সফল হয়েছে', 'check-circle', 'text-violet-400');
-                }).catch((err) => {
-                    console.log('Share failed:', err);
-                });
-            } else {
-                navigator.clipboard.writeText(window.location.origin).then(() => {
-                    showToast('লিংক কপি হয়েছে, বন্ধুদের সাথে শেয়ার করুন!', 'copy', 'text-violet-400');
-                }).catch(() => {
-                    showToast('শেয়ার করা যায়নি, লিংকটি ম্যানুয়ালি কপি করুন।', 'alert-circle', 'text-rose-400');
-                });
-            }
-        };
+        window.shareApp = () => window.aeShareApp();
 
         // ========== PROTECTED SECTION / SERVICE SHARING ==========
         async function copyShareUrl(url) {
@@ -8926,13 +8908,20 @@
         })();
         window.closeOtherDownloadSources = () => {};
         window.handleMainAppDownload = () => { openDownloadAppModal(); };
+        const AE_SHARE_TEXT = [
+            '📱 Download the Amar Elaka App',
+            'আপনার এলাকার সকল গুরুত্বপূর্ণ তথ্য ও প্রয়োজনীয় সেবা এখন হাতের মুঠোয়!',
+            'আমার এলাকা (Amar Elaka) অ্যাপের মাধ্যমে সহজেই যুক্ত থাকুন আপনার এলাকার বিভিন্ন তথ্য, আপডেট ও প্রয়োজনীয় সেবার সঙ্গে।',
+            'অ্যাপটি ডাউনলোড করুন এবং ডিজিটালভাবে যুক্ত থাকুন আপনার এলাকার সঙ্গে।',
+            '🌐 Website: https://www.amarelaka.shop',
+            '📲 Download App:\nhttps://www.amarelaka.shop/download',
+            'আমার এলাকা — আপনার এলাকার ডিজিটাল ঠিকানা।'
+        ].join('\n\n');
         window.aeShareApp = async () => {
-            const url = 'https://www.amarelaka.shop/download';
-            const d = { title: 'Amar Elaka অ্যাপ', text: aeL('Amar Elaka অ্যাপ ডাউনলোড করুন', 'Download the Amar Elaka app'), url };
             if (navigator.share) {
-                try { await navigator.share(d); }
-                catch (e) { if (e?.name !== 'AbortError') await copyShareUrl(url); }
-            } else await copyShareUrl(url);
+                try { await navigator.share({ text: AE_SHARE_TEXT }); }
+                catch (e) { if (e?.name !== 'AbortError') await copyShareUrl(AE_SHARE_TEXT); }
+            } else await copyShareUrl(AE_SHARE_TEXT);
         };
         // /download লিংক থেকে এলে ডাউনলোড পেজের আইকন, সাইজ ও ভাষা লোড হবে
         if (window.__aeDlLink) setTimeout(() => openDownloadAppModal(), 0);

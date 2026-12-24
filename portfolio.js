@@ -100,14 +100,14 @@ function form() {
   redraw = form;
   const field = (k, t) => `<label for="${k}">${t}</label><input id="${k}" value="${esc(d[k])}" maxlength="60">`;
   const rows = (k, t, ph) => `<label>${t}</label>${d[k].map((v, i) => `<div class="row">${k === 'links' ? `<span id="ic${i}">${icon(v)}</span>` : ''}<input data-k="${k}" data-i="${i}" value="${esc(v)}" placeholder="${ph}"><button data-del="${k}" data-i="${i}" aria-label="মুছুন">✕</button></div>`).join('')}<button data-add="${k}">${T('+ যোগ করুন', '+ Add')}</button>`;
-  app.innerHTML = `<div class="bar"><span></span><button id="preview">${T('প্রিভিউ', 'Preview')}</button></div><h2>${T('আমার ওয়েবসাইট (পোর্টফোলিও)', 'My Website (Portfolio)')}</h2><div class="form"><p>${T('এখানে দেওয়া তথ্য লিংক থাকলে যে কেউ দেখতে পারবে।', 'Anyone with the link can see this information.')}</p>
+  app.innerHTML = `<div class="bar"><span></span><button id="preview">${T('প্রিভিউ', 'Preview')}</button></div><h2>${T('আমার বায়ো পেজ', 'My Bio Page')}</h2><div class="form"><p>${T('এখানে দেওয়া তথ্য লিংক থাকলে যে কেউ দেখতে পারবে।', 'Anyone with the link can see this information.')}</p>
   ${field('first', T('নাম (ইংরেজিতে)', 'First name (in English)'))}${field('last', T('পদবি (ইংরেজিতে)', 'Surname (in English)'))}${field('job', T('মূল পেশা', 'Profession'))}
   <label>${T('ডিজাইন বাছুন', 'Choose a design')}</label><div class="picker">${Object.entries(DESIGNS).map(([k, v]) => `<div class="tpl ${k === d.design ? 'on' : ''}" data-tpl="${k}" role="button" tabindex="0"><div inert>${card({ ...d, design: k, first: d.first || 'আপনার', last: d.last || 'নাম', job: d.job || 'পেশা', links: ['facebook.com', 'instagram.com', 'youtube.com'], videos: [], shots: d.shots.slice(0, 1), buttons: [{ t: 'আমার ওয়েবসাইট', u: 'amarelaka.shop' }] })}</div>${T(...v)}</div>`).join('')}</div>
-  <label for="pic">${T('প্রোফাইল ছবি', 'Profile photo')}</label><input type="file" id="pic" accept="image/*"><div class="thumbs">${d.photo ? `<img src="${esc(d.photo)}" alt="">` : ''}</div>
+  <label class="pf-up">${d.photo ? `<img src="${esc(d.photo)}" alt="">` : '<i class="fa-solid fa-camera"></i>'}<span>${T('প্রোফাইল ছবি আপলোড করুন', 'Upload profile photo')}</span><input type="file" id="pic" accept="image/*" hidden></label>
   <label for="bio">${T('বিস্তারিত বায়ো', 'Detailed bio')}</label><textarea id="bio" rows="6" maxlength="2000">${esc(d.bio)}</textarea>
   ${rows('links', T('সোশ্যাল মিডিয়া ও ওয়েবসাইট লিংক', 'Social media and website links'), 'instagram.com/username')}<label>${T('নামসহ বাটন লিংক', 'Button links with titles')}</label>${d.buttons.map((b, i) => `<div class="box"><input data-b="t" data-i="${i}" value="${esc(b.t)}" placeholder="${T('বাটনের নাম', 'Button title')}" maxlength="60"><input data-b="u" data-i="${i}" value="${esc(b.u)}" placeholder="${T('লিংক', 'Link')}"><button data-del="buttons" data-i="${i}">${T('মুছুন', 'Delete')}</button></div>`).join('')}<button id="addBtn">${T('+ বাটন যোগ করুন', '+ Add button')}</button>
   ${rows('videos', T('YouTube ভিডিও', 'YouTube videos'), 'https://youtu.be/...')}
-  <label for="shot">${T('স্ক্রিনশট (সর্বোচ্চ ৬টি)', 'Screenshots (up to 6)')}</label><input type="file" id="shot" accept="image/*" multiple><div class="thumbs">${d.shots.map((s, i) => `<button data-del="shots" data-i="${i}" aria-label="মুছুন"><img src="${esc(s)}" alt=""> ✕</button>`).join('')}</div>
+  <label class="pf-up"><i class="fa-solid fa-images"></i><span>${T('স্ক্রিনশট আপলোড করুন (সর্বোচ্চ ৬টি)', 'Upload screenshots (up to 6)')}</span><input type="file" id="shot" accept="image/*" multiple hidden></label><div class="thumbs">${d.shots.map((s, i) => `<button data-del="shots" data-i="${i}" aria-label="মুছুন"><img src="${esc(s)}" alt=""> ✕</button>`).join('')}</div>
   <button class="primary" id="save">${T('সেভ করুন', 'Save')}</button></div>`;
   app.querySelectorAll('[data-tpl]').forEach(el => el.onclick = () => { d.design = el.dataset.tpl; const y = scrollY; form(); scrollTo(0, y); });
   app.querySelectorAll('[data-b]').forEach(el => el.oninput = () => d.buttons[el.dataset.i][el.dataset.b] = el.value);
@@ -180,7 +180,7 @@ async function start() {
   }
 }
 const open_ = () => start().catch(e => { console.error(e); if (!app.children.length) app.textContent = T('লোড করা যায়নি।', 'Could not load.') + ' (' + (e.code || e.message) + ')'; });
-const label = () => { const n = $('pfNavLabel'); if (n) n.textContent = T('আমার ওয়েবসাইট (পোর্টফোলিও)', 'My Website (Portfolio)'); };
+const label = () => { const n = $('pfNavLabel'); if (n) n.textContent = T('আমার বায়ো পেজ', 'My Bio Page'); };
 const meta = document.querySelector('meta[name=viewport]'), zoom = meta.content;
 const prevTab = window.switchTab;
 window.switchTab = (tab, ...rest) => {

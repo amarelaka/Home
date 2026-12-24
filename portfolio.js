@@ -124,4 +124,4 @@ async function start() {
     form();
   }
 }
-const stop = onAuthStateChanged(auth, u => { user = u; stop(); start().catch(e => { console.error(e); app.textContent = 'লোড করা যায়নি। আবার চেষ্টা করুন।'; }); });
+const stop = onAuthStateChanged(auth, u => { user = u; stop(); start().catch(e => { console.error(e); app.textContent = 'লোড করা যায়নি। আবার চেষ্টা করুন। (' + (e.code || e.message) + ')'; }); });

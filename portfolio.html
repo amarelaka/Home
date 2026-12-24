@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>পোর্টফোলিও | Amar Elaka</title>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
@@ -33,7 +33,36 @@ iframe{width:calc(100% - 32px);aspect-ratio:16/9;border:0;border-radius:16px;mar
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 #crop{position:fixed;inset:0;background:#000e;padding:16px;display:none;flex-direction:column;justify-content:center;gap:10px;z-index:9}
 #cropImg{max-width:100%;max-height:65vh}.cropper-view-box,.cropper-face{border-radius:50%}
-</style></head><body><main id="app">লোড হচ্ছে…</main>
+</style><style>
+/* সাইট ও সিভি মেকারের থিম */
+html,body{touch-action:pan-x pan-y}
+body{background:#0b0714;color:#f1f5f9}main{display:flex;flex-direction:column;gap:12px}
+h2{font-size:18px}label{font-size:12px;font-weight:600;color:#f1f5f9;margin:6px 0 -6px}
+input,textarea{background:#0b0714;border:1px solid #3b2a63;border-radius:10px;font-size:16px;color:#f1f5f9}
+.form{background:#181127;border:1px solid #3b2a63;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:12px}
+.box{display:flex;flex-direction:column;gap:6px;border:1px solid #3b2a63;border-radius:12px;padding:10px}
+button,.btn{border-radius:12px;font-weight:600;font-size:14px;border:1px dashed #3b2a63;background:#181127}
+.primary,#preview,#back{background:linear-gradient(135deg,#7c3aed,#8b5cf6);border:0}
+.picker{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tpl{border:1px solid #3b2a63;border-radius:14px;padding:8px;text-align:center;font-size:13px;cursor:pointer}.tpl.on{border:2px solid #8b5cf6}
+.tpl>div{height:230px;overflow:hidden;border-radius:8px;pointer-events:none;margin-bottom:6px}.tpl .card{zoom:.38;animation:none;min-height:605px;width:100%}
+.badge{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:21px}.badge img{width:24px}
+.icons a{background:#fff;border:0;width:48px;height:48px}
+.links{padding:12px 18px;display:flex;flex-direction:column;gap:10px}
+.links a{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;color:inherit;text-decoration:none;background:#ffffff26;border:1px solid #ffffff55;backdrop-filter:blur(12px);text-align:left}
+.links b{flex:1;overflow-wrap:anywhere}.links small{font-family:'Playfair Display';font-size:18px}
+.ph{display:grid;place-items:center;background:#8a94a6;color:#fff;font-size:64px}
+.arch .photo{width:86%;height:390px}
+.cover header{background-size:cover;background-position:center;padding:22px 12px 100px}.cover .job{letter-spacing:1px}.cover h1{font-size:56px;line-height:1}
+.cover .links a{background:none;border:0;border-top:1px solid #0003;border-radius:0}
+.wins{position:relative;height:370px;margin:20px 0}.wins figure{position:absolute;width:62%;height:320px;left:19%;top:36px;background:#333;border-radius:8px;overflow:hidden;box-shadow:0 14px 30px #0005}
+.wins figcaption{text-align:left;padding:2px 10px;font-size:11px;color:#999}.wins .win{width:100%;height:296px;object-fit:cover;display:grid}
+.wins .w1{transform:translate(-22%,-30px) rotate(-7deg)}.wins .w2{transform:translate(24%,-16px) rotate(8deg)}
+.wins .w1 .win,.wins .w2 .win{filter:sepia(1) saturate(7) hue-rotate(-50deg) brightness(.7)}.wins .w3 .win{filter:sepia(1) saturate(4) hue-rotate(220deg) brightness(.75)}
+.stack .links{background:#e30613;color:#fff;margin:0 18px;border-radius:24px}
+.wave header{padding-top:60px}.wave .photo{width:130px;height:130px;margin-top:0}.wave h1{font-family:'Playfair Display','Hind Siliguri'}
+.wave .links a{background:#fff;border:0;border-radius:6px}.wave .links small,.glass .links small,.arch .links small,.stack .links small{display:none}
+</style></head><body><main id="app"></main>
 <div id="crop"><div style="height:65vh"><img id="cropImg" alt=""></div><button class="primary" id="cropOk">ক্রপ করে রাখুন</button><button id="cropNo">বাতিল</button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
 <script type="module" src="/portfolio.js"></script></body></html>

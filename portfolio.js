@@ -27,19 +27,31 @@ function icon(v) {
 const ytId = v => (v || '').match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/|live\/)([\w-]{11})/)?.[1];
 const slugify = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
+const COLORS = { facebook: '#1877f2', instagram: 'radial-gradient(circle at 30% 107%,#fdf497 0 5%,#fd5949 45%,#d6249f 60%,#285aeb 90%)', youtube: '#f00', tiktok: '#000', 'x-twitter': '#000', linkedin: '#0a66c2', github: '#181717', whatsapp: '#25d366', telegram: '#229ed9', snapchat: '#e6c200', pinterest: '#e60023', threads: '#000', spotify: '#1db954', discord: '#5865f2', reddit: '#ff4500', behance: '#1769ff' };
+function badge(l) {
+  const i = icon(l), k = i.match(/fa-brands fa-([\w-]+)/)?.[1];
+  return `<span class="badge${i.startsWith('<img') ? ' fav' : ''}" style="background:${COLORS[k] || (i.startsWith('<img') ? '#fff' : '#7c3aed')}">${i}</span>`;
+}
 function card(p) {
-  const name = esc(`${p.first} ${p.last}`);
-  return `<article class="card ${DESIGNS[p.design] ? p.design : 'arch'}"><header>${p.photo ? `<img class="photo" src="${esc(p.photo)}" alt="${name}">` : ''}<h1>${name}</h1><p class="job">${esc(p.job)}</p></header>
-  <nav class="icons">${p.links.map(l => fixUrl(l) && `<a href="${esc(fixUrl(l))}" target="_blank" rel="noopener nofollow" aria-label="${esc(l)}">${icon(l)}</a>`).join('')}</nav>
+  const name = esc(`${p.first} ${p.last}`), job = `<p class="job">${esc(p.job)}</p>`, h1 = `<h1>${name}</h1>`;
+  const pic = cls => p.photo ? `<img class="${cls}" src="${esc(p.photo)}" alt="${name}">` : `<span class="${cls} ph"><i class="fa-solid fa-user"></i></span>`;
+  const kind = DESIGNS[p.design] ? p.design : 'arch';
+  const head = kind === 'cover' ? `<header ${p.shots[0] ? `style="background-image:linear-gradient(#0004,#0004),url('${esc(p.shots[0])}')"` : ''}>${job}${h1}</header>${pic('photo')}`
+    : kind === 'stack' ? `${h1}<div class="wins">${[1, 2, 3].map(n => `<figure class="w${n}"><figcaption>● ● ●</figcaption>${pic('win')}</figure>`).join('')}</div>${job}`
+    : `<header>${pic('photo')}</header>${h1}${job}`;
+  return `<article class="card ${kind}">${head}
+  <nav class="icons">${p.links.map(l => fixUrl(l) && `<a href="${esc(fixUrl(l))}" target="_blank" rel="noopener nofollow" aria-label="${esc(l)}">${badge(l)}</a>`).join('')}</nav>
   <p class="bio">${esc(p.bio)}</p>${p.videos.map(ytId).filter(Boolean).map(id => `<iframe src="https://www.youtube-nocookie.com/embed/${id}" title="YouTube" allowfullscreen></iframe>`).join('')}
+  <div class="links">${(p.buttons || []).filter(b => fixUrl(b.u)).map((b, n) => `<a href="${esc(fixUrl(b.u))}" target="_blank" rel="noopener nofollow">${badge(b.u)}<b>${esc(b.t || b.u)}</b><small>${String(n + 1).padStart(2, '0')}</small></a>`).join('')}</div>
   <div class="shots">${p.shots.map(s => `<img src="${esc(s)}" alt="স্ক্রিনশট" loading="lazy">`).join('')}</div></article>`;
 }
 function view(p, owner, preview) {
   app.innerHTML = `<div class="bar"><a class="btn" href="/" aria-label="হোম"><i class="fa-solid fa-house"></i></a><span>${preview ? '<button id="back">ফিরে যান</button>' : `<button id="copy" aria-label="লিংক কপি"><i class="fa-solid fa-copy"></i></button> ${owner ? '<button id="edit" aria-label="সম্পাদনা"><i class="fa-solid fa-pencil"></i></button>' : ''}`}</span></div>${card(p)}`;
+  if (!preview) try { localStorage.setItem('pf:' + location.pathname, JSON.stringify(p)); } catch {}
   if (preview) $('back').onclick = form;
   else {
     $('copy').onclick = () => { const link = `${location.origin}/portfolio/${p.slug}`; navigator.clipboard.writeText(link).then(() => alert('লিংক কপি হয়েছে'), () => prompt('লিংকটি কপি করুন', link)); };
-    if (owner) $('edit').onclick = () => { d = structuredClone(p); form(); };
+    if (owner) $('edit').onclick = () => { d = { buttons: [], ...structuredClone(p) }; form(); };
   }
 }
 async function upload(blob) {
@@ -51,15 +63,19 @@ async function upload(blob) {
 function form() {
   const field = (k, t) => `<label for="${k}">${t}</label><input id="${k}" value="${esc(d[k])}" maxlength="60">`;
   const rows = (k, t, ph) => `<label>${t}</label>${d[k].map((v, i) => `<div class="row">${k === 'links' ? `<span id="ic${i}">${icon(v)}</span>` : ''}<input data-k="${k}" data-i="${i}" value="${esc(v)}" placeholder="${ph}"><button data-del="${k}" data-i="${i}" aria-label="মুছুন">✕</button></div>`).join('')}<button data-add="${k}">+ যোগ করুন</button>`;
-  app.innerHTML = `<div class="bar"><a class="btn" href="/">হোম</a><button id="preview">প্রিভিউ</button></div><h2>আমার ওয়েবসাইট (পোর্টফোলিও)</h2><p>এখানে দেওয়া তথ্য লিংক থাকলে যে কেউ দেখতে পারবে।</p>
+  app.innerHTML = `<div class="bar"><a class="btn" href="/">হোম</a><button id="preview">প্রিভিউ</button></div><h2>আমার ওয়েবসাইট (পোর্টফোলিও)</h2><div class="form"><p>এখানে দেওয়া তথ্য লিংক থাকলে যে কেউ দেখতে পারবে।</p>
   ${field('first', 'নাম (ইংরেজিতে)')}${field('last', 'পদবি (ইংরেজিতে)')}${field('job', 'মূল পেশা')}
-  <label for="design">ডিজাইন</label><select id="design">${Object.entries(DESIGNS).map(([k, v]) => `<option value="${k}" ${k === d.design ? 'selected' : ''}>${v}</option>`).join('')}</select>
+  <label>ডিজাইন বাছুন</label><div class="picker">${Object.entries(DESIGNS).map(([k, v]) => `<div class="tpl ${k === d.design ? 'on' : ''}" data-tpl="${k}" role="button" tabindex="0"><div inert>${card({ ...d, design: k, first: d.first || 'আপনার', last: d.last || 'নাম', job: d.job || 'পেশা', links: ['facebook.com', 'instagram.com', 'youtube.com'], videos: [], shots: d.shots.slice(0, 1), buttons: [{ t: 'আমার ওয়েবসাইট', u: 'amarelaka.shop' }] })}</div>${v}</div>`).join('')}</div>
   <label for="pic">প্রোফাইল ছবি</label><input type="file" id="pic" accept="image/*"><div class="thumbs">${d.photo ? `<img src="${esc(d.photo)}" alt="">` : ''}</div>
   <label for="bio">বিস্তারিত বায়ো</label><textarea id="bio" rows="6" maxlength="2000">${esc(d.bio)}</textarea>
-  ${rows('links', 'সোশ্যাল মিডিয়া ও ওয়েবসাইট লিংক', 'instagram.com/username')}${rows('videos', 'YouTube ভিডিও', 'https://youtu.be/...')}
+  ${rows('links', 'সোশ্যাল মিডিয়া ও ওয়েবসাইট লিংক', 'instagram.com/username')}<label>নামসহ বাটন লিংক</label>${d.buttons.map((b, i) => `<div class="box"><input data-b="t" data-i="${i}" value="${esc(b.t)}" placeholder="বাটনের নাম" maxlength="60"><input data-b="u" data-i="${i}" value="${esc(b.u)}" placeholder="লিংক"><button data-del="buttons" data-i="${i}">মুছুন</button></div>`).join('')}<button id="addBtn">+ বাটন যোগ করুন</button>
+  ${rows('videos', 'YouTube ভিডিও', 'https://youtu.be/...')}
   <label for="shot">স্ক্রিনশট (সর্বোচ্চ ৬টি)</label><input type="file" id="shot" accept="image/*" multiple><div class="thumbs">${d.shots.map((s, i) => `<button data-del="shots" data-i="${i}" aria-label="মুছুন"><img src="${esc(s)}" alt=""> ✕</button>`).join('')}</div>
-  <button class="primary" id="save">সেভ করুন</button>`;
-  app.querySelectorAll('#first,#last,#job,#bio,#design').forEach(el => el.oninput = () => d[el.id] = el.value);
+  <button class="primary" id="save">সেভ করুন</button></div>`;
+  app.querySelectorAll('[data-tpl]').forEach(el => el.onclick = () => { d.design = el.dataset.tpl; const y = scrollY; form(); scrollTo(0, y); });
+  app.querySelectorAll('[data-b]').forEach(el => el.oninput = () => d.buttons[el.dataset.i][el.dataset.b] = el.value);
+  $('addBtn').onclick = () => { if (d.buttons.length < 10) d.buttons.push({ t: '', u: '' }); form(); };
+  app.querySelectorAll('#first,#last,#job,#bio').forEach(el => el.oninput = () => d[el.id] = el.value);
   app.querySelectorAll('[data-k]').forEach(el => el.oninput = () => { const { k, i } = el.dataset; d[k][i] = el.value; if (k === 'links') $('ic' + i).innerHTML = icon(el.value); });
   app.querySelectorAll('[data-add]').forEach(b => b.onclick = () => { const a = d[b.dataset.add]; if (a.length < (b.dataset.add === 'links' ? 12 : 4)) a.push(''); form(); });
   app.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { d[b.dataset.del].splice(b.dataset.i, 1); form(); });
@@ -100,7 +116,7 @@ async function save() {
         for (let n = 1; ; n++) { s = n > 1 ? `${base}-${n}` : base; if (!(await t.get(doc(db, 'portfolioSlugs', s))).exists()) break; }
         t.set(doc(db, 'portfolioSlugs', s), { uid: user.uid });
       }
-      t.set(mine, { ...d, slug: s, links: d.links.filter(fixUrl), videos: d.videos.filter(ytId), updatedAt: serverTimestamp() });
+      t.set(mine, { ...d, slug: s, links: d.links.filter(fixUrl), videos: d.videos.filter(ytId), buttons: d.buttons.filter(b => fixUrl(b.u)), updatedAt: serverTimestamp() });
       return s;
     });
     saved = (await getDoc(doc(db, 'portfolios', user.uid))).data();
@@ -120,8 +136,9 @@ async function start() {
   } else {
     const p = await getDoc(doc(db, 'portfolios', user.uid));
     if (p.exists()) return view(p.data(), true);
-    d = { first: '', last: '', job: '', bio: '', photo: '', design: 'arch', links: [''], videos: [''], shots: [] };
+    d = { first: '', last: '', job: '', bio: '', photo: '', design: 'arch', links: [''], videos: [''], shots: [], buttons: [] };
     form();
   }
 }
-const stop = onAuthStateChanged(auth, u => { user = u; stop(); start().catch(e => { console.error(e); app.textContent = 'লোড করা যায়নি। আবার চেষ্টা করুন। (' + (e.code || e.message) + ')'; }); });
+try { const c = JSON.parse(localStorage.getItem('pf:' + location.pathname)); if (c) view(c, false); } catch {}
+const stop = onAuthStateChanged(auth, u => { user = u; stop(); start().catch(e => { console.error(e); if (!app.children.length) app.textContent = 'লোড করা যায়নি। আবার চেষ্টা করুন। (' + (e.code || e.message) + ')'; }); });

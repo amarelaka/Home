@@ -82,3 +82,16 @@
 #view-portfolio #del{background:#e11d48!important}
 #view-portfolio .form,#view-portfolio .form button,#view-portfolio .form label{color:#f1f5f9}
 #pfToast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:300;background:#181127;color:#fff;border:1px solid #8b5cf6;border-radius:12px;padding:10px 18px;max-width:90vw;overflow-wrap:anywhere}
+
+/* লাইট মোড */
+body.light-mode #view-portfolio .form,body.light-mode #view-portfolio .box{background:#fff!important;border:1px solid #cbd5e1!important;color:#0f172a!important}
+body.light-mode #view-portfolio .form label,body.light-mode #view-portfolio .form p,body.light-mode #view-portfolio .tpl,body.light-mode #view-portfolio h2{color:#0f172a!important}
+body.light-mode #view-portfolio .form input,body.light-mode #view-portfolio .form textarea{background:#f8fafc!important;color:#0f172a!important;border:1.5px solid #94a3b8!important;border-radius:10px!important}
+body.light-mode #view-portfolio .form input::placeholder,body.light-mode #view-portfolio .form textarea::placeholder{color:#64748b!important}
+body.light-mode #view-portfolio .form input:focus,body.light-mode #view-portfolio .form textarea:focus{border-color:#7c3aed!important}
+body.light-mode #view-portfolio .form button:not(.primary):not(.thumbs button){background:#f1f5f9!important;color:#0f172a!important;border:1px dashed #7c3aed!important}
+body.light-mode #view-portfolio .tpl{background:#f8fafc!important;border-color:#cbd5e1}
+body.light-mode #view-portfolio .tpl.on{border-color:#7c3aed!important}
+body.light-mode #view-portfolio #save{background:linear-gradient(135deg,#7c3aed,#8b5cf6)!important;color:#fff!important}
+/* নিচের মেনুর আড়ালে যেন সেভ বাটন না পড়ে */
+#view-portfolio{padding-bottom:110px}

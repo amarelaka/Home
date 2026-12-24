@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>পোর্টফোলিও | Amar Elaka</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Hind Siliguri',sans-serif;background:#0b0714;color:#fff;min-height:100vh}
+main{max-width:460px;margin:auto;padding:14px}
+.bar{display:flex;justify-content:space-between;margin-bottom:12px}
+button,.btn{font:inherit;color:inherit;background:#ffffff1c;border:1px solid #ffffff40;border-radius:14px;padding:10px 14px;cursor:pointer;text-decoration:none;backdrop-filter:blur(10px)}
+.primary{background:#7c3aed;width:100%;margin-top:14px}
+label{display:block;margin:12px 0 4px;font-size:14px;color:#c4b5fd}
+input,textarea,select{width:100%;font:inherit;color:#fff;background:#181127;border:1px solid #4c2a85;border-radius:12px;padding:10px}
+.row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.row>i,.row>img{width:24px;height:24px;font-size:22px;text-align:center}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.thumbs img{width:72px;height:72px;object-fit:cover;border-radius:10px}
+.card{--fg:#fff;--bg:#2d5038;color:var(--fg);background:var(--bg);border-radius:28px;overflow:hidden;text-align:center;padding-bottom:24px}
+.photo{width:170px;height:170px;border-radius:50%;object-fit:cover;margin:26px auto 0;display:block}
+.card h1{font-size:36px;line-height:1.2;padding:14px 16px 0;overflow-wrap:anywhere}.job{opacity:.75}
+.bio{white-space:pre-wrap;padding:14px 22px;overflow-wrap:anywhere}
+.icons{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;padding:14px}
+.icons a{width:46px;height:46px;display:grid;place-items:center;border-radius:50%;color:inherit;font-size:22px;background:#ffffff30;border:1px solid #ffffff60;backdrop-filter:blur(12px);transition:transform .2s}
+.icons a:active,.icons a:hover{transform:scale(1.15)}.icons img{width:24px}
+iframe{width:calc(100% - 32px);aspect-ratio:16/9;border:0;border-radius:16px;margin-top:10px}
+.shots{display:flex;gap:10px;overflow-x:auto;padding:14px 16px 0}.shots img{height:280px;border-radius:14px}
+.arch .photo{width:84%;height:380px;border-radius:999px 999px 0 0}.arch{--fg:#ffc7bd}
+.cover{--bg:#f0efe4;--fg:#17202a}.cover header{background:#94b4c1;color:#fff;padding:20px 0 90px}.cover h1{font-family:'Playfair Display','Hind Siliguri';font-size:52px;text-transform:uppercase}.cover .photo{width:250px;height:250px;margin-top:-75px}
+.stack{--bg:#ece2f4;--fg:#1c0b52}.stack header{display:flex;flex-direction:column-reverse}.stack .photo{width:66%;height:330px;border-radius:8px;border-top:24px solid #333;box-shadow:-34px -18px 0 -6px #c8102e,34px 18px 0 -6px #8b0a1e;margin-bottom:18px}
+.wave{--bg:#f4f1ff;--fg:#29235c}.wave header{background:radial-gradient(130% 75% at 50% 100%,#f4f1ff 62%,transparent 63%),linear-gradient(110deg,#ff6250,#e8c6ff);padding-top:40px}.wave .photo{width:140px;height:140px;border:6px solid #fff}
+.glass{--bg:linear-gradient(150deg,#4f2bd8,#0f766e 60%,#be185d)}.glass .photo{border:4px solid #ffffff80}
+@keyframes up{from{opacity:0;transform:translateY(16px)}}.card{animation:up .5s ease}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#crop{position:fixed;inset:0;background:#000e;padding:16px;display:none;flex-direction:column;justify-content:center;gap:10px;z-index:9}
+#cropImg{max-width:100%;max-height:65vh}.cropper-view-box,.cropper-face{border-radius:50%}
+</style></head><body><main id="app">লোড হচ্ছে…</main>
+<div id="crop"><div style="height:65vh"><img id="cropImg" alt=""></div><button class="primary" id="cropOk">ক্রপ করে রাখুন</button><button id="cropNo">বাতিল</button></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
+<script type="module" src="/portfolio.js"></script></body></html>

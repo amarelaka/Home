@@ -6,11 +6,11 @@
     },
     {
       "source": "/portfolio",
-      "destination": "/portfolio.html"
+      "destination": "/index.html"
     },
     {
       "source": "/portfolio/:slug",
-      "destination": "/portfolio.html"
+      "destination": "/index.html"
     }
   ]
 }

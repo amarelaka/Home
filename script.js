@@ -538,6 +538,7 @@
             } catch (err) { console.warn('Site analytics event not saved. Check Firestore siteAnalytics create rules:', err?.code || err?.message); }
         }
         function startGuestPreviewTimer() {
+            if (location.pathname.startsWith('/portfolio')) return;
             if (guestRedirectTimer) clearTimeout(guestRedirectTimer);
             let startedAt = Number(sessionStorage.getItem('ae_guest_started_at') || 0);
             if (!startedAt) { startedAt = Date.now(); sessionStorage.setItem('ae_guest_started_at', String(startedAt)); }
@@ -3792,7 +3793,7 @@
                 showToast('প্রিমিয়াম সাবস্ক্রিপশন বর্তমানে উপলব্ধ নয়', 'crown', 'text-slate-400');
                 return;
             }
-            if (!currentUser && !['services', 'emergency', 'blood', 'news', 'launch', 'train'].includes(tabName)) {
+            if (!currentUser && !['portfolio', 'services', 'emergency', 'blood', 'news', 'launch', 'train'].includes(tabName)) {
                 showAuthScreen(); switchAuthTab('login'); return;
             }
             currentTab = tabName;
@@ -10118,7 +10119,7 @@
                 setTimeout(() => {
                     const publicTabs = ['services', 'emergency', 'blood', 'news', 'launch', 'train'];
                     if (currentUser || publicTabs.includes(savedTab)) {
-                        switchTab(savedTab);
+                        switchTab(location.pathname.startsWith('/portfolio') ? 'portfolio' : savedTab);
                     }
                 }, 100);
             }
@@ -10295,7 +10296,7 @@
                         try {
                             const savedTab = sessionStorage.getItem('amar-elaka-tab');
                             if (savedTab && document.getElementById('view-' + savedTab) && savedTab !== 'services') {
-                                switchTab(savedTab);
+                                switchTab(location.pathname.startsWith('/portfolio') ? 'portfolio' : savedTab);
                             }
                         } catch (e) {}
                         // নোটিফিকেশন লিংক ?chat=<uid> থাকলে সরাসরি ওই চ্যাট খুলবে
@@ -10744,7 +10745,7 @@
                     const rForm = document.getElementById('registerForm');
                     if (rForm && !rForm.classList.contains('hidden')) { try { switchAuthTab('login'); } catch (e) {} return false; }
                     let expired = false;
-                    try { expired = sessionStorage.getItem('ae_guest_preview_expired') === '1'; } catch (e) {}
+                    try { expired = !location.pathname.startsWith('/portfolio') && sessionStorage.getItem('ae_guest_preview_expired') === '1'; } catch (e) {}
                     if (!currentUser && !expired) { showGuestApp(); return false; }
                     // গেস্ট সময় শেষ: লগইন বাধ্যতামূলক, তাই ভেতরে ফেরানো যাবে না → বের হওয়ার নিয়ম
                     return confirmExit();

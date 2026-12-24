@@ -32,11 +32,11 @@
     <meta property="twitter:description" content="স্থানীয় পরিষেবা, জরুরি হেল্পলাইন এবং রক্তদাতা খুঁজুন একই প্ল্যাটফর্মে।">
     <meta property="twitter:image" content="https://www.amarelaka.shop/apple-touch-icon.png">
 
-    <link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
-    <link rel="icon" type="image/png" sizes="96x96" href="favicon-96.png">
-    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-    <link rel="apple-touch-icon" href="apple-touch-icon.png">
-    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="manifest" href="/manifest.json">
 
     <script src="https://unpkg.com/lucide@0.525.0/dist/umd/lucide.js" defer></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -45,9 +45,11 @@
     
 
 
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="tailwind.css">
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/tailwind.css">
 
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet"><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet"><link href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css" rel="stylesheet">
+<link rel="stylesheet" href="/portfolio.css">
 </head>
 
 <body class="text-slate-100 min-h-[100dvh]">
@@ -372,7 +374,7 @@
                     <button type="button" onclick="sidebarNav('train')" data-nav="train" class="sidebar-item"><i data-lucide="train-front"></i><span data-i18n="nav.train">ট্রেনের সময়সূচী</span></button>
                     <button type="button" onclick="sidebarNav('cv')" data-nav="cv" class="sidebar-item"><i data-lucide="file-user"></i><span id="aeCvNavLabel">সিভি মেকার</span></button>
 <button type="button" onclick="sidebarNav('map')" data-nav="map" class="sidebar-item"><i data-lucide="map-pinned"></i><span data-i18n="nav.map">লাইভ ম্যাপ</span></button>
-<button type="button" onclick="location.href='/portfolio'" class="sidebar-item"><i data-lucide="globe"></i><span>আমার ওয়েবসাইট (পোর্টফোলিও)</span></button>
+<button type="button" onclick="history.replaceState(null,'','/portfolio');sidebarNav('portfolio')" data-nav="portfolio" class="sidebar-item"><i data-lucide="globe"></i><span id="pfNavLabel">আমার ওয়েবসাইট (পোর্টফোলিও)</span></button>
                 </div>
             </div>
 
@@ -1292,7 +1294,8 @@
             </div>
 
             <!-- SETTINGS PAGE (পূর্ণ পেজ — মোডাল নয়) -->
-            <div id="view-cv" class="tab-view hidden pb-10"><div id="aeCvRoot"></div></div>
+            <div id="view-portfolio" class="tab-view hidden pb-10"><div id="pfRoot"></div></div>
+<div id="view-cv" class="tab-view hidden pb-10"><div id="aeCvRoot"></div></div>
 
 <div id="view-settings" class="tab-view hidden space-y-4 pb-10">
                 <div class="max-w-xl mx-auto space-y-4">
@@ -2609,7 +2612,7 @@
 
         <section class="ap-hero">
           <div class="ap-hrow">
-            <img class="ap-icon" src="icon-512.png" alt="Amar Elaka">
+            <img class="ap-icon" src="/icon-512.png" alt="Amar Elaka">
             <div>
               <h1 class="notranslate" translate="no" data-brand="text">Amar Elaka</h1>
               <p data-bn="সকল সেবা এখন হাতের মুঠোয়" data-en="All services in your hand">সকল সেবা এখন হাতের মুঠোয়</p>
@@ -2734,7 +2737,10 @@
     try { history.replaceState(null, '', '/download'); } catch (e) {}
 })();
 </script>
-<script type="module" src="script.js"></script>
+<div id="crop"><div style="height:65vh"><img id="cropImg" alt=""></div><button class="primary" id="cropOk">ক্রপ করে রাখুন</button><button id="cropNo">বাতিল</button></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
+<script type="module" src="/script.js"></script>
+<script type="module" src="/portfolio.js"></script>
 
 
     <!-- SPAM BAN NOTICE (display only; real blocking is enforced by Firestore rules) -->

@@ -1,11 +1,38 @@
 import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-import { getFirestore, doc, getDoc, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+import { getFirestore, doc, getDoc, runTransaction, serverTimestamp, writeBatch } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
 const fb = getApps().length ? getApp() : initializeApp({ apiKey: "AIzaSyCQUjnlabQIa7kAaNnDaYvjyAf9eY_yoRo", authDomain: "amaralakas.firebaseapp.com", projectId: "amaralakas", appId: "1:84410073493:web:cf26a68ff4073748fe369c" });
 const auth = getAuth(fb), db = getFirestore(fb);
 const T = (b, e) => localStorage.getItem('amar-elaka-lang') === 'en' ? e : b;
 let redraw = () => {};
+function toast(msg) {
+  document.getElementById('pfToast')?.remove();
+  const n = document.createElement('div'); n.id = 'pfToast'; n.textContent = msg; document.body.appendChild(n);
+  setTimeout(() => n.remove(), 2500);
+}
+function copyLink(text) {
+  const done = () => toast(T('লিংক কপি হয়েছে', 'Link copied'));
+  const fallback = () => {
+    const a = document.createElement('textarea'); a.value = text; a.readOnly = true; a.style.cssText = 'position:fixed;opacity:0';
+    document.body.appendChild(a); a.select();
+    const ok = document.execCommand('copy'); a.remove();
+    ok ? done() : toast(text);
+  };
+  navigator.clipboard ? navigator.clipboard.writeText(text).then(done, fallback) : fallback();
+}
+async function removePortfolio(p) {
+  try {
+    const batch = writeBatch(db);
+    batch.delete(doc(db, 'portfolios', user.uid));
+    batch.delete(doc(db, 'portfolioSlugs', p.slug));
+    await batch.commit();
+    localStorage.removeItem('pf:/portfolio/' + p.slug); localStorage.removeItem('pf:/portfolio');
+    history.replaceState(null, '', '/portfolio');
+    toast(T('পোর্টফোলিও ডিলিট হয়েছে', 'Portfolio deleted'));
+    open_();
+  } catch (e) { toast(T('ডিলিট হয়নি', 'Not deleted') + ' (' + (e.code || e.message) + ')'); }
+}
 const app = document.getElementById('pfRoot'), $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const DESIGNS = { arch: ['আর্চ', 'Arch'], cover: ['ম্যাগাজিন কভার', 'Magazine cover'], stack: ['ফটো স্ট্যাক', 'Photo stack'], wave: ['ওয়েভ', 'Wave'], glass: ['গ্লাস', 'Glass'] };
@@ -49,11 +76,17 @@ function card(p) {
 }
 function view(p, owner, preview) {
   redraw = () => view(p, owner, preview);
-  app.innerHTML = `<div class="bar"><span>${preview ? `<button id="back">${T('ফিরে যান', 'Back')}</button>` : `<button id="copy" aria-label="লিংক কপি"><i class="fa-solid fa-copy"></i></button> ${owner ? '<button id="edit" aria-label="সম্পাদনা"><i class="fa-solid fa-pencil"></i></button>' : ''}`}</span></div>${card(p)}`;
+  app.innerHTML = `<div class="bar"><span>${preview ? `<button id="back">${T('ফিরে যান', 'Back')}</button>` : `<button id="copy" aria-label="লিংক কপি"><i class="fa-solid fa-copy"></i></button> ${owner ? '<button id="edit" aria-label="সম্পাদনা"><i class="fa-solid fa-pencil"></i></button> <button id="del" aria-label="ডিলিট"><i class="fa-solid fa-trash"></i></button>' : ''}`}</span></div>${card(p)}`;
   if (!preview) try { localStorage.setItem('pf:' + location.pathname, JSON.stringify(p)); } catch {}
   if (preview) $('back').onclick = form;
   else {
-    $('copy').onclick = () => { const link = `${location.origin}/portfolio/${p.slug}`; navigator.clipboard.writeText(link).then(() => alert(T('লিংক কপি হয়েছে', 'Link copied')), () => prompt(T('লিংকটি কপি করুন', 'Copy this link'), link)); };
+    $('copy').onclick = () => copyLink(`${location.origin}/portfolio/${p.slug}`);
+    if (owner) $('del').onclick = () => {
+      const b = $('del');
+      if (b.dataset.sure) { b.disabled = true; return removePortfolio(p); }
+      b.dataset.sure = 1; b.textContent = T('ডিলিট করবেন? আবার চাপুন', 'Delete? Tap again');
+      setTimeout(() => { delete b.dataset.sure; b.innerHTML = '<i class="fa-solid fa-trash"></i>'; }, 4000);
+    };
     if (owner) $('edit').onclick = () => { d = { buttons: [], ...structuredClone(p) }; form(); };
   }
 }
@@ -88,7 +121,7 @@ function form() {
   $('shot').onchange = async e => {
     const files = [...e.target.files].slice(0, 6 - d.shots.length).filter(f => f.size <= 5e6);
     $('save').disabled = true; $('save').textContent = T('আপলোড হচ্ছে…', 'Uploading…');
-    try { for (const f of files) d.shots.push(await upload(f)); } catch (err) { alert(err.message); }
+    try { for (const f of files) d.shots.push(await upload(f)); } catch (err) { toast(err.message); }
     form();
   };
   $('save').onclick = save;
@@ -103,14 +136,14 @@ function crop(file) {
   $('cropNo').onclick = () => { close(); form(); };
   $('cropOk').onclick = () => c?.getCroppedCanvas({ width: 800, height: 800, fillColor: '#fff' }).toBlob(async blob => {
     close();
-    try { d.photo = await upload(blob); } catch (err) { alert(err.message); }
+    try { d.photo = await upload(blob); } catch (err) { toast(err.message); }
     form();
   }, 'image/jpeg', .88);
 }
 async function save() {
   d.first = d.first.trim(); d.last = d.last.trim();
   const base = slugify(`${d.first} ${d.last}`);
-  if (!d.first || !d.last || !base) return alert(T('নাম ও পদবি ইংরেজিতে লিখুন', 'Enter first name and surname in English'));
+  if (!d.first || !d.last || !base) return toast(T('নাম ও পদবি ইংরেজিতে লিখুন', 'Enter first name and surname in English'));
   $('save').disabled = true;
   try {
     const slug = await runTransaction(db, async t => {
@@ -126,7 +159,7 @@ async function save() {
     saved = (await getDoc(doc(db, 'portfolios', user.uid))).data();
     history.replaceState(null, '', '/portfolio/' + slug);
     view(saved, true);
-  } catch (e) { console.error(e); alert(T('সেভ হয়নি। ইন্টারনেট ও Firestore Rules দেখুন।', 'Not saved. Check your internet connection.')); $('save').disabled = false; }
+  } catch (e) { console.error(e); toast(T('সেভ হয়নি। ইন্টারনেট ও Firestore Rules দেখুন।', 'Not saved. Check your internet connection.')); $('save').disabled = false; }
 }
 async function start() {
   const path = location.pathname, slug = decodeURIComponent(path.split('/')[2] || '').toLowerCase();

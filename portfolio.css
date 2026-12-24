@@ -77,3 +77,8 @@
 #view-portfolio .wave h1{font-family:'Playfair Display','Hind Siliguri'}
 #view-portfolio .wave .links a{background:#fff;border:0;border-radius:6px}
 #view-portfolio .wave .links small,#view-portfolio .glass .links small,#view-portfolio .arch .links small,#view-portfolio .stack .links small{display:none}
+#view-portfolio .bar button{background:linear-gradient(135deg,#7c3aed,#8b5cf6)!important;color:#fff!important;border:0!important;min-width:46px;min-height:44px}
+#view-portfolio .bar button i{color:#fff!important}
+#view-portfolio #del{background:#e11d48!important}
+#view-portfolio .form,#view-portfolio .form button,#view-portfolio .form label{color:#f1f5f9}
+#pfToast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:300;background:#181127;color:#fff;border:1px solid #8b5cf6;border-radius:12px;padding:10px 18px;max-width:90vw;overflow-wrap:anywhere}

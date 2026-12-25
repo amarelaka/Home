@@ -5129,9 +5129,9 @@ body.light-mode #sidebarDrawer.ae-glass-sb.ae-glass-sb .sidebar-item-danger,body
 body.light-mode #sidebarDrawer.ae-glass-sb.ae-glass-sb>div:last-of-type .sidebar-item{background:none!important;border:0!important;box-shadow:none!important}
 
 /* ===== Add / submit section: floating glass cards like the sidebar ===== */
-body:has(#view-create:not(.hidden)){background:radial-gradient(circle at 0 0,#6d28d9aa,#0000 55%),radial-gradient(circle at 100% 45%,#be185d55,#0000 55%),radial-gradient(circle at 20% 100%,#1d4ed866,#0000 55%),#100a20 fixed!important}
-body.light-mode:has(#view-create:not(.hidden)){background:radial-gradient(circle at 0 0,#a78bfa,#0000 60%),radial-gradient(circle at 100% 45%,#f0abfc,#0000 60%),radial-gradient(circle at 20% 100%,#93c5fd,#0000 60%),#ede9fe fixed!important}
-body:has(#view-create:not(.hidden)) #appContent,body:has(#view-create:not(.hidden)) main{background:transparent!important}
+body:not(.ae-swiping):has(#view-create:not(.hidden)){background:radial-gradient(circle at 0 0,#6d28d9aa,#0000 55%),radial-gradient(circle at 100% 45%,#be185d55,#0000 55%),radial-gradient(circle at 20% 100%,#1d4ed866,#0000 55%),#100a20 fixed!important}
+body.light-mode:not(.ae-swiping):has(#view-create:not(.hidden)){background:radial-gradient(circle at 0 0,#a78bfa,#0000 60%),radial-gradient(circle at 100% 45%,#f0abfc,#0000 60%),radial-gradient(circle at 20% 100%,#93c5fd,#0000 60%),#ede9fe fixed!important}
+body:not(.ae-swiping):has(#view-create:not(.hidden)) #appContent,body:not(.ae-swiping):has(#view-create:not(.hidden)) main{background:transparent!important}
 body #view-create#view-create .ae-create-item>button:first-child:not(.ae-premium-ad){background:#ffffff14!important;border:1px solid #ffffff2e!important;border-radius:18px!important;box-shadow:inset 0 1px 0 #ffffff26,0 4px 14px #0003!important}
 body #view-create#view-create h4{color:#fff!important}
 body #view-create#view-create p{color:#ddd6fe!important;font-size:11px}
@@ -5140,3 +5140,8 @@ body.light-mode #view-create#view-create .ae-create-item>button:not(.ae-premium-
 body.light-mode #view-create#view-create .ae-create-item>button:not(.ae-premium-ad) p{color:#4c1d95!important}
 body.light-mode #view-create#view-create .ae-premium-ad h4{color:#7c2d12!important}
 body.light-mode #view-create#view-create .ae-premium-ad p{color:#9a3412!important}
+
+/* ===== Smooth swipe between sections ===== */
+.tab-view.ae-noanim,.tab-view.ae-noanim .service-card-in{animation:none!important}
+body.ae-swiping #view-create{border-radius:20px;background:#100a20}
+body.light-mode.ae-swiping #view-create{background:#ede9fe}

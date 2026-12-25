@@ -13008,7 +13008,10 @@ function mapOnClose() { lmStopWatch(); }
         const settle = () => {
             unpin(d.curView);
             if (d.targetView) unpin(d.targetView);
+            d.curView.parentElement.style.minHeight = '';
+            document.body.classList.remove('ae-swiping');
             if (commit && d.targetKey) {
+                window.scrollTo(0, 0);
                 if (typeof window.switchTab === 'function') window.switchTab(d.targetKey);
             } else if (d.targetView) {
                 d.targetView.classList.add('hidden');
@@ -13033,6 +13036,7 @@ function mapOnClose() { lmStopWatch(); }
     document.addEventListener('touchstart', (e) => {
         tracking = false;
         resetDragState();
+        document.querySelectorAll('.tab-view.hidden.ae-noanim').forEach(v => v.classList.remove('ae-noanim'));
         if (e.touches.length !== 1) return;
         if (typeof isForcedProfileMode !== 'undefined' && isForcedProfileMode) return;
         if (!isMobileLayout()) return;
@@ -13086,9 +13090,14 @@ function mapOnClose() { lmStopWatch(); }
             drag.targetView = targetView;
             drag.rect = rect;
             drag.edge = !targetKey; // তালিকার শেষ/প্রথম পেজে থাকলে যাওয়ার আর জায়গা নেই
+            drag.scrollY = window.scrollY;
+            curView.parentElement.style.minHeight = curView.parentElement.offsetHeight + 'px';
+            document.body.classList.add('ae-swiping');
+            curView.classList.add('ae-noanim');
             pinFixed(curView, rect, 21);
             if (targetView) {
-                pinFixed(targetView, rect, 20);
+                targetView.classList.add('ae-noanim');
+                pinFixed(targetView, { top: rect.top + drag.scrollY, left: rect.left, width: rect.width }, 20);
                 targetView.classList.remove('hidden');
                 setTransform(targetView, direction > 0 ? rect.width : -rect.width);
             }

@@ -20,20 +20,6 @@
 #view-portfolio iframe{width:calc(100% - 32px);aspect-ratio:16/9;border:0;border-radius:16px;margin-top:10px}
 #view-portfolio .shots{display:flex;gap:10px;overflow-x:auto;padding:14px 16px 0}
 #view-portfolio .shots img{height:280px;border-radius:14px}
-#view-portfolio .arch .photo{width:84%;height:380px;border-radius:999px 999px 0 0}
-#view-portfolio .arch{--fg:#ffc7bd}
-#view-portfolio .cover{--bg:#f0efe4;--fg:#17202a}
-#view-portfolio .cover header{background:#94b4c1;color:#fff;padding:20px 0 90px}
-#view-portfolio .cover h1{font-family:'Playfair Display','Hind Siliguri';font-size:52px;text-transform:uppercase}
-#view-portfolio .cover .photo{width:250px;height:250px;margin-top:-75px}
-#view-portfolio .stack{--bg:#ece2f4;--fg:#1c0b52}
-#view-portfolio .stack header{display:flex;flex-direction:column-reverse}
-#view-portfolio .stack .photo{width:66%;height:330px;border-radius:8px;border-top:24px solid #333;box-shadow:-34px -18px 0 -6px #c8102e,34px 18px 0 -6px #8b0a1e;margin-bottom:18px}
-#view-portfolio .wave{--bg:#f4f1ff;--fg:#29235c}
-#view-portfolio .wave header{background:radial-gradient(130% 75% at 50% 100%,#f4f1ff 62%,transparent 63%),linear-gradient(110deg,#ff6250,#e8c6ff);padding-top:40px}
-#view-portfolio .wave .photo{width:140px;height:140px;border:6px solid #fff}
-#view-portfolio .glass{--bg:linear-gradient(150deg,#4f2bd8,#0f766e 60%,#be185d)}
-#view-portfolio .glass .photo{border:4px solid #ffffff80}
 #view-portfolio .card{animation:up .5s ease}
 #crop{position:fixed;inset:0;background:#000e;padding:16px;display:none;flex-direction:column;justify-content:center;gap:10px;z-index:9}
 #cropImg{max-width:100%;max-height:65vh}
@@ -48,8 +34,6 @@
 #view-portfolio .picker{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #view-portfolio .tpl{border:1px solid #3b2a63;border-radius:14px;padding:8px;text-align:center;font-size:13px;cursor:pointer}
 #view-portfolio .tpl.on{border:2px solid #8b5cf6}
-#view-portfolio .tpl>div{height:230px;overflow:hidden;border-radius:8px;pointer-events:none;margin-bottom:6px}
-#view-portfolio .tpl .card{zoom:.38;animation:none;min-height:605px;width:100%}
 #view-portfolio .badge{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:21px}
 #view-portfolio .badge img{width:24px}
 #view-portfolio .icons a{background:#fff;border:0;width:48px;height:48px}
@@ -58,25 +42,6 @@
 #view-portfolio .links b{flex:1;overflow-wrap:anywhere}
 #view-portfolio .links small{font-family:'Playfair Display';font-size:18px}
 #view-portfolio .ph{display:grid;place-items:center;background:#8a94a6;color:#fff;font-size:64px}
-#view-portfolio .arch .photo{width:86%;height:390px}
-#view-portfolio .cover header{background-size:cover;background-position:center;padding:22px 12px 100px}
-#view-portfolio .cover .job{letter-spacing:1px}
-#view-portfolio .cover h1{font-size:56px;line-height:1}
-#view-portfolio .cover .links a{background:none;border:0;border-top:1px solid #0003;border-radius:0}
-#view-portfolio .wins{position:relative;height:370px;margin:20px 0}
-#view-portfolio .wins figure{position:absolute;width:62%;height:320px;left:19%;top:36px;background:#333;border-radius:8px;overflow:hidden;box-shadow:0 14px 30px #0005}
-#view-portfolio .wins figcaption{text-align:left;padding:2px 10px;font-size:11px;color:#999}
-#view-portfolio .wins .win{width:100%;height:296px;object-fit:cover;display:grid}
-#view-portfolio .wins .w1{transform:translate(-22%,-30px) rotate(-7deg)}
-#view-portfolio .wins .w2{transform:translate(24%,-16px) rotate(8deg)}
-#view-portfolio .wins .w1 .win,#view-portfolio .wins .w2 .win{filter:sepia(1) saturate(7) hue-rotate(-50deg) brightness(.7)}
-#view-portfolio .wins .w3 .win{filter:sepia(1) saturate(4) hue-rotate(220deg) brightness(.75)}
-#view-portfolio .stack .links{background:#e30613;color:#fff;margin:0 18px;border-radius:24px}
-#view-portfolio .wave header{padding-top:60px}
-#view-portfolio .wave .photo{width:130px;height:130px;margin-top:0}
-#view-portfolio .wave h1{font-family:'Playfair Display','Hind Siliguri'}
-#view-portfolio .wave .links a{background:#fff;border:0;border-radius:6px}
-#view-portfolio .wave .links small,#view-portfolio .glass .links small,#view-portfolio .arch .links small,#view-portfolio .stack .links small{display:none}
 #view-portfolio .bar button{background:linear-gradient(135deg,#7c3aed,#8b5cf6)!important;color:#fff!important;border:0!important;min-width:46px;min-height:44px}
 #view-portfolio .bar button i{color:#fff!important}
 #view-portfolio #del{background:#e11d48!important}
@@ -101,3 +66,81 @@ body.light-mode #view-portfolio #save{background:linear-gradient(135deg,#7c3aed,
 #view-portfolio .pf-up span{font-size:13px;font-weight:700;text-align:center}
 #view-portfolio .pf-up img{width:100px;height:100px;border-radius:50%;object-fit:cover}
 body.light-mode #view-portfolio .form label.pf-up{background:#fff;border-color:#cbd5e1}
+
+
+/* ===== Premium designs ===== */
+#view-portfolio .tpl>div{aspect-ratio:9/16;overflow:hidden;border-radius:12px;pointer-events:none;margin-bottom:8px}
+#view-portfolio .tpl .card{width:360px;min-height:640px;animation:none}
+#view-portfolio .links small{font-family:'Playfair Display',serif}
+#view-portfolio .arch .links small,#view-portfolio .stack .links small,#view-portfolio .wave .links small,#view-portfolio .glass .links small,#view-portfolio .aurora .links small,#view-portfolio .neon .links small{display:none}
+/* flat icons */
+#view-portfolio .cover .icons a,#view-portfolio .stack .icons a,#view-portfolio .wave .icons a,#view-portfolio .luxe .icons a{background:none;width:36px;height:36px}
+#view-portfolio .cover .badge,#view-portfolio .stack .badge,#view-portfolio .wave .badge,#view-portfolio .luxe .badge{background:none!important;color:var(--fg);font-size:25px}
+
+#view-portfolio .cover{--bg:#f0efe4;--fg:#111}
+#view-portfolio .cover header{background:#94b4c1 center/cover;color:#fff;padding:24px 12px 92px;text-shadow:0 2px 14px #0007}
+#view-portfolio .cover .job{text-transform:uppercase;letter-spacing:.5px;font-weight:700;font-size:13px;opacity:1}
+#view-portfolio .cover h1{font-family:'Playfair Display','Hind Siliguri',serif;font-size:58px;font-weight:500;line-height:1;text-transform:uppercase;padding:44px 0 0}
+#view-portfolio .cover .photo{width:264px;height:264px;margin-top:-72px;position:relative}
+#view-portfolio .cover .links a{background:none;border:0;border-top:1.5px solid #0003;border-radius:0;padding:12px 2px;text-transform:uppercase}
+#view-portfolio .cover .links small{font-size:22px}
+
+#view-portfolio .stack{--bg:#ece2f4;--fg:#1c0b52}
+#view-portfolio .stack h1{text-transform:uppercase;font-size:38px;padding-top:28px}
+#view-portfolio .stack .wins{position:relative;height:420px;margin:12px 0}
+#view-portfolio .stack figure{position:absolute;margin:0;width:64%;left:18%;top:80px;background:#343236;border-radius:8px;overflow:hidden;padding:0 4px 8px;box-shadow:0 22px 38px #0006}
+#view-portfolio .stack figcaption{position:relative;font-size:11px;color:#ddd;padding:5px 0}
+#view-portfolio .stack figcaption i{position:absolute;left:4px;font-style:normal;color:#888;letter-spacing:2px}
+#view-portfolio .stack .tint{background:#f0101a;isolation:isolate}
+#view-portfolio .stack .w3 .tint{background:linear-gradient(160deg,#b4149a,#16067c 75%)}
+#view-portfolio .stack .win{display:grid;width:100%;height:290px;object-fit:cover;filter:grayscale(1) contrast(1.15);mix-blend-mode:multiply}
+#view-portfolio .stack .w1{transform:translate(-24%,-58px) rotate(-9deg)}
+#view-portfolio .stack .w2{transform:translate(27%,-24px) rotate(10deg)}
+#view-portfolio .stack .links{background:#e30613;color:#fff;margin:10px 18px 0;border-radius:26px}
+
+#view-portfolio .wave{--bg:#f4f1ff;--fg:#241c60}
+#view-portfolio .wave header{height:232px;padding-top:112px;background:radial-gradient(circle at 50% 180px,var(--bg) 82px,#0000 83px),radial-gradient(150% 100px at 50% 250px,var(--bg) 99%,#0000),radial-gradient(circle at 24% 8%,#fb6150 26%,#0000 62%),linear-gradient(105deg,#ff8a6b,#f0c6ff 68%)}
+#view-portfolio .wave .photo{width:136px;height:136px;margin-top:0;border:5px solid #fff}
+#view-portfolio .wave h1,#view-portfolio .luxe h1,#view-portfolio .noir h1{font-family:'Playfair Display','Hind Siliguri',serif}
+#view-portfolio .wave .job{text-transform:uppercase;font-weight:800;font-size:13px;opacity:1}
+#view-portfolio .wave .links a{background:#fff;border:0;border-radius:6px;min-height:64px;padding:8px;box-shadow:0 2px 10px #241c600d}
+#view-portfolio .wave .links b{text-align:center;padding-right:40px}
+#view-portfolio .wave .badge{border-radius:6px}
+
+#view-portfolio .arch{--bg:linear-gradient(175deg,#1f4a35,#0d2519);--fg:#ffe3d6}
+#view-portfolio .arch .photo{width:82%;height:370px;border-radius:999px 999px 20px 20px;border:2px solid #e8b96a;padding:7px;margin-top:30px}
+
+#view-portfolio .glass{--bg:radial-gradient(circle at 15% 8%,#ff6cab,#0000 42%),radial-gradient(circle at 90% 45%,#22d3ee,#0000 45%),linear-gradient(160deg,#3b1d9e,#0f172a)}
+#view-portfolio .glass header{margin:20px 18px 0;padding:4px 0 26px;border-radius:30px;background:#ffffff1f;border:1px solid #ffffff55}
+#view-portfolio .glass .photo{width:190px;height:190px;border:4px solid #ffffff99;box-shadow:0 16px 40px #0006}
+
+#view-portfolio .noir{--bg:radial-gradient(circle at 50% 0,#33270f,#0b0a08 55%);--fg:#f3dfae}
+#view-portfolio .noir .photo{width:200px;height:200px;border:3px solid #d4af37;padding:6px;margin-top:40px;box-shadow:0 0 45px #d4af3766}
+#view-portfolio .noir h1{letter-spacing:1px}
+#view-portfolio .noir .job{text-transform:uppercase;letter-spacing:3px;font-size:12px;color:#d4af37}
+#view-portfolio .noir .icons a{background:none;border:1px solid #d4af37}
+#view-portfolio .noir .badge{background:none!important;color:#f3dfae}
+#view-portfolio .noir .links a{background:#ffffff08;border:1px solid #d4af3780;border-radius:4px}
+
+#view-portfolio .aurora{--bg:linear-gradient(135deg,#071a2f,#0f766e,#4c1d95,#071a2f);--fg:#fff}
+#view-portfolio .card.aurora{background-size:300% 300%;animation:aur 12s ease infinite}
+#view-portfolio .tpl .card.aurora{animation:none}
+@keyframes aur{50%{background-position:100% 100%}}
+#view-portfolio .aurora .photo{width:210px;height:210px;border-radius:42% 58% 55% 45%/48% 42% 58% 52%;margin-top:40px;box-shadow:0 0 0 8px #ffffff1f,0 20px 50px #0007}
+#view-portfolio .aurora .links a{border-radius:999px}
+
+#view-portfolio .neon{--bg:linear-gradient(#ffffff0a 1px,#0000 1px) 0 0/100% 28px,linear-gradient(90deg,#ffffff0a 1px,#0000 1px) 0 0/28px,#07070f;--fg:#e8fbff}
+#view-portfolio .neon .photo{width:220px;height:240px;border-radius:0;margin-top:40px;clip-path:polygon(18% 0,100% 0,100% 82%,82% 100%,0 100%,0 18%);border-bottom:5px solid #22d3ee;border-top:5px solid #f0f}
+#view-portfolio .neon h1{text-transform:uppercase;text-shadow:0 0 18px #22d3ee}
+#view-portfolio .neon .job{color:#f472b6;letter-spacing:2px;opacity:1}
+#view-portfolio .neon .links a{border:1px solid #22d3ee;border-radius:4px;background:#22d3ee12;box-shadow:0 0 16px #22d3ee55}
+
+#view-portfolio .luxe{--bg:#f8f4ec;--fg:#3a2c20}
+#view-portfolio .luxe header{margin:16px 16px 0;border:1px solid #b08d57;border-radius:200px 200px 0 0;padding:10px}
+#view-portfolio .luxe .photo{width:100%;height:340px;margin:0;border-radius:200px 200px 0 0}
+#view-portfolio .luxe h1{font-style:italic;font-weight:500}
+#view-portfolio .luxe .job{text-transform:uppercase;letter-spacing:4px;font-size:11px}
+#view-portfolio .luxe .links a{background:#3a2c20;color:#f8f4ec;border:0;border-radius:999px}
+
+/* theme colours must not override card text */
+body #view-portfolio#view-portfolio .card :is(h1,p,b,small){color:inherit!important}

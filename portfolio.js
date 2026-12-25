@@ -35,7 +35,7 @@ async function removePortfolio(p) {
 }
 const app = document.getElementById('pfRoot'), $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const DESIGNS = { arch: ['আর্চ', 'Arch'], cover: ['ম্যাগাজিন কভার', 'Magazine cover'], stack: ['ফটো স্ট্যাক', 'Photo stack'], wave: ['ওয়েভ', 'Wave'], glass: ['গ্লাস', 'Glass'] };
+const DESIGNS = { arch: ['আর্চ', 'Arch'], cover: ['ম্যাগাজিন কভার', 'Magazine cover'], stack: ['ফটো স্ট্যাক', 'Photo stack'], wave: ['ওয়েভ', 'Wave'], glass: ['গ্লাস', 'Glass'], noir: ['রয়্যাল গোল্ড', 'Royal gold'], aurora: ['অরোরা', 'Aurora'], neon: ['নিয়ন', 'Neon'], luxe: ['আইভরি লাক্স', 'Ivory luxe'] };
 const BRANDS = { 'facebook.com': 'facebook', 'fb.com': 'facebook', 'instagram.com': 'instagram', 'youtube.com': 'youtube', 'youtu.be': 'youtube', 'tiktok.com': 'tiktok', 'x.com': 'x-twitter', 'twitter.com': 'x-twitter', 'linkedin.com': 'linkedin', 'github.com': 'github', 'wa.me': 'whatsapp', 'whatsapp.com': 'whatsapp', 't.me': 'telegram', 'snapchat.com': 'snapchat', 'pinterest.com': 'pinterest', 'threads.net': 'threads', 'threads.com': 'threads', 'spotify.com': 'spotify', 'discord.gg': 'discord', 'reddit.com': 'reddit', 'behance.net': 'behance' };
 let user = null, d = null, saved = null;
 
@@ -66,7 +66,7 @@ function card(p) {
   const pic = cls => p.photo ? `<img class="${cls}" src="${esc(p.photo)}" alt="${name}">` : `<span class="${cls} ph"><i class="fa-solid fa-user"></i></span>`;
   const kind = DESIGNS[p.design] ? p.design : 'arch';
   const head = kind === 'cover' ? `<header ${p.shots[0] ? `style="background-image:linear-gradient(#0004,#0004),url('${esc(p.shots[0])}')"` : ''}>${job}${h1}</header>${pic('photo')}`
-    : kind === 'stack' ? `${h1}<div class="wins">${[1, 2, 3].map(n => `<figure class="w${n}"><figcaption>● ● ●</figcaption>${pic('win')}</figure>`).join('')}</div>${job}`
+    : kind === 'stack' ? `${h1}<div class="wins">${[1, 2, 3].map(n => `<figure class="w${n}"><figcaption><i>●●●</i>00000.jpg</figcaption><div class="tint">${pic('win')}</div></figure>`).join('')}</div>${job}`
     : `<header>${pic('photo')}</header>${h1}${job}`;
   return `<article class="card ${kind}">${head}
   <nav class="icons">${p.links.map(l => fixUrl(l) && `<a href="${esc(fixUrl(l))}" target="_blank" rel="noopener nofollow" aria-label="${esc(l)}">${badge(l)}</a>`).join('')}</nav>
@@ -109,6 +109,7 @@ function form() {
   ${rows('videos', T('YouTube ভিডিও', 'YouTube videos'), 'https://youtu.be/...')}
   <label class="pf-up"><i class="fa-solid fa-images"></i><span>${T('স্ক্রিনশট আপলোড করুন (সর্বোচ্চ ৬টি)', 'Upload screenshots (up to 6)')}</span><input type="file" id="shot" accept="image/*" multiple hidden></label><div class="thumbs">${d.shots.map((s, i) => `<button data-del="shots" data-i="${i}" aria-label="মুছুন"><img src="${esc(s)}" alt=""> ✕</button>`).join('')}</div>
   <button class="primary" id="save">${T('সেভ করুন', 'Save')}</button></div>`;
+  app.querySelectorAll('.tpl .card').forEach(c => c.style.zoom = (c.parentElement.clientWidth || 150) / 360);
   app.querySelectorAll('[data-tpl]').forEach(el => el.onclick = () => { d.design = el.dataset.tpl; const y = scrollY; form(); scrollTo(0, y); });
   app.querySelectorAll('[data-b]').forEach(el => el.oninput = () => d.buttons[el.dataset.i][el.dataset.b] = el.value);
   $('addBtn').onclick = () => { if (d.buttons.length < 10) d.buttons.push({ t: '', u: '' }); form(); };

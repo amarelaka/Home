@@ -5092,3 +5092,38 @@ body.light-mode #view-cv { --cv-bg:#ffffff; --cv-in:#f8fafc; --cv-tx:#0f172a; --
 }
 @keyframes aecvGlow { 50% { box-shadow:0 0 18px rgba(168,85,247,1), 0 0 42px rgba(168,85,247,.7), inset 0 0 12px rgba(255,255,255,.25); } }
 @media (prefers-reduced-motion:reduce) { #aeCvDlRow .aecv-btn, #aeCvPdf, #aeCvJpg { animation:none !important; } }
+
+/* ===== Sidebar: full-screen floating panel ===== */
+body #sidebarDrawer.ae-glass-sb.ae-glass-sb{width:100%!important;max-width:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:#f5f3ff;
+ padding:env(safe-area-inset-top,0px) max(0px,calc((100% - 560px)/2)) env(safe-area-inset-bottom,0px)!important;
+ background:radial-gradient(circle at 0 0,#6d28d9aa,#0000 55%),radial-gradient(circle at 100% 45%,#be185d55,#0000 55%),radial-gradient(circle at 20% 100%,#1d4ed866,#0000 55%),#100a20!important}
+body #sidebarDrawer.ae-glass-sb.ae-glass-sb::before{display:none!important}
+body #sidebarDrawer.ae-glass-sb.ae-glass-sb>div:first-of-type,body #sidebarDrawer.ae-glass-sb.ae-glass-sb>div:last-of-type,body #sidebarDrawer.ae-glass-sb.ae-glass-sb .sidebar-item{border:1px solid #ffffff2e!important;background:#ffffff14!important;box-shadow:inset 0 1px 0 #ffffff26,0 4px 14px #0003!important;border-image:none!important}
+body #sidebarDrawer.ae-glass-sb.ae-glass-sb>div:first-of-type{margin:12px 12px 4px;padding:14px!important;border-radius:22px!important}
+body #sidebarDrawer.ae-glass-sb.ae-glass-sb>div:last-of-type{margin:6px 12px 12px;padding:0!important;border-radius:17px!important}
+body #sidebarDrawer.ae-glass-sb.ae-glass-sb>div:last-of-type .sidebar-item{margin:0;border:0!important;background:none!important;box-shadow:none!important;justify-content:center}
+body #sidebarDrawer.ae-glass-sb.ae-glass-sb #sidebarUserName{font-size:17px;color:#fff!important}
+body #sidebarDrawer.ae-glass-sb.ae-glass-sb #sidebarUserEmail{font-size:13px;color:#ddd6fe!important}
+body #sidebarDrawer.ae-glass-sb.ae-glass-sb .sb-close{width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:50%;background:#ffffff1f;border:1px solid #ffffff40;color:#fff}
+body #sidebarDrawer.ae-glass-sb.ae-glass-sb .sb-close svg{width:20px;height:20px}
+body #sidebarDrawer.ae-glass-sb.ae-glass-sb nav{padding:8px 12px!important}
+body #sidebarDrawer.ae-glass-sb.ae-glass-sb nav>div+div::before{display:none!important}
+body #sidebarDrawer.ae-glass-sb.ae-glass-sb nav p{color:#c4b5fd!important;font-size:12px}
+body #sidebarDrawer.ae-glass-sb.ae-glass-sb nav>div>div>*+*{margin-top:7px!important}
+body #sidebarDrawer.ae-glass-sb.ae-glass-sb .sidebar-item{width:100%;min-height:50px;font-size:15px;color:#f5f3ff!important}
+body #sidebarDrawer.ae-glass-sb.ae-glass-sb .sidebar-item svg{width:21px;height:21px;color:#c4b5fd!important}
+body #sidebarDrawer.ae-glass-sb.ae-glass-sb .sidebar-item.is-active{background:linear-gradient(135deg,#7c3aed,#6d28d9)!important;border-color:#c4b5fd!important;color:#fff!important}
+body #sidebarDrawer.ae-glass-sb.ae-glass-sb .sidebar-item.is-active::before{display:none!important}
+body #sidebarDrawer.ae-glass-sb.ae-glass-sb .sidebar-item.is-active svg,body #sidebarDrawer.ae-glass-sb.ae-glass-sb .sidebar-item.ae-dl-btn svg{color:#fff!important}
+body #sidebarDrawer.ae-glass-sb.ae-glass-sb .sidebar-item.ae-dl-btn{background:linear-gradient(135deg,#7c3aed,#a855f7)!important;color:#fff!important}
+body #sidebarDrawer.ae-glass-sb.ae-glass-sb .sidebar-item-danger,body #sidebarDrawer.ae-glass-sb.ae-glass-sb .sidebar-item-danger svg{color:#fda4af!important}
+body.light-mode #sidebarDrawer.ae-glass-sb.ae-glass-sb{color:#1e1b4b;background:radial-gradient(circle at 0 0,#a78bfa,#0000 60%),radial-gradient(circle at 100% 45%,#f0abfc,#0000 60%),radial-gradient(circle at 20% 100%,#93c5fd,#0000 60%),#ede9fe!important}
+body.light-mode #sidebarDrawer.ae-glass-sb.ae-glass-sb>div:first-of-type,body.light-mode #sidebarDrawer.ae-glass-sb.ae-glass-sb>div:last-of-type,body.light-mode #sidebarDrawer.ae-glass-sb.ae-glass-sb .sidebar-item{background:#ffffffc7!important;border:1px solid #fff!important;box-shadow:0 4px 14px #4c1d9524!important}
+body.light-mode #sidebarDrawer.ae-glass-sb.ae-glass-sb #sidebarUserName,body.light-mode #sidebarDrawer.ae-glass-sb.ae-glass-sb .sidebar-item{color:#1e1b4b!important}
+body.light-mode #sidebarDrawer.ae-glass-sb.ae-glass-sb #sidebarUserEmail,body.light-mode #sidebarDrawer.ae-glass-sb.ae-glass-sb nav p{color:#4c1d95!important}
+body.light-mode #sidebarDrawer.ae-glass-sb.ae-glass-sb .sb-close{background:#fff;border-color:#ddd6fe;color:#4c1d95}
+body.light-mode #sidebarDrawer.ae-glass-sb.ae-glass-sb .sidebar-item svg{color:#6d28d9!important}
+body.light-mode #sidebarDrawer.ae-glass-sb.ae-glass-sb .sidebar-item.is-active,body.light-mode #sidebarDrawer.ae-glass-sb.ae-glass-sb .sidebar-item.ae-dl-btn{background:#4c1d95!important;border-color:#4c1d95!important;color:#fff!important}
+body.light-mode #sidebarDrawer.ae-glass-sb.ae-glass-sb .sidebar-item.is-active svg,body.light-mode #sidebarDrawer.ae-glass-sb.ae-glass-sb .sidebar-item.ae-dl-btn svg{color:#fff!important}
+body.light-mode #sidebarDrawer.ae-glass-sb.ae-glass-sb .sidebar-item-danger,body.light-mode #sidebarDrawer.ae-glass-sb.ae-glass-sb .sidebar-item-danger svg{color:#be123c!important}
+body.light-mode #sidebarDrawer.ae-glass-sb.ae-glass-sb>div:last-of-type .sidebar-item{background:none!important;border:0!important;box-shadow:none!important}

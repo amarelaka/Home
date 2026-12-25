@@ -333,7 +333,7 @@
 
     <!-- SIDEBAR (UPDATED SECTIONS) -->
     <div id="sidebarBackdrop" class="fixed inset-0 z-[90] hidden opacity-0"></div>
-    <aside id="sidebarDrawer" class="ae-glass-sb fixed top-0 left-0 h-full w-[80%] max-w-[330px] z-[95] -translate-x-full flex flex-col overflow-hidden">
+    <aside id="sidebarDrawer" class="ae-glass-sb fixed top-0 left-0 h-full w-full z-[95] -translate-x-full flex flex-col overflow-hidden">
         <div class="p-5 border-b border-violet-500/15 bg-gradient-to-br from-violet-900/40 to-transparent shrink-0">
             <div class="flex items-center gap-3">
                 <div class="w-14 h-14 rounded-full bg-gradient-to-br from-violet-500 to-violet-500 flex items-center justify-center text-white shadow-lg shadow-violet-600/40 shrink-0 overflow-hidden relative profile-blue-ring">
@@ -347,6 +347,7 @@
                     </div>
                     <p class="text-[11px] text-violet-300 truncate" id="sidebarUserEmail">লগইন করুন</p>
                 </div>
+                <button type="button" class="sb-close" onclick="closeSidebar()" aria-label="বন্ধ"><i data-lucide="x"></i></button>
             </div>
         </div>
         

@@ -121,6 +121,17 @@
     })();
     </script>
 
+    <script>
+    /* লাইট/ডার্ক অনুযায়ী ব্রাউজার বারের রং */
+    (function () {
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (!m) return;
+        function paint() { m.content = document.body.classList.contains('light-mode') ? '#f5f3ff' : '#110c1c'; }
+        paint();
+        new MutationObserver(paint).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    })();
+    </script>
+
     <!-- NEW: OFFLINE BANNER -->
     <div id="offlineBanner" class="hidden">
         <div style="display: flex; align-items: center; justify-content: center; gap: 6px;">

@@ -144,3 +144,12 @@ body.light-mode #view-portfolio .form label.pf-up{background:#fff;border-color:#
 
 /* theme colours must not override card text */
 body #view-portfolio#view-portfolio .card :is(h1,p,b,small){color:inherit!important}
+/* ===== Lite theme: screenshot style (light mode only) ===== */
+body.light-mode #view-portfolio .form,
+body.light-mode #view-portfolio .box{background:rgba(255,255,255,.76)!important;border:1px solid #fff!important;border-radius:22px;color:#1e1b4b!important;box-shadow:0 8px 24px rgba(91,33,182,.10)}
+body.light-mode #view-portfolio .form input,
+body.light-mode #view-portfolio .form textarea,
+body.light-mode #view-portfolio .form select{background:#fff!important;color:#1e1b4b!important;border:1px solid #c4b5fd!important}
+body.light-mode #view-portfolio .form label{color:#4c1d95!important}
+body.light-mode #view-portfolio .bar button,
+body.light-mode #view-portfolio .bar .btn{background:rgba(255,255,255,.8);color:#4c1d95;border:1px solid #fff}

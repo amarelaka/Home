@@ -5145,3 +5145,23 @@ body.light-mode #view-create#view-create .ae-premium-ad p{color:#9a3412!importan
 .tab-view.ae-noanim,.tab-view.ae-noanim .service-card-in{animation:none!important}
 body.ae-swiping #view-create{border-radius:20px;background:#100a20}
 body.light-mode.ae-swiping #view-create{background:#ede9fe}
+
+/* ===== Lite theme: screenshot style (light mode only) ===== */
+body.light-mode{
+  --lt-bg:radial-gradient(90% 45% at 0% 0%,#a78bfa 0,transparent 70%),radial-gradient(70% 50% at 100% 48%,#f0abfc 0,transparent 70%),radial-gradient(90% 45% at 0% 100%,#93c5fd 0,transparent 70%),#ddd6fe;
+  --lt-card:rgba(255,255,255,.76);
+  --lt-line:rgba(255,255,255,.92);
+  --lt-shadow:0 8px 24px rgba(91,33,182,.10);
+  background:var(--lt-bg) fixed !important;
+  color:#1e1b4b !important;
+}
+body.light-mode .modal-sheet{background:var(--lt-bg) !important;color:#1e1b4b !important}
+body.light-mode .glass-card,
+body.light-mode .aecv-card,
+body.light-mode .aecv-item{
+  background:var(--lt-card) !important;border:1px solid var(--lt-line) !important;
+  border-radius:22px;box-shadow:var(--lt-shadow);
+}
+body.light-mode .glass-input{background:rgba(255,255,255,.9) !important;border-color:#c4b5fd !important}
+body.light-mode #view-cv{--cv-bg:rgba(255,255,255,.76);--cv-in:#fff;--cv-tx:#1e1b4b;--cv-bd:#c4b5fd}
+body.light-mode #splashScreen{background:var(--lt-bg) !important;color:#1e1b4b}

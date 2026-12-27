@@ -110,14 +110,14 @@
   const scanError = (e, retry) => {
     if (e.message === 'cancel') return;
     fail(e.name === 'NotAllowedError' ? L('ব্রাউজার বা অ্যাপের সেটিংস থেকে ক্যামেরার অনুমতি দিন।', 'Allow camera access in your browser or app settings.')
-      : L('স্ক্যান হয়নি। আলো ও ইন্টারনেট দেখে আবার চেষ্টা করুন।', 'Scan failed. Check light and internet, then retry.'), retry);
+      : L('স্ক্যান হয়নি। আলো ও ইন্টারনেট দেখে আবার চেষ্টা করুন।', 'Scan failed. Check light and internet, then retry.') + ` [${e.name}: ${e.message || e.type || ''}]`, retry);
   };
 
   async function api(body, withAuth) {
     const headers = { 'Content-Type': 'application/json' };
     if (withAuth) headers.Authorization = 'Bearer ' + await window.aeFaceAuth.idToken();
     const res = await fetch('/api/face', { method: 'POST', headers, body: JSON.stringify(body) });
-    return { ok: res.ok, data: await res.json().catch(() => ({})) };
+    return { ok: res.ok, status: res.status, data: await res.json().catch(() => ({})) };
   }
 
   /* ---------- লগইন পেজ ---------- */
@@ -131,7 +131,7 @@
     try {
       const descriptor = await scan([dirs[Math.floor(Math.random() * 4)]]);
       const id = run;
-      const { ok, data } = await api({ action: 'login', email, descriptor });
+      const { ok, status, data } = await api({ action: 'login', email, descriptor });
       if (id !== run) return;
       if (ok) {
         sessionStorage.setItem('amar-welcome-pending', 'login');
@@ -140,7 +140,7 @@
       }
       if (data.code === 'locked') return fail(L('ফেস লগইন বন্ধ আছে। আবার চালু হবে: ', 'Face Login is locked until: ') + new Date(data.until).toLocaleString(L('bn-BD', 'en-GB')) + L('। অন্য উপায়ে লগইন করুন।', '. Use another sign-in method.'));
       if (data.code === 'no-match') return fail(L(`মুখ মেলেনি। আরও ${data.left} বার ব্যর্থ হলে ৭২ ঘণ্টা বন্ধ থাকবে।`, `Face not matched. ${data.left} more failure(s) will lock it for 72 hours.`), login);
-      fail(L('সার্ভারে সমস্যা। অন্য উপায়ে লগইন করুন।', 'Server error. Use another sign-in method.'));
+      fail(L('সার্ভারে সমস্যা। অন্য উপায়ে লগইন করুন।', 'Server error. Use another sign-in method.') + ` [HTTP ${status}]`);
     } catch (e) { scanError(e, login); }
   }
 
@@ -162,9 +162,9 @@
     try {
       modal(L('ফেস দিয়ে দ্রুত লগইন', 'Face Quick Login'), L('অপেক্ষা করুন…', 'Please wait…'), false);
       const id = run;
-      const { ok, data } = await api({ action: 'status' }, true);
+      const { ok, status, data } = await api({ action: 'status' }, true);
       if (id !== run || !$('faceModal')) return;
-      if (!ok) return fail(L('সার্ভারে সংযোগ হয়নি।', 'Could not reach the server.'), settings);
+      if (!ok) return fail(L('সার্ভারে সংযোগ হয়নি।', 'Could not reach the server.') + ` [HTTP ${status}]`, settings);
       const consent = L('আপনার ছবি বা ভিডিও সেভ হবে না। মুখের বৈশিষ্ট্যের ১২৮টি সংখ্যা আমাদের সার্ভারে থাকবে, যা যেকোনো সময় মুছতে পারবেন।', 'No photo or video is saved. 128 numbers describing your face are stored on our server; you can delete them any time.');
       const buttons = [[data.enabled ? L('নতুন করে স্ক্যান করুন', 'Scan again') : L('আমি রাজি, চালু করুন', 'I agree, enable'), save, true]];
       if (data.enabled) buttons.push([L('বন্ধ করুন ও ডেটা মুছুন', 'Turn off and delete data'), async () => {

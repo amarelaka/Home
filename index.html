@@ -50,6 +50,7 @@
 
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet"><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet"><link href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css" rel="stylesheet">
 <link rel="stylesheet" href="/portfolio.css">
+<link rel="stylesheet" href="/face-auth.css">
 </head>
 
 <body class="text-slate-100 min-h-[100dvh]">
@@ -299,6 +300,8 @@
                             <i data-lucide="user-plus" class="w-4 h-4"></i><span>রেজিস্ট্রেশন করুন</span>
                         </button>
                     </form>
+
+                    <button type="button" class="fa-login-btn touch-target" onclick="openFaceLogin()" data-fa-bn="মুখ স্ক্যান করে লগইন" data-fa-en="Face Login">মুখ স্ক্যান করে লগইন</button>
 
                     <!-- গুগল ও গিটহাব বাটন -->
                     <div class="mt-6">
@@ -1364,6 +1367,15 @@
                         <button type="button" id="enableNotifBtn" onclick="enablePushNotifications()" class="w-full bg-gradient-to-r from-violet-600 to-violet-500 hover:from-violet-700 hover:to-violet-600 text-white font-bold py-3 rounded-2xl text-sm flex items-center justify-center gap-2 transition shadow-lg shadow-violet-600/25">
                             <i data-lucide="bell" class="w-4 h-4"></i> <span data-enable-notif-label>নোটিফিকেশন চালু করুন</span>
                         </button>
+                    </div>
+
+                    <!-- ফেস দিয়ে দ্রুত লগইন -->
+                    <div class="info-card p-4 sm:p-5 rounded-2xl">
+                        <div class="mb-3">
+                            <p class="text-sm font-bold text-white" data-fa-bn="ফেস দিয়ে দ্রুত লগইন" data-fa-en="Face Quick Login">ফেস দিয়ে দ্রুত লগইন</p>
+                            <p class="text-[10px] text-slate-400" data-fa-bn="পাসওয়ার্ড ছাড়াই মুখ দেখিয়ে লগইন করুন" data-fa-en="Sign in with your face, no password">পাসওয়ার্ড ছাড়াই মুখ দেখিয়ে লগইন করুন</p>
+                        </div>
+                        <button type="button" onclick="openFaceSettings()" class="w-full bg-gradient-to-r from-violet-600 to-violet-500 text-white font-bold py-3 rounded-xl text-xs" data-fa-bn="ফেস লগইন পরিচালনা করুন" data-fa-en="Manage Face Login">ফেস লগইন পরিচালনা করুন</button>
                     </div>
 
                     <!-- অ্যাকাউন্ট নিরাপত্তা: পাসওয়ার্ড পরিবর্তন -->
@@ -2754,6 +2766,7 @@
 <script src="/moderation.js"></script>
 <script type="module" src="/script.js"></script>
 <script type="module" src="/portfolio.js"></script>
+<script src="/face-auth.js"></script>
 
 
     <!-- SPAM BAN NOTICE (display only; real blocking is enforced by Firestore rules) -->

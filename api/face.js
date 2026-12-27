@@ -5,7 +5,7 @@ const { getFirestore, FieldValue, Timestamp } = require('firebase-admin/firestor
 const { createHash } = require('crypto');
 
 const SUPER_ADMIN = 'U8bI2cplhCPHoLye0t5pciMVFGv2';
-const THRESHOLD = 0.45;            // কম মানে বেশি কড়া
+const THRESHOLD = 0.5;             // কম মানে বেশি কড়া
 const MAX_FAILS = 3;               // ৩ বারের বেশি (৪র্থ ব্যর্থতায়) ব্লক
 const LOCK_MS = 72 * 3600 * 1000;
 
@@ -38,7 +38,9 @@ module.exports = async (req, res) => {
         if (until > Date.now()) return { code: 'locked', until };
 
         const face = allowed ? (await tx.get(db.doc(`faceProfiles/${user.uid}`))).data() : null;
-        if (face && distance(face.descriptor, descriptor) < THRESHOLD) {
+        const gap = face ? distance(face.descriptor, descriptor) : null;
+        console.log('face login:', !allowed ? 'no-account-or-admin' : !face ? 'no-face-saved' : `distance ${gap.toFixed(3)} limit ${THRESHOLD}`);
+        if (face && gap < THRESHOLD) {
           tx.delete(limitRef);
           return { code: 'ok' };
         }

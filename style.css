@@ -367,18 +367,16 @@
         }
 
         /* ========== Light Mode Social Buttons ========== */
+        body.light-mode #googleLoginBtn,
         body.light-mode #githubLoginBtn {
-            background-color: #24292e !important;
-            color: #ffffff !important;
-            border: 1px solid #444c56 !important;
-        }
-        body.light-mode #googleLoginBtn {
             background-color: #ffffff !important;
             color: #1f2937 !important;
-            border: 1px solid #d1d5db !important;
+            border: 1px solid #c4b5fd !important;
+            box-shadow: 0 3px 10px rgba(124, 58, 237, .10);
         }
-        body.light-mode #googleLoginBtn:hover { background-color: #f9fafb !important; }
-        body.light-mode #githubLoginBtn:hover { background-color: #1b1f23 !important; }
+        body.light-mode #githubLoginBtn svg { color: #24292e; }
+        body.light-mode #googleLoginBtn:hover,
+        body.light-mode #githubLoginBtn:hover { background-color: #f5f3ff !important; }
 
         /* ========== Light mode: keep white text on colored headers ========== */
         body.light-mode #noticeModal .bg-gradient-to-r,
@@ -4081,34 +4079,34 @@ body.light-mode #sidebarDrawer.ae-glass-sb .sidebar-item.ae-dl-btn { color: #fff
 @media (min-width: 640px) { .ae-logout-box { padding: 28px 28px 18px; } .ae-logout-title { font-size: 20px; } }
 
 
-/* ========== Social Login: logo-only buttons (Google / GitHub) ========== */
+/* ========== Social Login buttons (Google / GitHub) ========== */
 .social-logo-row {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 16px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
     margin: 4px 0 6px;
 }
 .social-logo-btn {
-    width: 56px;
-    height: 56px;
-    border-radius: 9999px;
+    width: 100%;
+    height: 50px;
+    border-radius: 16px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 0;
+    gap: 10px;
+    padding: 0 12px;
     cursor: pointer;
-    transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, .35);
+    font-size: 14px;
+    font-weight: 700;
+    color: #f8fafc;
+    background: rgba(139, 92, 246, .08);
+    border: 1px solid rgba(139, 92, 246, .35);
+    transition: transform .15s ease, background-color .15s ease;
 }
-.social-logo-btn svg { width: 26px; height: 26px; display: block; }
-.social-logo-btn:hover { transform: translateY(-2px); }
-.social-logo-btn:active { transform: scale(.94); }
+.social-logo-btn svg { width: 22px; height: 22px; display: block; flex-shrink: 0; }
+.social-logo-btn:hover { background: rgba(139, 92, 246, .18); }
+.social-logo-btn:active { transform: scale(.97); }
 .social-logo-btn:disabled { opacity: .55; cursor: not-allowed; transform: none; }
-.social-logo-google { background: #ffffff; border: 1px solid #d1d5db; }
-.social-logo-google:hover { background: #f9fafb; }
-.social-logo-github { background: #24292e; color: #ffffff; border: 1px solid #444c56; }
-.social-logo-github:hover { background: #1b1f23; }
 
 /* =====================================================================
    UPDATE 1: COPY / SELECT PROTECTION

@@ -8,4 +8,61 @@
 #faceModal button{width:100%;padding:12px;margin-top:8px;border-radius:16px;font-weight:700;font-size:.85rem;border:1px solid #6d28d9;background:transparent;color:#ddd6fe;cursor:pointer}
 #faceModal button.fc-main{background:linear-gradient(90deg,#7c3aed,#8b5cf6);color:#fff;border:0}
 .fa-login-btn{width:100%;margin-top:12px;padding:13px;border-radius:16px;border:1px solid rgba(139,92,246,.6);font-weight:700;font-size:.875rem;color:#a78bfa;background:rgba(124,58,237,.12)}
-#faceModal .fc-logo{display:block;width:64px;height:64px;margin:0 auto 10px}
+
+/* ---------- অ্যানিমেটেড মুখ ---------- */
+#faceModal .fc-face{display:block;width:160px;height:172px;margin:0 auto 6px;overflow:visible}
+#faceModal .f-frame{stroke:#a78bfa;stroke-width:4}
+#faceModal .f-skin{fill:#ffd9b3;stroke:#a78bfa;stroke-width:3}
+#faceModal .f-hair{fill:#4c2a85}
+#faceModal .f-eyes{fill:#241536;transform-box:fill-box;transform-origin:center;animation:fc-blink 3s infinite}
+#faceModal .f-line{stroke:#241536;stroke-width:3.5}
+#faceModal .f-scan{stroke:#22d3ee;stroke-width:3;opacity:0}
+#faceModal .f-arrow{stroke:#facc15;stroke-width:6;opacity:0}
+#faceModal .f-badge{opacity:0;stroke:#fff;stroke-width:4}
+#faceModal .f-yes circle{fill:#22c55e}
+#faceModal .f-no circle{fill:#ef4444}
+
+/* অপেক্ষা: স্ক্যান রেখা */
+#faceModal[data-pose=idle] .f-scan{opacity:.9;animation:fc-scan 2s ease-in-out infinite}
+
+/* কোন দিকে ফিরতে হবে: --x, --y */
+#faceModal[data-pose=left]{--x:-11px;--y:0px}
+#faceModal[data-pose=right]{--x:11px;--y:0px}
+#faceModal[data-pose=up]{--x:0px;--y:-8px}
+#faceModal[data-pose=down]{--x:0px;--y:11px}
+#faceModal:is([data-pose=left],[data-pose=right],[data-pose=up],[data-pose=down]) .f-feat{animation:fc-turn 1.6s ease-in-out infinite}
+#faceModal:is([data-pose=left],[data-pose=right],[data-pose=up],[data-pose=down]) .f-head{animation:fc-head 1.6s ease-in-out infinite}
+#faceModal[data-pose=left] .f-arrow-left,#faceModal[data-pose=right] .f-arrow-right,
+#faceModal[data-pose=up] .f-arrow-up,#faceModal[data-pose=down] .f-arrow-down{opacity:1}
+#faceModal .f-arrow path{animation:fc-arrow 1s ease-in-out infinite}
+#faceModal .f-arrow path:first-child{animation-delay:.2s}
+
+/* সোজা তাকান: ফ্রেম ধীরে ধীরে বড়-ছোট হবে */
+#faceModal[data-pose=front] .f-frame{transform-origin:80px 70px;animation:fc-focus 1.2s ease-in-out infinite}
+
+/* ঠিক হয়েছে / হয়নি */
+#faceModal.ok .f-frame,#faceModal[data-pose=done] .f-frame,#faceModal.ok .f-outline,#faceModal[data-pose=done] .f-outline{stroke:#22c55e}
+#faceModal.ok .f-yes,#faceModal[data-pose=done] .f-yes{opacity:1}
+#faceModal.ok .f-arrow{opacity:0}
+#faceModal[data-pose=fail] .f-frame,#faceModal[data-pose=fail] .f-outline{stroke:#ef4444}
+#faceModal[data-pose=fail] .f-no{opacity:1}
+#faceModal[data-pose=fail] .f-head{animation:fc-shake .5s ease-in-out 2}
+
+@keyframes fc-blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes fc-scan{0%,100%{transform:translateY(-34px)}50%{transform:translateY(34px)}}
+@keyframes fc-turn{0%,15%{transform:translate(0,0)}55%,85%{transform:translate(var(--x),var(--y))}100%{transform:translate(0,0)}}
+@keyframes fc-head{0%,15%{transform:translate(0,0)}55%,85%{transform:translate(calc(var(--x) * .35),calc(var(--y) * .35))}100%{transform:translate(0,0)}}
+@keyframes fc-arrow{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes fc-focus{50%{transform:scale(1.07)}}
+@keyframes fc-shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+
+/* ছোট স্ক্রিনে সব যেন ধরে */
+@media (max-height:700px){
+  #faceModal .fc-face{width:128px;height:138px}
+  #faceModal .fc-cam{width:200px;height:200px}
+}
+/* ফোনে অ্যানিমেশন বন্ধ থাকলে স্থির ছবিতেই দিক বোঝা যাবে */
+@media (prefers-reduced-motion:reduce){
+  #faceModal .fc-face *{animation:none!important}
+  #faceModal:is([data-pose=left],[data-pose=right],[data-pose=up],[data-pose=down]) .f-feat{transform:translate(var(--x),var(--y))}
+}

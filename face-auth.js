@@ -1,6 +1,6 @@
 (() => {
-  const LIB = 'https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js';
-  const MODELS = 'https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@0.22.2/weights';
+  const LIB = '/vendor/face-api.min.js';
+  const MODELS = '/vendor';
   const $ = id => document.getElementById(id);
   const L = (bn, en) => document.documentElement.lang === 'en' ? en : bn;
   const sleep = ms => new Promise(r => setTimeout(r, ms));

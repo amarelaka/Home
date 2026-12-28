@@ -171,38 +171,163 @@
     } catch (e) { scanError(e, login); }
   }
 
-  /* ---------- সেটিংস ---------- */
+  /* ---------- সেটিংস: সম্পূর্ণ পেজ ---------- */
+  const icon = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const I = {
+    back: icon('<path d="m15 18-6-6 6-6"/>'),
+    trash: icon('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'),
+    plus: icon('<path d="M12 5v14M5 12h14"/>'),
+    next: icon('<path d="M5 12h14M13 6l6 6-6 6"/>'),
+    face: icon('<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M9 9v1M15 9v1M9 15q3 2 6 0"/>'),
+    sun: icon('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.500 17.500 19 19M19 5l-1.500 1.500M6.500 17.500 5 19"/>'),
+    camera: icon('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.500"/>'),
+    glasses: icon('<circle cx="7" cy="14" r="3.500"/><circle cx="17" cy="14" r="3.500"/><path d="M10.500 14h3M3.500 14 5 7M20.500 14 19 7M3 3l18 18"/>'),
+    one: icon('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/>'),
+    lock: icon('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'),
+    warn: icon('<path d="M12 4 2 20h20zM12 10v4M12 17v.1"/>'),
+  };
+  const bnNum = n => L(n.toLocaleString('bn-BD'), String(n));
+  let state = null, view = '', visit = 0;
+
+  function render(next) {
+    const page = $('facePage');
+    if (!page) return;
+    view = next;
+    const has = !!state?.faces.length;
+    const body = page.querySelector('.fp-body');
+    const sw = page.querySelector('.fp-switch');
+    sw.hidden = !(view === 'list' && has);
+    sw.querySelector('input').checked = !!state?.enabled;
+    page.querySelector('.fp-add').hidden = view !== 'list';
+
+    if (view === 'loading') body.innerHTML = `<div class="fp-center"><div class="fp-spin"></div><p>${L('অপেক্ষা করুন…', 'Please wait…')}</p></div>`;
+    if (view === 'error') {
+      body.innerHTML = `<div class="fp-center"><p>${L('সার্ভারে সংযোগ হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।', 'Could not reach the server. Check your internet and retry.')}</p><button type="button" class="fp-primary">${L('আবার চেষ্টা করুন', 'Try again')}</button></div>`;
+      body.querySelector('button').onclick = refresh;
+    }
+    if (view === 'empty') {
+      body.innerHTML = `<div class="fp-center"><div class="fp-hero">${I.face}</div><h3>${L('কোনো মুখমণ্ডল সেটআপ নেই', 'No face is set up')}</h3><p>${L('মুখ দেখিয়ে সহজে লগইন করতে সেটআপ করুন।', 'Set it up to sign in with your face.')}</p><button type="button" class="fp-primary">${L('সেটআপ শুরু করুন', 'Start setup')} ${I.next}</button></div>`;
+      body.querySelector('button').onclick = () => render('guide');
+    }
+    if (view === 'guide') {
+      const tips = [
+        [I.sun, L('উজ্জ্বল আলোতে থাকুন, পেছনে কড়া আলো রাখবেন না।', 'Stay in bright light, with no strong light behind you.')],
+        [I.camera, L('ক্যামেরার লেন্স মুছে পরিষ্কার করুন।', 'Wipe the camera lens clean.')],
+        [I.glasses, L('মাস্ক, সানগ্লাস বা টুপি খুলে রাখুন।', 'Remove mask, sunglasses or cap.')],
+        [I.one, L('ফোন চোখ বরাবর ধরুন, ফ্রেমে শুধু একজন থাকবেন।', 'Hold the phone at eye level. Only one person in frame.')],
+        [I.lock, L('ভিডিও ফোনেই পরীক্ষা হয়, কোনো ছবি বা ভিডিও সেভ হয় না। মুখের বৈশিষ্ট্যের ১২৮টি সংখ্যা আমাদের সার্ভারে থাকে, যা যেকোনো সময় মুছতে পারবেন।', 'Video is checked on your phone; no photo or video is saved. 128 numbers describing the face are stored on our server, and you can delete them any time.')],
+        [I.warn, L('যার মুখ যোগ করবেন, সে আপনার ইমেইল দিয়ে আপনার অ্যাকাউন্টে ঢুকতে পারবে।', 'Anyone whose face you add can sign in to your account with your email.')],
+      ];
+      body.innerHTML = `<h3>${L('স্ক্যানের আগে দেখে নিন', 'Before you scan')}</h3><ul class="fp-tips">${tips.map(([i, t]) => `<li>${i}<span>${t}</span></li>`).join('')}</ul><button type="button" class="fp-primary">${L('সম্মতি দিচ্ছি', 'I agree')}</button>`;
+      body.querySelector('button').onclick = save;
+    }
+    if (view === 'list') {
+      body.innerHTML = `<p class="fp-state">${state.enabled ? L('ফেস লগইন চালু আছে', 'Face Login is on') : L('ফেস লগইন বন্ধ আছে', 'Face Login is off')}</p><ul class="fp-list">${state.faces.map((f, i) => `<li>${I.face}<span>${L('মুখমণ্ডল', 'Face')} ${bnNum(i + 1)}</span><button type="button" data-i="${i}" aria-label="${L('মুছুন', 'Delete')}">${I.trash}</button></li>`).join('')}</ul>`;
+      body.querySelectorAll('[data-i]').forEach(b => b.onclick = () => confirmDelete(+b.dataset.i));
+    }
+  }
+
+  async function refresh() {
+    const v = visit;
+    render('loading');
+    try {
+      const { ok, data } = await api({ action: 'status' }, true);
+      if (v !== visit) return;
+      if (!ok || !Array.isArray(data.faces)) return render('error');
+      state = data;
+      render(data.faces.length ? 'list' : 'empty');
+    } catch { if (v === visit) render('error'); }
+  }
+
+  async function change(body) {
+    const v = visit;
+    const page = $('facePage');
+    page.classList.add('busy');
+    try {
+      const { ok, data } = await api(body, true);
+      if (v !== visit) return;
+      if (!ok) throw new Error('server');
+      state = data;
+      render(data.faces.length ? 'list' : 'empty');
+    } catch {
+      if (v !== visit) return;
+      render('list');
+      modal(L('সম্পন্ন হয়নি', 'Not completed'), L('ইন্টারনেট দেখে আবার চেষ্টা করুন।', 'Check your internet and try again.'), false, [], 'fail');
+    } finally { page.classList.remove('busy'); }
+  }
+
+  /* লগ আউটের মতো সতর্কতা পপআপ */
+  const closeConfirm = () => $('faceConfirm')?.remove();
+  function confirmDelete(i) {
+    closeConfirm();
+    const face = state.faces[i];
+    const ov = document.createElement('div');
+    ov.id = 'faceConfirm'; ov.className = 'ae-logout-overlay is-open';
+    ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
+    ov.innerHTML = `<div class="ae-logout-box"><h2 class="ae-logout-title">${L(`মুখমণ্ডল ${bnNum(i + 1)} মুছে ফেলতে চান?`, `Delete Face ${i + 1}?`)}</h2><div class="ae-logout-actions"><button type="button" class="ae-logout-btn ae-logout-cancel">${L('বাতিল', 'CANCEL')}</button><button type="button" class="ae-logout-btn ae-logout-ok">${L('মুছুন', 'DELETE')}</button></div></div>`;
+    document.body.appendChild(ov);
+    requestAnimationFrame(() => ov.classList.add('is-visible'));
+    ov.onclick = e => { if (e.target === ov) closeConfirm(); };
+    ov.querySelector('.ae-logout-cancel').onclick = closeConfirm;
+    ov.querySelector('.ae-logout-ok').onclick = () => { closeConfirm(); change({ action: 'delete', id: face.id }); };
+    ov.querySelector('.ae-logout-cancel').focus();
+  }
+
+  function closePage() {
+    visit++;
+    close(); closeConfirm();
+    $('facePage')?.remove();
+    document.body.style.overflow = '';
+  }
+  /* ব্যাক: পপআপ → নির্দেশনা → পেজ */
+  function back() {
+    if ($('faceConfirm')) return closeConfirm();
+    if ($('faceModal')) return close();
+    if (view === 'guide') return render(state?.faces.length ? 'list' : 'empty');
+    closePage();
+  }
+
+  function settings() {
+    closePage();
+    state = null;
+    const page = document.createElement('div');
+    page.id = 'facePage';
+    page.innerHTML = `<header><button type="button" class="fp-back" aria-label="${L('ফিরে যান', 'Back')}">${I.back}</button><h2>${L('ফেস দিয়ে দ্রুত লগইন', 'Face Quick Login')}</h2><label class="fp-switch" hidden><input type="checkbox" role="switch" aria-label="${L('ফেস লগইন চালু বা বন্ধ', 'Turn Face Login on or off')}"><i></i></label></header><div class="fp-body"></div><button type="button" class="fp-add" hidden aria-label="${L('আরও মুখমণ্ডল যোগ করুন', 'Add another face')}">${I.plus}</button>`;
+    document.body.appendChild(page);
+    document.body.style.overflow = 'hidden';
+    page.querySelector('.fp-back').onclick = back;
+    page.querySelector('.fp-add').onclick = () => render('guide');
+    page.querySelector('.fp-switch input').onchange = e => change({ action: 'toggle', enabled: e.target.checked });
+    refresh();
+  }
+
   async function save() {
+    const v = visit;
     try {
       const descriptor = await scan(['up', 'down', 'left', 'right']);
+      const id = run;
       const { ok, data } = await api({ action: 'enroll', descriptor }, true);
-      if (ok) return modal(L('চালু হয়েছে ✓', 'Enabled ✓'), L('এখন থেকে ইমেইল লিখে মুখ দিয়ে লগইন করতে পারবেন।', 'You can now sign in with your email and face.'), false, [], 'done');
+      if (v !== visit) return;                 // পেজ বন্ধ করা হয়েছে
+      if (ok) {
+        state = data;
+        render('list');
+        if (id !== run) return;                // স্ক্যান বক্স আগেই বন্ধ করা হয়েছে
+        return modal(L('যোগ হয়েছে ✓', 'Saved ✓'), L('মুখমণ্ডল যোগ হয়েছে।', 'The face has been added.'), false, [], 'done');
+      }
+      if (id !== run) return;
       const why = {
-        relogin: L('নিরাপত্তার জন্য লগআউট করে আবার লগইন করুন, তারপর ১০ মিনিটের মধ্যে চালু করুন।', 'For security, sign out, sign in again, then enable within 10 minutes.'),
+        duplicate: L('এই মুখমণ্ডল আগেই যোগ করা আছে।', 'This face is already added.'),
+        relogin: L('নিরাপত্তার জন্য লগআউট করে আবার লগইন করুন, তারপর ১০ মিনিটের মধ্যে যোগ করুন।', 'For security, sign out, sign in again, then add within 10 minutes.'),
         admin: L('অ্যাডমিন অ্যাকাউন্টে ফেস লগইন বন্ধ রাখা হয়েছে।', 'Face Login is disabled for admin accounts.'),
         'no-email': L('আপনার অ্যাকাউন্টে কোনো ইমেইল নেই।', 'Your account has no email.'),
       };
       fail(why[data.code] || L('সেভ করা যায়নি।', 'Could not save.'));
     } catch (e) { scanError(e, save); }
   }
-  async function settings() {
-    try {
-      modal(L('ফেস দিয়ে দ্রুত লগইন', 'Face Quick Login'), L('অপেক্ষা করুন…', 'Please wait…'), false);
-      const id = run;
-      const { ok, status, data } = await api({ action: 'status' }, true);
-      if (id !== run || !$('faceModal')) return;
-      if (!ok) return fail(L('সার্ভারে সংযোগ হয়নি।', 'Could not reach the server.') + ` [HTTP ${status}]`, settings);
-      const consent = L('আপনার ছবি বা ভিডিও সেভ হবে না। মুখের বৈশিষ্ট্যের ১২৮টি সংখ্যা আমাদের সার্ভারে থাকবে, যা যেকোনো সময় মুছতে পারবেন।', 'No photo or video is saved. 128 numbers describing your face are stored on our server; you can delete them any time.');
-      const buttons = [[data.enabled ? L('নতুন করে স্ক্যান করুন', 'Scan again') : L('আমি রাজি, চালু করুন', 'I agree, enable'), save, true]];
-      if (data.enabled) buttons.push([L('বন্ধ করুন ও ডেটা মুছুন', 'Turn off and delete data'), async () => {
-        const r = await api({ action: 'delete' }, true);
-        r.ok ? modal(L('মুছে ফেলা হয়েছে', 'Deleted'), L('ফেস লগইন বন্ধ হয়েছে।', 'Face Login is off.'), false, [], 'done') : fail(L('মোছা যায়নি।', 'Could not delete.'));
-      }]);
-      modal(L('ফেস দিয়ে দ্রুত লগইন', 'Face Quick Login'), consent, false, buttons);
-    } catch { fail(L('ইন্টারনেট সংযোগ দেখুন।', 'Check your internet connection.'), settings); }
-  }
 
   window.openFaceLogin = login;
   window.openFaceSettings = settings;
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('faceModal')) close(); });
+  window.aeFaceBack = back;            // ফোনের ব্যাক বাটন (script.js)
+  window.aeFaceClose = closePage;
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && ($('faceModal') || $('facePage'))) back(); });
 })();

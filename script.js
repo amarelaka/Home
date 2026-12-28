@@ -10712,6 +10712,8 @@
                     toastSafe('অনুগ্রহ করে আগে প্রোফাইল সম্পূর্ণ করুন!', 'shield-alert', 'text-rose-400');
                     return false;
                 }
+                // ফেস লগইন পেজ খোলা থাকলে আগে সেটি
+                if (document.getElementById('facePage') || document.getElementById('faceModal')) { window.aeFaceBack?.(); return false; }
                 // ২) খোলা ফর্ম / মোডাল / ডিটেইল পপআপ
                 const modal = topOpenModal();
                 if (modal) { closeModalEl(modal); return false; }

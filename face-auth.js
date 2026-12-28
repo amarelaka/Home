@@ -33,6 +33,13 @@
     <g class="f-badge f-yes"><circle cx="124" cy="112" r="15"/><path d="m117 112 5 5 9-10"/></g>
     <g class="f-badge f-no"><circle cx="124" cy="112" r="15"/><path d="m118 106 12 12M130 106l-12 12"/></g>
   </svg>`;
+  // ক্যামেরার ছবি আসার আগ পর্যন্ত গোল জায়গায় এই অ্যানিমেশন থাকবে
+  const WAIT = `<svg class="fc-wait" viewBox="0 0 100 100" fill="none" stroke-linecap="round" aria-hidden="true">
+    <circle class="w-ring" cx="50" cy="50" r="43"/>
+    <circle class="w-arc" cx="50" cy="50" r="43"/>
+    <g class="w-face"><ellipse cx="50" cy="47" rx="17" ry="21"/><path d="M27 78c4-9 13-11 23-11s19 2 23 11"/><path d="M43 44v2M57 44v2M44 56q6 4 12 0"/></g>
+    <path class="w-line" d="M29 47h42"/>
+  </svg>`;
   const setPose = pose => { const f = $('faceModal'); if (f) f.dataset.pose = pose; };
 
   /* ---------- মডাল ও ক্যামেরা ---------- */
@@ -50,7 +57,7 @@
     if (!m) {
       m = document.createElement('div'); m.id = 'faceModal';
       m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
-      m.innerHTML = '<div class="fc-box">' + FACE + '<h3 id="faTitle"></h3><p id="faText"></p><div class="fc-cam" id="faCam"><video id="faVideo" autoplay muted playsinline></video></div><div id="faBtns"></div></div>';
+      m.innerHTML = '<div class="fc-box">' + FACE + '<h3 id="faTitle"></h3><p id="faText"></p><div class="fc-cam" id="faCam"><video id="faVideo" autoplay muted playsinline></video>' + WAIT + '</div><div id="faBtns"></div></div>';
       document.body.appendChild(m);
     }
     setPose(pose);
@@ -60,6 +67,7 @@
     m.classList.remove('ok');
     $('faTitle').textContent = title;
     $('faText').textContent = text;
+    if (!camera) $('faCam').classList.remove('live');
     $('faCam').hidden = !camera; $('faCam').style.display = camera ? '' : 'none';
     $('faBtns').replaceChildren(...[...buttons, [L('বন্ধ করুন', 'Close'), close]].map(([label, fn, main]) => {
       const b = document.createElement('button');
@@ -115,13 +123,21 @@
   async function scan(dirs) {
     const id = ++run;
     modal(L('প্রস্তুত হচ্ছে…', 'Preparing…'), L('ক্যামেরার অনুমতি দিন', 'Allow camera access'), true);
-    await loadModels();
+    $('faCam').classList.remove('live');
+    // ক্যামেরা ও মুখ চেনার ফাইল একসাথে লোড হয়, তাই ছবি আগে দেখা যায়
+    const ready = loadModels();
+    ready.catch(() => {});   // নিচে await করার সময় ভুল ধরা হবে
     const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
     if (id !== run) { s.getTracks().forEach(t => t.stop()); throw new Error('cancel'); }
     stream = s;
-    $('faVideo').srcObject = s;
-    await $('faVideo').play();
+    const video = $('faVideo'), cam = $('faCam');
+    video.addEventListener('playing', () => cam.classList.add('live'), { once: true });
+    video.srcObject = s;
+    await video.play();
     $('faTitle').textContent = L('মুখ স্ক্যান', 'Face scan');
+    $('faText').textContent = L('একটু অপেক্ষা করুন…', 'Just a moment…');
+    await ready;
+    if (id !== run) throw new Error('cancel');
     const front = L('সোজা ক্যামেরার দিকে তাকান', 'Look straight at the camera');
     const straight = q => Math.abs(q.yaw) < 0.18;
     const first = await waitFor(id, 'front', front, straight, true);
@@ -215,6 +231,7 @@
       body.querySelector('button').onclick = () => render('guide');
     }
     if (view === 'guide') {
+      loadModels().catch(() => {});   // নির্দেশনা পড়ার ফাঁকে আগেই লোড হয়ে থাকবে
       const tips = [
         [I.sun, L('উজ্জ্বল আলোতে থাকুন, পেছনে কড়া আলো রাখবেন না।', 'Stay in bright light, with no strong light behind you.')],
         [I.camera, L('ক্যামেরার লেন্স মুছে পরিষ্কার করুন।', 'Wipe the camera lens clean.')],

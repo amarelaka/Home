@@ -104,3 +104,17 @@ body.light-mode #facePage{--bg:#f5f0ff;--card:#fff;--text:#1e1333;--muted:#47556
 
 /* স্ক্যানের সময় সাদা আলো */
 #faceModal.lit{background:#fff;backdrop-filter:none}
+
+/* ক্যামেরা চালু হওয়ার অপেক্ষা */
+#faceModal .fc-cam{position:relative;background:radial-gradient(circle,#3b2670 0%,#1d1236 75%)}
+#faceModal video{opacity:0;transition:opacity .35s ease}
+#faceModal .fc-cam.live video{opacity:1}
+#faceModal .fc-wait{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transition:opacity .35s ease}
+#faceModal .fc-cam.live .fc-wait{opacity:0;visibility:hidden}
+#faceModal .w-ring{stroke:rgba(167,139,250,.2);stroke-width:2.5}
+#faceModal .w-arc{stroke:#22d3ee;stroke-width:2.5;stroke-dasharray:60 211;transform-origin:50px 50px;animation:fc-spin 1.2s linear infinite}
+#faceModal .w-face{stroke:#c4b5fd;stroke-width:2.2}
+#faceModal .w-line{stroke:#22d3ee;stroke-width:1.5;animation:fc-sweep 1.8s ease-in-out infinite}
+@keyframes fc-spin{to{transform:rotate(360deg)}}
+@keyframes fc-sweep{0%,100%{transform:translateY(-22px);opacity:.3}50%{transform:translateY(20px);opacity:1}}
+@media (prefers-reduced-motion:reduce){#faceModal .w-arc,#faceModal .w-line{animation:none}}

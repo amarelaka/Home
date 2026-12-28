@@ -25,7 +25,7 @@
     if (!m) {
       m = document.createElement('div'); m.id = 'faceModal';
       m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
-      m.innerHTML = '<div class="fa-box"><h3 id="faTitle"></h3><p id="faText"></p><div class="fa-cam" id="faCam"><video id="faVideo" autoplay muted playsinline></video></div><div id="faBtns"></div></div>';
+      m.innerHTML = '<div class="fc-box"><svg class="fc-logo" viewBox="0 0 64 64" fill="none" stroke="#a78bfa" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18V12a6 6 0 0 1 6-6h6M46 6h6a6 6 0 0 1 6 6v6M58 46v6a6 6 0 0 1-6 6h-6M18 58h-6a6 6 0 0 1-6-6v-6"/><path d="M22 24v4M42 24v4M32 24v12h-3M22 43q10 8 20 0" stroke="#fff"/></svg><h3 id="faTitle"></h3><p id="faText"></p><div class="fc-cam" id="faCam"><video id="faVideo" autoplay muted playsinline></video></div><div id="faBtns"></div></div>';
       document.body.appendChild(m);
     }
     $('faTitle').textContent = title;
@@ -34,7 +34,7 @@
     $('faBtns').replaceChildren(...[...buttons, [L('বন্ধ করুন', 'Close'), close]].map(([label, fn, main]) => {
       const b = document.createElement('button');
       b.type = 'button'; b.textContent = label; b.onclick = fn;
-      if (main) b.className = 'fa-main';
+      if (main) b.className = 'fc-main';
       return b;
     }));
   }

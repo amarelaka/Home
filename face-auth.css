@@ -68,12 +68,12 @@
 }
 
 /* ---------- ফেস লগইন পেজ ---------- */
-#facePage{--bg:#0f0a1c;--card:#1c1430;--text:#fff;--muted:#cbd5e1;position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;background:var(--bg);color:var(--text);font-family:'Hind Siliguri',sans-serif}
+#facePage{--nav:0px;--bg:#0f0a1c;--card:#1c1430;--text:#fff;--muted:#cbd5e1;position:fixed;left:0;right:0;top:0;bottom:0;z-index:35;padding-bottom:var(--nav);box-sizing:border-box;display:flex;flex-direction:column;background:var(--bg);color:var(--text);font-family:'Hind Siliguri',sans-serif}
 body.light-mode #facePage{--bg:#f5f0ff;--card:#fff;--text:#1e1333;--muted:#475569}
 #facePage.busy{pointer-events:none;opacity:.7}
 #facePage [hidden]{display:none!important}
 #facePage svg{width:22px;height:22px;flex:none}
-#facePage header{display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 12px}
+#facePage header{display:flex;align-items:center;gap:10px;padding:12px 14px}
 #facePage header h2{flex:1;margin:0;font-size:1rem;font-weight:800}
 #facePage .fp-back{width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:50%;background:var(--card);color:var(--text)}
 #facePage .fp-switch{position:relative;width:52px;height:30px;flex:none}
@@ -97,7 +97,10 @@ body.light-mode #facePage{--bg:#f5f0ff;--card:#fff;--text:#1e1333;--muted:#47556
 #facePage li span{flex:1;font-size:.88rem;line-height:1.5}
 #facePage li button{width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:12px;background:rgba(239,68,68,.14);color:#ef4444}
 #facePage .fp-state{margin-bottom:12px}
-#facePage .fp-add{position:absolute;right:50%;transform:translateX(50%);bottom:calc(22px + env(safe-area-inset-bottom,0px));width:66px;height:66px;display:grid;place-items:center;border:0;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#8b5cf6);color:#fff;box-shadow:0 10px 24px rgba(124,58,237,.5)}
+#facePage .fp-add{position:absolute;right:50%;transform:translateX(50%);bottom:calc(var(--nav) + 14px);width:66px;height:66px;display:grid;place-items:center;border:0;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#8b5cf6);color:#fff;box-shadow:0 10px 24px rgba(124,58,237,.5)}
 #facePage .fp-add svg{width:34px;height:34px}
 #facePage .fp-spin{width:36px;height:36px;border-radius:50%;border:4px solid rgba(139,92,246,.3);border-top-color:#8b5cf6;animation:fp-spin 1s linear infinite}
 @keyframes fp-spin{to{transform:rotate(360deg)}}
+
+/* স্ক্যানের সময় সাদা আলো */
+#faceModal.lit{background:#fff;backdrop-filter:none}

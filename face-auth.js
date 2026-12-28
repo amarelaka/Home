@@ -36,10 +36,13 @@
   const setPose = pose => { const f = $('faceModal'); if (f) f.dataset.pose = pose; };
 
   /* ---------- মডাল ও ক্যামেরা ---------- */
+  // অ্যাপে স্ক্রিনের আলো বাড়ানো/কমানোর সংকেত (ব্রাউজারে কিছু করে না)
+  const brightness = on => window.AeBrightness?.postMessage(on ? 'on' : 'off');
   function close() {
     run++;
     stream?.getTracks().forEach(t => t.stop());
     stream = null;
+    brightness(false);
     $('faceModal')?.remove();
   }
   function modal(title, text, camera, buttons = [], pose = 'idle') {
@@ -51,6 +54,8 @@
       document.body.appendChild(m);
     }
     setPose(pose);
+    m.classList.toggle('lit', camera);   // ক্যামেরা চললে চারপাশ সাদা, মুখে আলো পড়ে
+    brightness(camera);
     $('faCam').classList.remove('ok');
     m.classList.remove('ok');
     $('faTitle').textContent = title;
@@ -187,7 +192,7 @@
     warn: icon('<path d="M12 4 2 20h20zM12 10v4M12 17v.1"/>'),
   };
   const bnNum = n => L(n.toLocaleString('bn-BD'), String(n));
-  let state = null, view = '', visit = 0;
+  let state = null, view = '', visit = 0, lastScroll = 0;
 
   function render(next) {
     const page = $('facePage');
@@ -273,11 +278,28 @@
     ov.querySelector('.ae-logout-cancel').focus();
   }
 
+  /* উপরের হেডার ও নিচের নেভিগেশন বার খোলা রেখে মাঝখানে পেজ বসানো */
+  function fit() {
+    const page = $('facePage');
+    if (!page) return;
+    const head = document.querySelector('.top-app-bar')?.getBoundingClientRect();
+    const nav = $('bottomNav')?.offsetHeight || 0;   // সরে থাকলেও আসল উচ্চতা পাওয়া যায়
+    page.style.top = Math.max(0, head?.bottom || 0) + 'px';
+    page.style.setProperty('--nav', nav + 'px');
+  }
+  addEventListener('resize', fit);
+  // হেডার বা নিচের বারে চাপ দিলে পেজটি আগে বন্ধ হবে, তারপর সেই বাটনের কাজ হবে
+  document.addEventListener('click', e => {
+    if ($('facePage') && e.target.closest?.('.top-app-bar, #bottomNav')) closePage();
+  }, true);
+
   function closePage() {
     visit++;
     close(); closeConfirm();
-    $('facePage')?.remove();
+    if (!$('facePage')) return;
+    $('facePage').remove();
     document.body.style.overflow = '';
+    scrollTo({ top: lastScroll, behavior: 'instant' });
   }
   /* ব্যাক: পপআপ → নির্দেশনা → পেজ */
   function back() {
@@ -294,7 +316,11 @@
     page.id = 'facePage';
     page.innerHTML = `<header><button type="button" class="fp-back" aria-label="${L('ফিরে যান', 'Back')}">${I.back}</button><h2>${L('ফেস দিয়ে দ্রুত লগইন', 'Face Quick Login')}</h2><label class="fp-switch" hidden><input type="checkbox" role="switch" aria-label="${L('ফেস লগইন চালু বা বন্ধ', 'Turn Face Login on or off')}"><i></i></label></header><div class="fp-body"></div><button type="button" class="fp-add" hidden aria-label="${L('আরও মুখমণ্ডল যোগ করুন', 'Add another face')}">${I.plus}</button>`;
     document.body.appendChild(page);
+    lastScroll = scrollY;
+    scrollTo({ top: 0, behavior: 'instant' });   // হেডার যেন চোখের সামনে থাকে
     document.body.style.overflow = 'hidden';
+    $('bottomNav')?.classList.remove('nav-hidden');
+    fit();
     page.querySelector('.fp-back').onclick = back;
     page.querySelector('.fp-add').onclick = () => render('guide');
     page.querySelector('.fp-switch input').onchange = e => change({ action: 'toggle', enabled: e.target.checked });

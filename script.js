@@ -4431,23 +4431,7 @@
                     serviceDataCache = new Map();
                     resetAdFeedState();
 
-                    // ⓪ সাথে সাথে দেখানো — শেষবার সেভ করা ক্যাশ থেকে, লাইভ ডেটা আসার আগেই (ফাঁকা স্ক্রিন এড়াতে)
-                    const aeCachedServices = lsGetJSON('ae-services-cache', []);
-                    if (Array.isArray(aeCachedServices) && aeCachedServices.length) {
-                        aeCachedServices.forEach(svc => {
-                            if (svc && svc.id && !servicesSeenIds.has(svc.id)) {
-                                servicesSeenIds.add(svc.id);
-                                servicesCache.push(svc);
-                            }
-                        });
-                        servicesFirstLoadDone = true;
-                        renderServices();
-                        showServicesLoading(false);
-                    }
-
-                    // ① দ্রুত প্রথম পেইন্ট — সীমিত ব্যাচ + ক্লায়েন্ট-সাইড র্যান্ডম অর্ডার (আসল, লাইভ ডেটা দিয়ে প্রতিস্থাপন)
-                    servicesCache = [];
-                    servicesSeenIds = new Set();
+                    // ① দ্রুত প্রথম পেইন্ট — সীমিত ব্যাচ + ক্লায়েন্ট-সাইড র্যান্ডম অর্ডার
                     const firstBatch = shuffleArray(await fetchFirstServicesFast(SERVICES_BATCH_SIZE));
                     firstBatch.forEach(svc => {
                         if (!servicesSeenIds.has(svc.id)) {
@@ -4459,7 +4443,6 @@
                     renderServices();
                     showServicesLoading(false);
                     servicesLoading = false;
-                    lsSetJSON('ae-services-cache', servicesCache); // 👈 নতুন: পরেরবার সাথে সাথে দেখানোর জন্য সেভ
 
                     const sharedServiceId = new URLSearchParams(window.location.search).get('service');
                     if (sharedServiceId && !window.__sharedServiceOpened) {
@@ -9917,14 +9900,7 @@
                 return;
             }
             try {
-                if (homeTempLast.key === 'guest' || !homeTempLast.key) {
-                    const aeCachedTemp = lsGetJSON('ae-home-temp', null); // 👈 নতুন: আগের তাপমাত্রা থাকলে সাথে সাথে দেখানো
-                    if (aeCachedTemp && aeCachedTemp.text) {
-                        setHomeTempText(aeCachedTemp.text, 'Loading temperature');
-                    } else {
-                        setHomeTempText('--°C', 'Loading temperature');
-                    }
-                }
+                if (homeTempLast.key === 'guest' || !homeTempLast.key) setHomeTempText('--°C', 'Loading temperature');
                 const d = await wxWaitDistrict();
                 if (reqId !== homeTempReqId) return;
                 const upz = (userProfile && userProfile.upazila) ? String(userProfile.upazila).trim() : '';
@@ -9942,9 +9918,7 @@
                 const t = Number(data && data.current && data.current.temp_c);
                 if (!Number.isFinite(t)) throw new Error('no temp');
                 homeTempLast = { key, t: Date.now() };
-                const aeTempText = `${homeTempBn(Math.round(t))}°C`;
-                setHomeTempText(aeTempText, `Current temperature in ${loc.label}`);
-                lsSetJSON('ae-home-temp', { text: aeTempText, key, t: homeTempLast.t }); // 👈 নতুন: পরেরবার সাথে সাথে দেখানোর জন্য সেভ
+                setHomeTempText(`${homeTempBn(Math.round(t))}°C`, `Current temperature in ${loc.label}`);
             } catch (e) {
                 if (reqId !== homeTempReqId) return;
                 homeTempLast = { key: '', t: 0 };

@@ -1,10 +1,9 @@
 {
-  "versionCode": 11,
-  "versionName": "2.1.5",
-  "apkUrl": "https://www.amarelaka.shop/downloads/amar-elaka.apk?v=11",
+  "versionCode": 12,
+  "versionName": "2.1.6",
+  "apkUrl": "https://www.amarelaka.shop/downloads/amar-elaka.apk?v=12",
   "size": "~50 MB",
   "changelog": [
-    "অ্যাপে ফেস লগইন চালু হয়েছে",
-    "ক্যামেরা পারমিশন যোগ করা হয়েছে"
+    "ফেস লগইনের সময় ক্যামেরা চালু হলে স্ক্রিনের ব্রাইটনেস ফুল হয়ে যাবে"
   ]
 }

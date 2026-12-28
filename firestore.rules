@@ -1,0 +1,786 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ==========================================
+    // SUPER ADMIN & ADMIN DEFINITIONS
+    // ==========================================
+    function isSuperAdmin() {
+      return request.auth != null && request.auth.uid == "U8bI2cplhCPHoLye0t5pciMVFGv2";
+    }
+
+    function isAdmin() {
+      return request.auth != null &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function isAdminOrSuper() {
+      return isSuperAdmin() || isAdmin();
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // ==========================================
+    // SPAM BAN (Like / Unlike guard)
+    // A banned user cannot write anything on the site.
+    // ==========================================
+    function reactionGuardPath(uid) {
+      return /databases/$(database)/documents/reactionGuard/$(uid);
+    }
+
+    function isGuardBanned(g) {
+      return g.get('banHours', 0) > 0
+        && g.get('banStartedAt', null) != null
+        && g.banStartedAt + duration.value(g.banHours, 'h') > request.time;
+    }
+
+    function isBannedUser() {
+      return isSignedIn()
+        && exists(reactionGuardPath(request.auth.uid))
+        && isGuardBanned(get(reactionGuardPath(request.auth.uid)).data);
+    }
+
+    function canAct() {
+      return isSignedIn() && !isBannedUser() && !isRequestGuardRestricted(request.auth.uid);
+    }
+
+    // ==========================================
+    // REQUEST RATE-LIMIT GUARD (requestGuard/{uid})
+    // Generic per-account daily cap + cooldown for user-submitted requests
+    // (blood / emergency / train / launch / news / notice / provider), plus
+    // an escalating 24h / 48h site-wide restriction for abusive report or
+    // call-click volume. Admin/Super Admin can always reset (unban).
+    // ==========================================
+    function requestGuardPath(uid) {
+      return /databases/$(database)/documents/requestGuard/$(uid);
+    }
+
+    function rgDoc(uid) {
+      return exists(requestGuardPath(uid)) ? get(requestGuardPath(uid)).data : {};
+    }
+
+    function rgAfterDoc(uid) {
+      return getAfter(requestGuardPath(uid)).data;
+    }
+
+    function rgEntry(d, key) {
+      return d.get(key, {'count': 0, 'windowStart': null, 'lastAt': null});
+    }
+
+    // A normal, within-limit submission: the count goes up by 1 inside the
+    // rolling 24h window (or starts a fresh window if the previous one
+    // expired), and respects an optional cooldown since the last submission.
+    // Only this one action's entry may change in the document.
+    function rgCapOk(uid, key, maxCount, cooldownMinutes) {
+      let before = rgDoc(uid);
+      let after = rgAfterDoc(uid);
+      let eb = rgEntry(before, key);
+      let ea = rgEntry(after, key);
+      let windowExpired = eb.windowStart == null
+        || request.time > eb.windowStart + duration.value(24, 'h');
+      let cooldownOk = cooldownMinutes == 0
+        || eb.lastAt == null
+        || request.time > eb.lastAt + duration.value(cooldownMinutes, 'm');
+      let countOk = windowExpired
+        ? (ea.count == 1 && ea.windowStart == request.time)
+        : (ea.count == eb.count + 1 && ea.windowStart == eb.windowStart);
+      return cooldownOk
+        && countOk
+        && ea.count <= maxCount
+        && ea.lastAt == request.time
+        && after.diff(before).affectedKeys().hasOnly([key]);
+    }
+
+    // The over-limit attempt itself: no counter moves further; instead a
+    // site-wide restriction is recorded — 24h the first time, 48h on every
+    // repeat. Only allowed once the named counter already shows the
+    // account at/over its cap, so this cannot be used to self-ban early.
+    function rgBanTriggerOk(uid, key, maxCount) {
+      let before = rgDoc(uid);
+      let after = rgAfterDoc(uid);
+      let eb = rgEntry(before, key);
+      let banBefore = before.get('banCount', 0);
+      return eb.count >= maxCount
+        && after.diff(before).affectedKeys().hasOnly(['banStartedAt', 'banHours', 'banCount'])
+        && after.banStartedAt == request.time
+        && after.banCount == banBefore + 1
+        && after.banHours == (banBefore >= 1 ? 48 : 24);
+    }
+
+    function isRequestGuardBanned(g) {
+      return g.get('banHours', 0) > 0
+        && g.get('banStartedAt', null) != null
+        && g.banStartedAt + duration.value(g.banHours, 'h') > request.time;
+    }
+
+    function isRequestGuardRestricted(uid) {
+      return exists(requestGuardPath(uid)) && isRequestGuardBanned(get(requestGuardPath(uid)).data);
+    }
+
+    // First 10 minutes after registration: no application/request submission yet.
+    function accountOlderThan(uid, minutes) {
+      let p = /databases/$(database)/documents/users/$(uid);
+      return exists(p) && (
+        !('createdAt' in get(p).data)
+        || get(p).data.createdAt == null
+        || request.time > get(p).data.createdAt + duration.value(minutes, 'm')
+      );
+    }
+
+    // Confirms the matching requestGuard counter was updated, in the very
+    // same write batch, for this exact action — so a client cannot create
+    // the real document without also paying into its rate-limit counter.
+    function rgLinked(uid, key) {
+      return rgAfterDoc(uid).get(key, {}).get('lastAt', null) == request.time;
+    }
+
+    // ==========================================
+    // APP SETTINGS
+    // ==========================================
+    match /appSettings/{docId} {
+      allow read: if true;
+      allow write: if isAdminOrSuper();
+    }
+
+    // ==========================================
+    // ADMINS (Moderator System)
+    // ==========================================
+    match /admins/{uid} {
+      allow read: if isSuperAdmin() || (isSignedIn() && request.auth.uid == uid);
+      allow write: if isSuperAdmin();
+    }
+
+    // ==========================================
+    // ADMIN AUDIT LOGS
+    // ==========================================
+    match /adminAuditLogs/{logId} {
+      allow read: if isSuperAdmin();
+      allow create: if isAdminOrSuper();
+      allow update, delete: if false;
+    }
+
+    // ==========================================
+    // PUBLIC DATA (Guest Preview)
+    // ==========================================
+    match /notices/{id} {
+      allow read: if true;
+      allow write: if isAdminOrSuper();
+    }
+
+    match /categories/{id} {
+      allow read: if true;
+      allow write: if isAdminOrSuper();
+    }
+
+    match /services/{id} {
+      // Users may change ONLY likeCount / unlikeCount, and only by exactly the
+      // amount that matches their own reaction change in the same batch.
+      function serviceReactionCountOk() {
+        let rp = /databases/$(database)/documents/serviceReactions/$(request.auth.uid);
+        let before = exists(rp) ? get(rp).data.reactions.get(id, 'none') : 'none';
+        let after = getAfter(rp).data.reactions.get(id, 'none');
+        let dl = (after == 'like' ? 1 : 0) - (before == 'like' ? 1 : 0);
+        let du = (after == 'unlike' ? 1 : 0) - (before == 'unlike' ? 1 : 0);
+        return canAct()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likeCount', 'unlikeCount'])
+          && request.resource.data.get('likeCount', 0) == resource.data.get('likeCount', 0) + dl
+          && request.resource.data.get('unlikeCount', 0) == resource.data.get('unlikeCount', 0) + du
+          && request.resource.data.get('likeCount', 0) >= 0
+          && request.resource.data.get('unlikeCount', 0) >= 0;
+      }
+
+      // Public (guest + signed-in) view counting: only viewCount may change,
+      // and only by an increase of 1..20. No other service fields allowed.
+      function serviceViewCountOk() {
+        let before = resource.data.get('viewCount', 0);
+        let after = request.resource.data.get('viewCount', 0);
+        return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['viewCount'])
+          && after is int
+          && before is int
+          && after > before
+          && after - before <= 20
+          && after >= 0;
+      }
+
+      allow read: if true;
+      allow create, delete: if isAdminOrSuper();
+      allow update: if isAdminOrSuper() || serviceReactionCountOk() || serviceViewCountOk();
+    }
+
+    match /emergency/{id} {
+      allow read: if true;
+      allow write: if isAdminOrSuper();
+    }
+
+    match /bloodDonors/{id} {
+      allow read: if true;
+      allow write: if isAdminOrSuper();
+    }
+
+    match /adminStatus/{id} {
+      allow read: if true;
+      allow write: if isAdminOrSuper();
+    }
+
+    // ==========================================
+    // USERS
+    // ==========================================
+    match /users/{uid} {
+      allow read: if isAdminOrSuper() || isSignedIn();
+
+      function lockedKeysChanged() {
+        return request.resource.data.diff(resource.data).affectedKeys()
+          .hasAny(['fullName', 'phone', 'district', 'upazila']);
+      }
+      function profileLockExpired() {
+        return !('profileEditedAt' in resource.data)
+          || resource.data.profileEditedAt == null
+          || request.time > resource.data.profileEditedAt + duration.value(3, 'd');
+      }
+      function ownerUpdateOk() {
+        return (
+          !lockedKeysChanged()
+          || (profileLockExpired() && request.resource.data.profileEditedAt == request.time)
+        )
+        && (
+          !request.resource.data.diff(resource.data).affectedKeys().hasAny(['profileEditedAt'])
+          || request.resource.data.profileEditedAt == request.time
+        );
+      }
+
+      allow create: if isAdminOrSuper() || (canAct() && request.auth.uid == uid);
+      allow update: if isAdminOrSuper()
+        || (canAct() && request.auth.uid == uid && ownerUpdateOk());
+      allow delete: if isAdminOrSuper();
+
+      match /favorites/{id} {
+        allow read: if isAdminOrSuper() || (isSignedIn() && request.auth.uid == uid);
+        allow write: if isAdminOrSuper() || (canAct() && request.auth.uid == uid);
+      }
+
+      match /dailyActivity/{id} {
+        allow read: if isAdminOrSuper() || (isSignedIn() && request.auth.uid == uid);
+        allow write: if isAdminOrSuper() || (canAct() && request.auth.uid == uid);
+      }
+
+      match /inbox/{inboxId} {
+        function peerKeys() {
+          return ['peerId', 'peerName', 'peerPhoto', 'peerBlue', 'lastMessage', 'lastAt',
+            'permissionStatus', 'permissionRequester', 'rejectedBy', 'rejectedAt', 'unreadCount'];
+        }
+        function peerKeysOk() {
+          return resource == null
+            ? request.resource.data.keys().hasOnly(peerKeys())
+            : request.resource.data.diff(resource.data).affectedKeys().hasOnly(peerKeys());
+        }
+        function peerUnreadOk() {
+          return resource == null
+            ? !('unreadCount' in request.resource.data.keys())
+            : (
+              !request.resource.data.diff(resource.data).affectedKeys().hasAny(['unreadCount'])
+              || (request.resource.data.unreadCount is int
+                && request.resource.data.unreadCount == resource.data.get('unreadCount', 0) + 1)
+            );
+        }
+
+        allow read: if isAdminOrSuper() || (isSignedIn() && request.auth.uid == uid);
+        allow write: if isAdminOrSuper()
+          || (canAct() && request.auth.uid == uid)
+          || (canAct()
+            && request.auth.uid == inboxId
+            && request.resource.data.peerId == request.auth.uid
+            && peerKeysOk()
+            && peerUnreadOk());
+      }
+    }
+
+    match /{path=**}/dailyActivity/{id} {
+      allow read: if isAdminOrSuper();
+    }
+
+    // ==========================================
+    // DM THREADS
+    // ==========================================
+    match /dmThreads/{threadId} {
+      allow read: if isAdminOrSuper()
+        || (isSignedIn()
+          && (resource == null || request.auth.uid in resource.data.members));
+
+      allow create: if isAdminOrSuper()
+        || (canAct() && request.auth.uid in request.resource.data.members);
+
+      allow update: if isAdminOrSuper()
+        || (canAct()
+          && request.auth.uid in resource.data.members
+          && request.auth.uid in request.resource.data.members);
+
+      allow delete: if isAdminOrSuper();
+
+      match /messages/{messageId} {
+        allow read: if isAdminOrSuper()
+          || (isSignedIn()
+            && (
+              !exists(/databases/$(database)/documents/dmThreads/$(threadId))
+              || request.auth.uid in get(/databases/$(database)/documents/dmThreads/$(threadId)).data.members
+            ));
+        allow write: if isAdminOrSuper()
+          || (canAct()
+            && request.auth.uid in get(/databases/$(database)/documents/dmThreads/$(threadId)).data.members);
+      }
+    }
+
+    // ==========================================
+    // SITE ANALYTICS
+    // ==========================================
+    match /siteAnalytics/{eventId} {
+      allow create: if request.resource.data.keys().hasAll(['event', 'dateKey', 'uid', 'sessionId', 'createdAt', 'page'])
+        && request.resource.data.keys().hasOnly(['event', 'dateKey', 'uid', 'sessionId', 'createdAt', 'page'])
+        && request.resource.data.event is string
+        && request.resource.data.event in ['guest_visit', 'user_visit', 'login', 'logout', 'register']
+        && request.resource.data.dateKey is string
+        && request.resource.data.dateKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.sessionId is string
+        && request.resource.data.sessionId.size() >= 8
+        && request.resource.data.sessionId.size() <= 128
+        && request.resource.data.page is string
+        && request.resource.data.page.size() <= 500
+        && request.resource.data.createdAt == request.time
+        && (
+          (request.resource.data.event == 'guest_visit' && request.resource.data.uid == null && !isSignedIn())
+          || (request.resource.data.event in ['user_visit', 'login', 'logout', 'register'] && isSignedIn() && request.resource.data.uid == request.auth.uid)
+        );
+      allow read: if isAdminOrSuper();
+      allow update, delete: if false;
+    }
+
+    // ==========================================
+    // CALL CLICKS
+    // ==========================================
+    match /callClicks/{id} {
+      allow create: if canAct()
+        && request.resource.data.uid == request.auth.uid
+        && rgLinked(request.auth.uid, 'call');
+      allow read: if isAdminOrSuper();
+      allow update, delete: if false;
+    }
+
+    // ==========================================
+    // FEEDBACK
+    // ==========================================
+    match /feedback/{id} {
+      allow create: if canAct();
+      allow read, update, delete: if isAdminOrSuper();
+    }
+
+    // ==========================================
+    // PROVIDER APPLICATIONS
+    // ==========================================
+    match /providerApplications/{id} {
+      allow create: if canAct()
+        && request.resource.data.applicantUid == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && accountOlderThan(request.auth.uid, 10)
+        && rgLinked(request.auth.uid, 'provider');
+      allow read, update, delete: if isAdminOrSuper();
+    }
+
+    // ==========================================
+    // SUBSCRIPTION REQUESTS
+    // ==========================================
+    match /subscriptionRequests/{id} {
+      allow create: if canAct() && request.resource.data.status == 'pending';
+      allow read: if isAdminOrSuper() || (isSignedIn() && request.auth.uid == resource.data.userId);
+      allow update, delete: if isAdminOrSuper();
+    }
+
+    // ==========================================
+    // SUBSCRIPTION CANCEL REQUESTS
+    // ==========================================
+    match /subscriptionCancelRequests/{id} {
+      allow create: if canAct() && request.resource.data.userId == request.auth.uid && request.resource.data.status == 'pending';
+      allow read: if isAdminOrSuper() || (isSignedIn() && request.auth.uid == resource.data.userId);
+      allow update, delete: if isAdminOrSuper();
+    }
+
+    // ==========================================
+    // EMERGENCY REQUESTS
+    // ==========================================
+    match /emergencyRequests/{id} {
+      allow create: if canAct()
+        && request.resource.data.submitterUid == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && accountOlderThan(request.auth.uid, 10)
+        && rgLinked(request.auth.uid, 'emergency');
+      allow read: if isAdminOrSuper() || (isSignedIn() && request.auth.uid == resource.data.submitterUid);
+      allow update, delete: if isAdminOrSuper();
+    }
+
+    // ==========================================
+    // BLOOD DONOR REQUESTS
+    // ==========================================
+    match /bloodDonorRequests/{id} {
+      allow create: if canAct()
+        && request.resource.data.submitterUid == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && accountOlderThan(request.auth.uid, 10)
+        && rgLinked(request.auth.uid, 'blood');
+      allow read: if isAdminOrSuper() || (isSignedIn() && request.auth.uid == resource.data.submitterUid);
+      allow update, delete: if isAdminOrSuper();
+    }
+
+    // ==========================================
+    // COMMUNITY SUBMISSIONS: TRAIN SCHEDULE REQUESTS
+    // ==========================================
+    match /trainScheduleRequests/{id} {
+      allow create: if canAct()
+        && request.resource.data.submitterUid == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time
+        && accountOlderThan(request.auth.uid, 10)
+        && rgLinked(request.auth.uid, 'train');
+      allow read: if isAdminOrSuper() || (isSignedIn() && request.auth.uid == resource.data.submitterUid);
+      allow update, delete: if isAdminOrSuper();
+    }
+
+    // ==========================================
+    // COMMUNITY SUBMISSIONS: LAUNCH SCHEDULE REQUESTS
+    // ==========================================
+    match /launchScheduleRequests/{id} {
+      allow create: if canAct()
+        && request.resource.data.submitterUid == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time
+        && accountOlderThan(request.auth.uid, 10)
+        && rgLinked(request.auth.uid, 'launch');
+      allow read: if isAdminOrSuper() || (isSignedIn() && request.auth.uid == resource.data.submitterUid);
+      allow update, delete: if isAdminOrSuper();
+    }
+
+    // ==========================================
+    // COMMUNITY SUBMISSIONS: NEWS (approved news is public)
+    // ==========================================
+    match /newsSubmissions/{id} {
+      // Admin / Super Admin can publish news directly (status: 'approved').
+      // Normal users can still only create a 'pending' request, exactly as before.
+      allow create: if isAdminOrSuper()
+        || (canAct()
+          && request.resource.data.submitterUid == request.auth.uid
+          && request.resource.data.status == 'pending'
+          && request.resource.data.createdAt == request.time
+          && accountOlderThan(request.auth.uid, 10)
+          && rgLinked(request.auth.uid, 'news'));
+      allow read: if isAdminOrSuper()
+        || resource.data.status == 'approved'
+        || (isSignedIn() && request.auth.uid == resource.data.submitterUid);
+      allow update, delete: if isAdminOrSuper();
+    }
+
+    // ==========================================
+    // ADMIN-MANAGED SCHEDULES (launch / train) — public read, admin-only write
+    // ==========================================
+    match /launchSchedules/{id} {
+      allow read: if true;
+      allow write: if isAdminOrSuper();
+    }
+
+    match /trainSchedules/{id} {
+      allow read: if true;
+      allow write: if isAdminOrSuper();
+    }
+
+    // ==========================================
+    // COMMUNITY SUBMISSIONS: NOTICE REQUESTS
+    // ==========================================
+    match /noticeRequests/{id} {
+      allow create: if canAct()
+        && request.resource.data.submitterUid == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time
+        && accountOlderThan(request.auth.uid, 10)
+        && rgLinked(request.auth.uid, 'notice');
+      allow read: if isAdminOrSuper() || (isSignedIn() && request.auth.uid == resource.data.submitterUid);
+      allow update, delete: if isAdminOrSuper();
+    }
+
+    // ==========================================
+    // UNIQUE NUMBERS
+    // ==========================================
+    match /uniqueNumbers/{keyId} {
+      allow get: if isSignedIn();
+      allow list: if isAdminOrSuper();
+      allow create: if canAct()
+        && request.resource.data.keys().hasOnly(['section', 'number', 'requestId', 'uid', 'createdAt'])
+        && request.resource.data.section in ['blood', 'emergency']
+        && request.resource.data.number is string
+        && request.resource.data.number.size() > 0
+        && keyId == request.resource.data.section + '_' + request.resource.data.number
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdminOrSuper();
+    }
+
+    // ==========================================
+    // PROMOTIONS (Ads)
+    // ==========================================
+    match /promotions/{id} {
+      allow create: if isAdminOrSuper() || (canAct() && request.resource.data.status == 'pending');
+      allow read: if isAdminOrSuper() || resource.data.status == 'approved' || (isSignedIn() && resource.data.uid == request.auth.uid);
+      allow update, delete: if isAdminOrSuper();
+    }
+
+    // ==========================================
+    // ADMIN CHAT READS
+    // ==========================================
+    match /adminChatReads/{uid} {
+      allow read, write: if isAdminOrSuper();
+    }
+
+    // ==========================================
+    // REPORTS (Updated - users can create)
+    // ==========================================
+    match /reports/{id} {
+      allow create: if canAct()
+        && request.resource.data.keys().hasAll(['name', 'number', 'section', 'reporterUid', 'createdAt', 'status'])
+        && request.resource.data.reporterUid == request.auth.uid
+        && request.resource.data.section in ['blood', 'emergency']
+        && request.resource.data.number is string
+        && request.resource.data.number.size() > 0
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time
+        && rgLinked(request.auth.uid, 'report');
+
+      allow read: if isAdminOrSuper()
+        || (isSignedIn() && resource.data.reporterUid == request.auth.uid);
+
+      allow update, delete: if isAdminOrSuper();
+    }
+
+    // ==========================================
+    // APP RATINGS
+    // ==========================================
+    match /appRatings/{userId} {
+      allow read: if isAdminOrSuper() || (isSignedIn() && request.auth.uid == userId);
+      allow create, update: if canAct()
+        && request.auth.uid == userId
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.stars is int
+        && request.resource.data.stars >= 1
+        && request.resource.data.stars <= 5
+        && request.resource.data.comment is string
+        && request.resource.data.comment.size() <= 500;
+      allow delete: if isAdminOrSuper() || (canAct() && request.auth.uid == userId);
+    }
+
+    // ==========================================
+    // CHAT MESSAGES (Admin Support)
+    // ==========================================
+    match /chats/{uid}/messages/{msgId} {
+      allow read: if isAdminOrSuper() || (isSignedIn() && request.auth.uid == uid);
+      allow create, update, delete: if isAdminOrSuper() || (canAct() && request.auth.uid == uid);
+    }
+
+    match /{path=**}/messages/{msgId} {
+      allow read: if isAdminOrSuper();
+    }
+
+    // ==========================================
+    // VOICE CALL SYSTEM
+    // ==========================================
+    match /voiceCalls/{callId} {
+      allow read: if isAdminOrSuper() || (isSignedIn() && resource.data.callerUid == request.auth.uid);
+      allow create: if canAct()
+        && request.resource.data.callerUid == request.auth.uid
+        && request.resource.data.callerRole == 'user'
+        && request.resource.data.receiverRole == 'admin'
+        && request.resource.data.receiverUid == 'admin'
+        && request.resource.data.status == 'ringing'
+        && request.resource.data.mediaType == 'audio';
+      allow update: if isAdminOrSuper() || (canAct()
+        && resource.data.callerUid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt', 'endedBy', 'endedAt'])
+        && request.resource.data.status in ['ended', 'failed', 'missed']);
+      allow delete: if isAdminOrSuper();
+    }
+
+    match /callerCandidates/{candidateId} {
+      allow read: if isAdminOrSuper() || (isSignedIn()
+        && resource.data.callId is string
+        && get(/databases/$(database)/documents/voiceCalls/$(resource.data.callId)).data.callerUid == request.auth.uid);
+      allow create: if canAct()
+        && request.resource.data.callId is string
+        && get(/databases/$(database)/documents/voiceCalls/$(request.resource.data.callId)).data.callerUid == request.auth.uid;
+      allow update, delete: if isAdminOrSuper();
+    }
+
+    match /calleeCandidates/{candidateId} {
+      allow read: if isAdminOrSuper() || (isSignedIn()
+        && resource.data.callId is string
+        && get(/databases/$(database)/documents/voiceCalls/$(resource.data.callId)).data.callerUid == request.auth.uid);
+      allow create, update, delete: if isAdminOrSuper();
+    }
+
+    // ==========================================
+    // OTHER COLLECTIONS
+    // ==========================================
+    match /notificationLogs/{id} {
+      allow read, write: if isAdminOrSuper();
+    }
+
+    match /downloadSources/{id} {
+      allow read: if true;
+      allow write: if isAdminOrSuper();
+    }
+
+    // ==========================================
+    // USER ACTIVITY LOGS (sessions)
+    // ==========================================
+    match /user_activity_logs/{logId} {
+      allow read: if isAdminOrSuper();
+
+      allow create: if canAct()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasAll(['uid', 'sessionId', 'loginTime', 'dateKey'])
+        && request.resource.data.uid is string
+        && request.resource.data.sessionId is string
+        && request.resource.data.dateKey is string;
+
+      allow update: if canAct()
+        && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['logoutTime', 'durationInMinutes', 'updatedAt']);
+
+      allow delete: if isAdminOrSuper();
+    }
+
+
+    // ==========================================
+    // SERVICE REACTIONS (one like OR unlike per user per service)
+    // ==========================================
+    match /serviceReactions/{uid} {
+      allow read: if isAdminOrSuper() || (isSignedIn() && request.auth.uid == uid);
+
+      allow create, update: if canAct()
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['uid', 'reactions', 'lastServiceId', 'lastType', 'updatedAt'])
+        && request.resource.data.keys().hasAll(['uid', 'reactions', 'lastServiceId', 'lastType', 'updatedAt'])
+        && request.resource.data.uid == uid
+        && request.resource.data.reactions is map
+        && request.resource.data.lastServiceId is string
+        && request.resource.data.lastType in ['like', 'unlike', 'none']
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.reactions[request.resource.data.lastServiceId] == request.resource.data.lastType
+        && request.resource.data.reactions.diff(resource == null ? {} : resource.data.reactions).affectedKeys().hasOnly([request.resource.data.lastServiceId])
+        && exists(/databases/$(database)/documents/services/$(request.resource.data.lastServiceId))
+        && getAfter(reactionGuardPath(uid)).data.lastActionAt == request.time;
+
+      allow delete: if isAdminOrSuper();
+    }
+
+    // ==========================================
+    // REACTION GUARD (cool-down, spam strikes, 24h / 48h ban)
+    // ==========================================
+    match /reactionGuard/{uid} {
+      // A normal action: only lastActionAt moves, and at least 2 seconds after the previous one.
+      function guardActionOk() {
+        return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastActionAt'])
+          && request.resource.data.lastActionAt == request.time
+          && request.time >= resource.data.lastActionAt + duration.value(2, 's');
+      }
+
+      // A spam strike: only valid if the previous action was less than 2 seconds ago.
+      // The 3rd strike starts a ban: 24 hours the first time, 48 hours afterwards.
+      function guardStrikeOk() {
+        let r = resource.data;
+        let n = request.resource.data;
+        return request.time < r.lastActionAt + duration.value(2, 's')
+          && n.lastActionAt == r.lastActionAt
+          && n.diff(r).affectedKeys().hasOnly(['strikes', 'banCount', 'banStartedAt', 'banHours'])
+          && (r.strikes + 1 >= 3
+            ? (n.strikes == 0
+                && n.banCount == r.banCount + 1
+                && n.banStartedAt == request.time
+                && n.banHours == (r.banCount >= 1 ? 48 : 24))
+            : (n.strikes == r.strikes + 1
+                && !n.diff(r).affectedKeys().hasAny(['banCount', 'banStartedAt', 'banHours'])));
+      }
+
+      allow read: if isAdminOrSuper() || (isSignedIn() && request.auth.uid == uid);
+
+      allow create: if canAct()
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['uid', 'lastActionAt', 'strikes', 'banCount', 'banStartedAt', 'banHours'])
+        && request.resource.data.keys().hasAll(['uid', 'lastActionAt', 'strikes', 'banCount', 'banStartedAt', 'banHours'])
+        && request.resource.data.uid == uid
+        && request.resource.data.lastActionAt == request.time
+        && request.resource.data.strikes == 0
+        && request.resource.data.banCount == 0
+        && request.resource.data.banHours == 0
+        && request.resource.data.banStartedAt == null;
+
+      // Admin / Super Admin can unban (reset) a user.
+      allow update: if isAdminOrSuper()
+        || (canAct() && request.auth.uid == uid && (guardActionOk() || guardStrikeOk()));
+
+      allow delete: if isAdminOrSuper();
+    }
+
+    // ==========================================
+    // REQUEST RATE-LIMIT GUARD DOCUMENT
+    // (blood / emergency / train / launch / news / notice / provider daily
+    // caps + cooldowns, and the report / call-click overflow ban)
+    // ==========================================
+    // CV Maker: every user can access only their own CVs
+    match /users/{uid}/cvs/{cvId} {
+      allow read, delete: if isSignedIn() && request.auth.uid == uid;
+      allow create, update: if canAct() && request.auth.uid == uid;
+    }
+
+    match /requestGuard/{uid} {
+      allow read: if isAdminOrSuper() || (isSignedIn() && request.auth.uid == uid);
+
+      allow create, update: if isAdminOrSuper()
+        || (canAct() && request.auth.uid == uid && (
+          rgCapOk(uid, 'blood', 2, 30)
+          || rgCapOk(uid, 'emergency', 2, 30)
+          || rgCapOk(uid, 'train', 1, 0)
+          || rgCapOk(uid, 'launch', 1, 0)
+          || rgCapOk(uid, 'news', 1, 0)
+          || rgCapOk(uid, 'notice', 1, 0)
+          || rgCapOk(uid, 'provider', 1, 0)
+          || rgBanTriggerOk(uid, 'report', 8)
+          || rgBanTriggerOk(uid, 'call', 20)
+        ));
+
+      // Admin / Super Admin can unban (reset) a user.
+      allow delete: if isAdminOrSuper();
+    }
+
+    // ===== Face Login: শুধু সার্ভার (Admin SDK) পড়তে/লিখতে পারবে =====
+    match /faceProfiles/{uid} {
+      allow read, write: if false;
+    }
+    match /faceLoginLimits/{id} {
+      allow read, write: if false;
+    }
+
+    // ===== Portfolio =====
+    match /portfolios/{uid} {
+      allow get: if true;
+      allow create, update: if request.auth != null && request.auth.uid == uid && !isBannedUser()
+        && getAfter(/databases/$(database)/documents/portfolioSlugs/$(request.resource.data.slug)).data.uid == uid
+        && (resource == null || request.resource.data.slug == resource.data.slug);
+      allow delete: if isAdminOrSuper() || (request.auth != null && request.auth.uid == uid);
+    }
+    match /portfolioSlugs/{slug} {
+      allow get: if true;
+      allow create: if request.auth != null && request.resource.data.uid == request.auth.uid
+        && !exists(/databases/$(database)/documents/portfolios/$(request.auth.uid));
+      allow delete: if isAdminOrSuper() || (request.auth != null && resource.data.uid == request.auth.uid
+        && !existsAfter(/databases/$(database)/documents/portfolios/$(request.auth.uid)));
+    }
+  }
+}

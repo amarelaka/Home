@@ -1,9 +1,10 @@
 {
-  "versionCode": 10,
-  "versionName": "2.1.4",
-  "apkUrl": "https://www.amarelaka.shop/downloads/amar-elaka.apk?v=10",
+  "versionCode": 11,
+  "versionName": "2.1.5",
+  "apkUrl": "https://www.amarelaka.shop/downloads/amar-elaka.apk?v=11",
   "size": "~50 MB",
   "changelog": [
-    "আপডেট পরীক্ষা"
+    "অ্যাপে ফেস লগইন চালু হয়েছে",
+    "ক্যামেরা পারমিশন যোগ করা হয়েছে"
   ]
 }
